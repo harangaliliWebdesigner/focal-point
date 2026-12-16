@@ -1,0 +1,236 @@
+import { Action, AppData, Artwork, GRID, Sequence, TILE_COUNT, TimerState } from './types';
+
+export const STORAGE_KEY = 'focal-point:v1';
+
+export const uid = () =>
+  (typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2) + Date.now().toString(36));
+
+export const idleTimer = (minutes: number): TimerState => ({
+  status: 'idle',
+  durationMs: minutes * 60_000,
+  endsAt: null,
+  remainingMs: minutes * 60_000,
+});
+
+export const newArtwork = (number: number): Artwork => ({
+  id: uid(),
+  seed: Math.floor(Math.random() * 2 ** 31),
+  number,
+  revealed: [],
+});
+
+export const freshData = (introSeen = false): AppData => ({
+  version: 1,
+  introSeen,
+  sequence: null,
+  backlog: [],
+  artwork: newArtwork(1),
+  artworkCount: 1,
+  collection: [],
+  tomorrow: null,
+  prefs: { minutes: 5 },
+  timer: idleTimer(5),
+  lastReveal: null,
+});
+
+export function loadData(): AppData {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return freshData();
+    const parsed = JSON.parse(raw) as AppData;
+    if (parsed?.version !== 1) return freshData();
+    return { ...freshData(), ...parsed };
+  } catch {
+    return freshData();
+  }
+}
+
+export function saveData(d: AppData) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+  } catch {
+    /* storage full or disabled */
+  }
+}
+
+export const toActions = (list: { title: string; minutes: number }[]): Action[] =>
+  list.map((a) => ({ id: uid(), title: a.title, minutes: a.minutes, done: false }));
+
+/** Sequences hold ~4–6 actions. */
+function sequenceSize(n: number) {
+  if (n <= 6) return n;
+  if (n === 7) return 4;
+  return 5;
+}
+
+function takeSequence(list: Action[]): [Sequence | null, Action[]] {
+  if (!list.length) return [null, []];
+  const size = sequenceSize(list.length);
+  return [{ id: uid(), actions: list.slice(0, size), index: 0 }, list.slice(size)];
+}
+
+/** Reveal a connected region of tiles so the reward reads as "a part of the picture". */
+function growRegion(revealed: number[], count: number): number[] {
+  const taken = new Set(revealed);
+  const free = Array.from({ length: TILE_COUNT }, (_, i) => i).filter((i) => !taken.has(i));
+  if (free.length <= count) return free;
+
+  const neighbours = (i: number) => {
+    const r = Math.floor(i / GRID), c = i % GRID;
+    const out: number[] = [];
+    if (r > 0) out.push(i - GRID);
+    if (r < GRID - 1) out.push(i + GRID);
+    if (c > 0) out.push(i - 1);
+    if (c < GRID - 1) out.push(i + 1);
+    return out;
+  };
+
+  // Prefer starting next to what is already visible, so the image grows organically.
+  const edge = free.filter((i) => neighbours(i).some((n) => taken.has(n)));
+  const pool = edge.length ? edge : free;
+  const start = pool[Math.floor(Math.random() * pool.length)];
+
+  const picked: number[] = [start];
+  const pickedSet = new Set(picked);
+  while (picked.length < count) {
+    const frontier = picked
+      .flatMap(neighbours)
+      .filter((n) => !taken.has(n) && !pickedSet.has(n));
+    const next = frontier.length
+      ? frontier[Math.floor(Math.random() * frontier.length)]
+      : free.find((i) => !pickedSet.has(i))!;
+    picked.push(next);
+    pickedSet.add(next);
+  }
+  return picked;
+}
+
+export type Act =
+  | { type: 'hydrate'; data: AppData }
+  | { type: 'introSeen' }
+  | { type: 'addActions'; actions: Action[] }
+  | { type: 'timerStart' }
+  | { type: 'timerPause' }
+  | { type: 'timerResume' }
+  | { type: 'timerFinish' }
+  | { type: 'timerExtend' }
+  | { type: 'complete' }
+  | { type: 'stuck'; actions: Action[] }
+  | { type: 'clearReveal' }
+  | { type: 'setMinutes'; minutes: number }
+  | { type: 'saveTomorrow'; forDate: string; actions: Action[] }
+  | { type: 'activateTomorrow' }
+  | { type: 'clearTasks' }
+  | { type: 'resetAll' };
+
+export function reducer(s: AppData, a: Act): AppData {
+  const now = Date.now();
+  switch (a.type) {
+    case 'hydrate':
+      return a.data;
+
+    case 'introSeen':
+      return { ...s, introSeen: true };
+
+    case 'addActions': {
+      if (!a.actions.length) return s;
+      if (!s.sequence) {
+        const [seq, rest] = takeSequence([...s.backlog, ...a.actions]);
+        return { ...s, sequence: seq, backlog: rest, timer: idleTimer(s.prefs.minutes) };
+      }
+      return { ...s, backlog: [...s.backlog, ...a.actions] };
+    }
+
+    case 'timerStart': {
+      const ms = s.prefs.minutes * 60_000;
+      return { ...s, timer: { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } };
+    }
+    case 'timerPause': {
+      if (s.timer.status !== 'running' || !s.timer.endsAt) return s;
+      return { ...s, timer: { ...s.timer, status: 'paused', endsAt: null, remainingMs: Math.max(0, s.timer.endsAt - now) } };
+    }
+    case 'timerResume':
+      return { ...s, timer: { ...s.timer, status: 'running', endsAt: now + s.timer.remainingMs } };
+    case 'timerFinish':
+      return { ...s, timer: { ...s.timer, status: 'finished', endsAt: null, remainingMs: 0 } };
+    case 'timerExtend': {
+      const ms = s.prefs.minutes * 60_000;
+      return { ...s, timer: { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } };
+    }
+
+    case 'complete': {
+      const seq = s.sequence;
+      if (!seq) return s;
+      const actions = seq.actions.map((x, i) => (i === seq.index ? { ...x, done: true } : x));
+      const index = seq.index + 1;
+      if (index < actions.length) {
+        return { ...s, sequence: { ...seq, actions, index }, timer: idleTimer(s.prefs.minutes) };
+      }
+      // Sequence complete -> reveal a meaningful part of the artwork.
+      const count = Math.min(8, Math.max(3, Math.round(actions.length * 1.2)));
+      const newTiles = growRegion(s.artwork.revealed, count);
+      const revealed = [...s.artwork.revealed, ...newTiles];
+      const completed = revealed.length >= TILE_COUNT;
+      const art: Artwork = completed
+        ? { ...s.artwork, revealed, completedAt: new Date().toISOString() }
+        : { ...s.artwork, revealed };
+      const [nextSeq, rest] = takeSequence(s.backlog);
+      return {
+        ...s,
+        sequence: nextSeq,
+        backlog: rest,
+        timer: idleTimer(s.prefs.minutes),
+        artwork: completed ? newArtwork(s.artworkCount + 1) : art,
+        artworkCount: completed ? s.artworkCount + 1 : s.artworkCount,
+        collection: completed ? [art, ...s.collection] : s.collection,
+        lastReveal: { artwork: art, newTiles, completed },
+      };
+    }
+
+    case 'stuck': {
+      const seq = s.sequence;
+      if (!seq || !a.actions.length) return s;
+      const actions = [...seq.actions.slice(0, seq.index), ...a.actions, ...seq.actions.slice(seq.index + 1)];
+      return { ...s, sequence: { ...seq, actions }, timer: idleTimer(s.prefs.minutes) };
+    }
+
+    case 'clearReveal':
+      return { ...s, lastReveal: null };
+
+    case 'setMinutes': {
+      const minutes = Math.min(60, Math.max(1, Math.round(a.minutes)));
+      const timer = s.timer.status === 'idle' ? idleTimer(minutes) : s.timer;
+      return { ...s, prefs: { ...s.prefs, minutes }, timer };
+    }
+
+    case 'saveTomorrow': {
+      const existing = s.tomorrow && s.tomorrow.forDate === a.forDate ? s.tomorrow.actions : [];
+      return { ...s, tomorrow: { forDate: a.forDate, actions: [...existing, ...a.actions] } };
+    }
+
+    case 'activateTomorrow': {
+      if (!s.tomorrow) return s;
+      const next = reducer({ ...s, tomorrow: null }, { type: 'addActions', actions: s.tomorrow.actions });
+      return next;
+    }
+
+    case 'clearTasks':
+      return { ...s, sequence: null, backlog: [], timer: idleTimer(s.prefs.minutes) };
+
+    case 'resetAll':
+      return freshData(true);
+  }
+}
+
+export const localDate = (d = new Date()) => {
+  const z = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+};
+
+export const tomorrowDate = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return localDate(d);
+};
