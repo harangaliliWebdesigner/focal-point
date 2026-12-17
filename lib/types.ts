@@ -51,6 +51,7 @@ export type AppData = {
   prefs: { minutes: number };
   timer: TimerState;
   lastReveal: RevealEvent | null;
+  updatedAt?: number;
 };
 
 export const GRID = 6;

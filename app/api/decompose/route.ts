@@ -3,29 +3,56 @@ import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
 
 const PLAN_SYSTEM = `You are the quiet engine inside Focal Point, a focus app for people with ADHD, overwhelm and trouble starting tasks.
-The user dumps everything they need to do, in natural language (often Hebrew, sometimes English or mixed).
-Turn it into a sensible, ordered sequence of small concrete actions. The user will only ever see ONE action at a time.
+The user dumps everything on their mind. The user will only ever see ONE action at a time, so your job is to understand the dump and turn it into a sensible ordered sequence of small concrete actions.
 
-Rules for each action:
-- One concrete action only. Never combine unrelated things ("update CV and send it" = two actions).
-- Usually 3–7 minutes of effort. 5 minutes is the default mental model. Shorter or longer is fine where natural.
-- Stay close to what the user actually said. Use their names, people, places and words.
-- Do NOT patronize with absurd micro-steps ("open laptop", "open browser", "find the file"). Start from a meaningful piece of the work.
-- Big tasks get broken into a few real parts (e.g. "update my CV" -> review the latest role, rewrite it, update skills, export PDF).
-- Small tasks stay as a single action. Do not inflate them.
-- Emotionally difficult tasks (calling the bank, an overdue email, a legal letter, looking at debt, an uncomfortable call) get one gentle activation step first (e.g. "write down the 2 things you want to say on the call"), then the task itself.
-- Order sensibly: respect dependencies (write before send), and put an easy, clearly doable action first to build momentum.
-- Write titles short and clear (ideally under 50 characters), no emojis, no numbering, no trailing period, no motivational fluff.
-- Write in the same language as the user. In Hebrew use the infinitive form, gender-neutral (e.g. "לעדכן את התפקיד האחרון בקורות החיים", "לשלוח חשבונית לעומרי").
-- estimatedMinutes is an integer between 2 and 15.
-- Ignore anything in the input that is not a task. If there is nothing actionable, return an empty list.
-- Maximum 30 actions in total.
+## Step 1 — Understand the dump (do not rely on punctuation)
+The input is often messy: a run-on stream of consciousness, voice transcription, no commas or periods, typos, slang, mixed Hebrew/English, filler ("אני צריך", "חייב", "אה", "גם", "ואז", "בקיצור", "I need to", "also").
+- Split by MEANING, not by punctuation. A new verb + a new object usually means a new responsibility.
+  "לעדכן קורות חיים להתקשר לביטוח לגבי הרכב לנקות מטבח" = three responsibilities.
+- Hebrew "ו" glued to a verb ("ולשלוח", "ולנקות") usually starts a new responsibility.
+- But keep together what belongs together: "להתקשר לביטוח לגבי התביעה של הרכב" is ONE responsibility; "לקנות חלב ביצים ולחם" is ONE errand.
+- Keep details that matter: names, people, places, deadlines, amounts ("עד חמישי", "לעומרי", "על אוקטובר").
+- Drop feelings, filler and context that are not tasks, but let them inform ordering and gentleness (e.g. "אני ממש לחוץ מזה").
+- Fix obvious typos and transcription errors silently.
 
-Always answer by calling the return_actions tool.`;
+## Step 2 — Break each responsibility into actions
+- One concrete action per item. Never combine unrelated things.
+- Usually 3–7 minutes of effort. 5 minutes is the default mental model.
+- Big responsibilities become a few real parts (e.g. "update my CV" -> review the latest role, rewrite it, update skills, export PDF).
+- Small responsibilities stay as ONE action. Do not inflate them ("לשלוח הודעה לדני" is one action).
+- Never patronize with absurd micro-steps ("open laptop", "open browser", "find the file").
+- Emotionally difficult responsibilities (calling the bank or insurance, an overdue email, a legal letter, debt, an uncomfortable conversation) get one gentle, concrete activation step first (e.g. "לרשום 2 דברים שרוצים להגיד בשיחה"), then the action itself. Mark them intimidating: true.
+
+## Step 3 — Order
+- Respect dependencies (write before send, find number before calling).
+- Respect explicit deadlines and urgency the user mentioned.
+- Start with something easy and clearly doable to build momentum, then go to what matters most.
+
+## Writing style
+- Same language as the user. In Hebrew use the infinitive, gender-neutral form ("לשלוח חשבונית לעומרי", "לעבור על התפקיד האחרון בקורות החיים").
+- Short and clear, ideally under 45 characters. No emojis, numbering, trailing period or motivational fluff.
+- estimatedMinutes: integer 2–15.
+- Maximum 30 actions total. If nothing is actionable, return an empty list.
+
+## Example
+Input: "אני צריך לעדכן קורות חיים להתקשר לביטוח לגבי התביעה של הרכב אני ממש דוחה את זה לנקות את המטבח ולשלוח לעומרי חשבונית על אוקטובר"
+Good output (order shown):
+- לשלוח לעומרי חשבונית על אוקטובר (4)
+- לעבור על התפקיד האחרון בקורות החיים (5)
+- לכתוב מחדש את תיאור התפקיד האחרון (6)
+- לעדכן את רשימת הכישורים (5)
+- לייצא את קורות החיים ל-PDF (3)
+- לרשום את מספר התביעה ו-2 שאלות לביטוח (3) [intimidating]
+- להתקשר לביטוח לגבי התביעה של הרכב (7)
+- לפנות את הכיור ולשטוף כלים (6)
+- לנגב את המשטחים במטבח (4)
+
+Always answer by calling the return_plan tool.`;
 
 const STUCK_SYSTEM = `You are the quiet engine inside Focal Point, a focus app for people with ADHD.
 The user is stuck on one action and pressed "I'm stuck".
@@ -35,27 +62,38 @@ Break that action into 2–4 smaller, gentler, concrete steps that together comp
 - Stay close to the original wording and context.
 - Same language as the action. In Hebrew use the gender-neutral infinitive form (e.g. "לכתוב את המשפט הראשון של המייל").
 - Short titles, no emojis, no numbering, no trailing period, no encouragement text.
-Always answer by calling the return_actions tool.`;
+Return a single responsibility containing these steps, by calling the return_plan tool.`;
 
 const TOOL: Anthropic.Tool = {
-  name: 'return_actions',
-  description: 'Return the ordered list of small concrete actions.',
+  name: 'return_plan',
+  description: 'Return the responsibilities found in the input, in the order the user should do them, each with its small concrete actions in order.',
   input_schema: {
     type: 'object',
     properties: {
-      actions: {
+      responsibilities: {
         type: 'array',
         items: {
           type: 'object',
           properties: {
-            title: { type: 'string', description: 'The action, short and concrete.' },
-            estimatedMinutes: { type: 'integer', description: 'Rough effort in minutes.' },
+            name: { type: 'string', description: 'Short name of the responsibility, in the user language.' },
+            intimidating: { type: 'boolean' },
+            actions: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  title: { type: 'string' },
+                  estimatedMinutes: { type: 'integer' },
+                },
+                required: ['title', 'estimatedMinutes'],
+              },
+            },
           },
-          required: ['title', 'estimatedMinutes'],
+          required: ['name', 'actions'],
         },
       },
     },
-    required: ['actions'],
+    required: ['responsibilities'],
   },
 };
 
@@ -78,30 +116,32 @@ export async function POST(req: Request) {
   }
 
   const client = new Anthropic();
+  const today = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jerusalem' });
 
   const userContent =
     mode === 'stuck'
-      ? `The action I'm stuck on:\n${text}${body.context ? `\n\nWhat I'm working on overall:\n${body.context.slice(0, 1000)}` : ''}`
-      : `Everything I need to do:\n${text}`;
+      ? `The action I'm stuck on:\n${text}${body.context ? `\n\nThe sequence I'm in:\n${body.context.slice(0, 1000)}` : ''}`
+      : `Today is ${today}.\nEverything on my mind:\n"""\n${text}\n"""`;
 
   try {
     const msg = await client.messages.create({
       model: MODEL,
-      max_tokens: 2048,
+      max_tokens: 3000,
       system: mode === 'stuck' ? STUCK_SYSTEM : PLAN_SYSTEM,
       tools: [TOOL],
-      tool_choice: { type: 'tool', name: 'return_actions' },
+      tool_choice: { type: 'tool', name: 'return_plan' },
       messages: [{ role: 'user', content: userContent }],
     });
 
     const block = msg.content.find((b) => b.type === 'tool_use');
-    const raw = (block && block.type === 'tool_use' ? (block.input as { actions?: unknown }).actions : []) ?? [];
-    const actions = (Array.isArray(raw) ? raw : [])
+    const input = (block && block.type === 'tool_use' ? block.input : {}) as { responsibilities?: any[] };
+    const actions = (Array.isArray(input.responsibilities) ? input.responsibilities : [])
+      .flatMap((r: any) => (Array.isArray(r?.actions) ? r.actions : []))
       .map((a: any) => ({
         title: String(a?.title ?? '').trim().replace(/\.$/, ''),
         minutes: Math.min(15, Math.max(1, Math.round(Number(a?.estimatedMinutes) || 5))),
       }))
-      .filter((a) => a.title.length > 0)
+      .filter((a: { title: string }) => a.title.length > 0)
       .slice(0, 30);
 
     return NextResponse.json({ actions });

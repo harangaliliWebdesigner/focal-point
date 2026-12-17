@@ -21,13 +21,19 @@ Get a key at https://console.anthropic.com → API Keys.
 - Model: `claude-sonnet-5-5` by default. Override with `ANTHROPIC_MODEL` in `.env.local`.
 - If Claude is unreachable, planning falls back silently to a simple local split, so the user is never blocked. In dev mode a small notice tells you the key is missing.
 
+## Storage
+
+Progress (current sequence, tomorrow's plan, artwork tiles, collection) is saved locally and synced to a private Vercel Blob store through `app/api/state/route.ts`.
+Each device gets an anonymous 12-character sync code (Menu → הגדרות → סנכרון). Entering the same code on another device loads the same progress. The code is the key, so it should be kept private.
+Needs `BLOB_READ_WRITE_TOKEN` (added automatically when the Blob store is connected to the Vercel project).
+
 ## Structure
 
 ```
 app/api/decompose/route.ts   Claude API call
 components/FocalPointApp.tsx state machine + screens
-components/FocusCircle.tsx   the milky green circle, ripples, timer ring
-components/FocusAction.tsx   current action, 5:00 countdown, done / stuck
+components/Screen.tsx        the display: status bar, current action, progress bar
+components/Wheel.tsx         the click wheel: MENU, ⏮ restart, ⏭ later, ▶❙❙ start/pause, center = primary action
 components/Overlays.tsx      artwork reveal + Collection
 components/Intro.tsx         short launch moment
 lib/state.ts                 reducer, sequences (4–6 actions), tile reveal, localStorage

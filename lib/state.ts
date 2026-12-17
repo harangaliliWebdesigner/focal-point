@@ -116,6 +116,7 @@ export type Act =
   | { type: 'timerResume' }
   | { type: 'timerFinish' }
   | { type: 'timerExtend' }
+  | { type: 'later' }
   | { type: 'complete' }
   | { type: 'stuck'; actions: Action[] }
   | { type: 'clearReveal' }
@@ -124,6 +125,14 @@ export type Act =
   | { type: 'activateTomorrow' }
   | { type: 'clearTasks' }
   | { type: 'resetAll' };
+
+/** Stamps every user change so the newest copy wins when syncing between devices. */
+export function rootReducer(s: AppData, a: Act): AppData {
+  if (a.type === 'hydrate') return a.data;
+  const next = reducer(s, a);
+  if (a.type === 'introSeen') return next;
+  return next === s ? s : { ...next, updatedAt: Date.now() };
+}
 
 export function reducer(s: AppData, a: Act): AppData {
   const now = Date.now();
@@ -158,6 +167,14 @@ export function reducer(s: AppData, a: Act): AppData {
     case 'timerExtend': {
       const ms = s.prefs.minutes * 60_000;
       return { ...s, timer: { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } };
+    }
+
+    case 'later': {
+      const seq = s.sequence;
+      if (!seq || seq.actions.length - seq.index < 2) return s;
+      const cur = seq.actions[seq.index];
+      const actions = [...seq.actions.slice(0, seq.index), ...seq.actions.slice(seq.index + 1), cur];
+      return { ...s, sequence: { ...seq, actions }, timer: idleTimer(s.prefs.minutes) };
     }
 
     case 'complete': {
