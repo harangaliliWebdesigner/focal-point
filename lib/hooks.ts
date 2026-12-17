@@ -39,7 +39,7 @@ export function useWakeLock(active: boolean) {
 }
 
 /** Voice input through the Web Speech API (Chrome, Safari, Edge). */
-export function useSpeech(onText: (t: string) => void) {
+export function useSpeech(onText: (t: string) => void, lang = 'en-US') {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const recRef = useRef<any>(null);
@@ -56,7 +56,7 @@ export function useSpeech(onText: (t: string) => void) {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) return;
     const rec = new SR();
-    rec.lang = navigator.language || 'en-US';
+    rec.lang = lang;
     rec.continuous = true;
     rec.interimResults = false;
     rec.onresult = (e: any) => {

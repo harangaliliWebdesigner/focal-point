@@ -13,8 +13,8 @@ const base = (size = 15, stroke = 1.6) => ({
 });
 
 export const IconMenu = ({ size = 18 }: P) => <svg {...base(size, 1.5)}><path d="M5 9h14M5 15h14" /></svg>;
-export const IconArrow = ({ size = 15 }: P) => <svg {...base(size, 1.8)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-export const IconBack = ({ size = 14 }: P) => <svg {...base(size)}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>;
+export const IconArrow = ({ size = 15 }: P) => <svg {...base(size, 1.8)} className="dir-icon"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+export const IconBack = ({ size = 14 }: P) => <svg {...base(size)} className="dir-icon"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>;
 export const IconPlay = ({ size = 15, stroke = 1.8 }: P) => <svg {...base(size, stroke)}><path d="M8 5.5v13l10-6.5z" /></svg>;
 export const IconCheck = ({ size = 15, stroke = 1.8 }: P) => <svg {...base(size, stroke)}><path d="M4 12.5l5 5L20 6.5" /></svg>;
 export const IconPause = ({ size = 14 }: P) => <svg {...base(size)}><path d="M9 5v14M15 5v14" /></svg>;

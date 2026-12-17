@@ -3,6 +3,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { artworkLabel } from '@/lib/artwork';
 import { decompose } from '@/lib/decompose';
 import { useNow, useSpeech, useWakeLock } from '@/lib/hooks';
+import { DICTS, LANG_KEY, Lang, initialLang } from '@/lib/i18n';
 import { PALETTES, Palette, rgba, timerPalette } from '@/lib/palette';
 import { freshData, loadData, localDate, rootReducer, saveData, toActions, tomorrowDate } from '@/lib/state';
 import { beacon, getCode, pull, push } from '@/lib/sync';
@@ -62,6 +63,24 @@ export default function FocalPointApp() {
   const [draft, setDraft] = useState('');
   const [customMin, setCustomMin] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [lang, setLang] = useState<Lang>('en');
+  const t = DICTS[lang];
+
+  useEffect(() => {
+    setLang(initialLang());
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = DICTS[lang].dir;
+  }, [lang]);
+  const switchLang = () => {
+    const next: Lang = lang === 'en' ? 'he' : 'en';
+    setLang(next);
+    try {
+      localStorage.setItem(LANG_KEY, next);
+    } catch {}
+    openPanel('main');
+  };
 
   const say = useCallback((msg: string) => {
     setToast(msg);
@@ -166,7 +185,7 @@ export default function FocalPointApp() {
     setBusy(target === 'now' ? 'plan' : 'tomorrow');
     const res = await decompose(text, 'plan');
     setBusy(null);
-    if (!res.ok || !res.actions.length) return say('Nothing to do found there. Try putting it another way.');
+    if (!res.ok || !res.actions.length) return say(t.nothingFound);
     if (res.local && IS_DEV) say(`Dev: Claude unavailable (${res.reason}).`);
     setDraft('');
     const actions = toActions(res.actions);
@@ -197,11 +216,11 @@ export default function FocalPointApp() {
     const context = seq ? seq.actions.map((a) => a.title).join(' / ') : undefined;
     const res = await decompose(current.title, 'stuck', context);
     setBusy(null);
-    if (!res.ok || res.actions.length < 2) return say('Couldn’t make it smaller right now. Try just 2 minutes.');
+    if (!res.ok || res.actions.length < 2) return say(t.stuckFailed);
     dispatch({ type: 'stuck', actions: toActions(res.actions) });
   };
 
-  const speech = useSpeech((t) => setDraft((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t)));
+  const speech = useSpeech((txt) => setDraft((prev) => (prev.trim() ? `${prev.trim()} ${txt}` : txt)), t.speech);
 
   // ───────── which palette the planet wears
   let palette: Palette = PALETTES.blue;
@@ -223,25 +242,25 @@ export default function FocalPointApp() {
   let caption = '';
   const overlay = showReveal || collectionOpen;
   if (!firstVisit && !busy && !overlay) {
-    if (panel === 'tomorrow') caption = tomorrowSaved ? '' : 'Decide tonight. Begin without thinking tomorrow.';
-    else if (panel === 'add') caption = 'Add whatever came up. It joins the line.';
+    if (panel === 'tomorrow') caption = tomorrowSaved ? '' : t.capTomorrow;
+    else if (panel === 'add') caption = t.capAdd;
     else if (panel === 'main') {
       if (current) {
         const left = seq!.actions.length - seq!.index;
-        caption = left <= 1 ? 'Last step before more of the artwork is revealed.' : `${left} more steps to reveal more of the artwork.`;
-      } else if (tomorrowReady) caption = 'You decided yesterday. Now just begin.';
-      else caption = 'Write it all down. We’ll start with one small step.';
+        caption = left <= 1 ? t.capLast : t.capMore(left);
+      } else if (tomorrowReady) caption = t.capMorning;
+      else caption = t.capCapture;
     }
   }
 
   // ───────── what lives inside the planet
   const renderPlanet = () => {
-    if (firstVisit) {
+    if (firstVisit && panel === 'main') {
       return (
         <>
           <div className="kicker">focal point</div>
-          <h1 className="title-lg">One thing at a time.</h1>
-          <p className="body">Write down what needs doing. Focal Point breaks it into small steps and keeps you facing the one in front of you.</p>
+          <h1 className="title-lg">{t.introTitle}</h1>
+          <p className="body">{t.introBody}</p>
         </>
       );
     }
@@ -251,9 +270,9 @@ export default function FocalPointApp() {
         <>
           <span className="pulse-dot" aria-hidden />
           <p className="body-md" role="status">
-            One moment.
+            {t.oneMoment}
             <br />
-            {busy === 'stuck' ? 'Making it smaller.' : 'Breaking it into steps.'}
+            {busy === 'stuck' ? t.smaller : t.breaking}
           </p>
         </>
       );
@@ -261,19 +280,20 @@ export default function FocalPointApp() {
 
     if (panel === 'menu') {
       const items: [string, () => void][] = [];
-      if (current) items.push(['Back to focus', () => openPanel('main')]);
-      items.push(['Add tasks', () => openPanel('add')]);
-      items.push(['Prepare tomorrow', () => openPanel('tomorrow')]);
-      items.push(['Artwork & collection', () => { setCollectionOpen(true); openPanel('main'); }]);
-      items.push(['Your pace', () => openPanel('settings')]);
+      if (current) items.push([t.backToFocus, () => openPanel('main')]);
+      items.push([t.addTasks, () => openPanel('add')]);
+      items.push([t.prepareTomorrow, () => openPanel('tomorrow')]);
+      items.push([t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }]);
+      items.push([t.yourPace, () => openPanel('settings')]);
       if (current || data.backlog.length)
         items.push(
           confirm === 'clear'
-            ? ['Clear all steps?', () => { dispatch({ type: 'clearTasks' }); openPanel('main'); }]
-            : ['Start over', () => setConfirm('clear')],
+            ? [t.clearAllQ, () => { dispatch({ type: 'clearTasks' }); openPanel('main'); }]
+            : [t.startOver, () => setConfirm('clear')],
         );
+      items.push([t.switchLang, switchLang]);
       return (
-        <nav className="menu" aria-label="Menu">
+        <nav className="menu" aria-label={t.menu}>
           {items.map(([label, fn], i) => (
             <button key={label} onClick={fn} className={i === 0 ? 'is-first' : ''}>
               {label}
@@ -288,19 +308,19 @@ export default function FocalPointApp() {
       const isCustom = !opts.includes(data.prefs.minutes);
       return (
         <>
-          <h1 className="title">Your pace.</h1>
-          <div className="kicker">How long is each focal point?</div>
-          <div className="chips" role="radiogroup" aria-label="Focus length">
+          <h1 className="title">{t.paceTitle}</h1>
+          <div className="kicker">{t.paceQ}</div>
+          <div className="chips" role="radiogroup" aria-label={t.focusLength}>
             {opts.map((m) => (
               <button key={m} role="radio" aria-checked={data.prefs.minutes === m} className={`chip${data.prefs.minutes === m ? ' is-on' : ''}`} onClick={() => dispatch({ type: 'setMinutes', minutes: m })}>
                 {m}′
               </button>
             ))}
             <label className={`chip chip-other${isCustom ? ' is-on' : ''}`}>
-              <span className="sr-only">Custom minutes</span>
+              <span className="sr-only">{t.customMin}</span>
               <input
                 inputMode="numeric"
-                placeholder={isCustom ? `${data.prefs.minutes}′` : 'Other'}
+                placeholder={isCustom ? `${data.prefs.minutes}′` : t.other}
                 value={customMin}
                 onChange={(e) => setCustomMin(e.target.value.replace(/\D/g, '').slice(0, 2))}
                 onBlur={() => {
@@ -313,11 +333,11 @@ export default function FocalPointApp() {
             </label>
           </div>
           <div className="row">
-            <Ghost label="Back" icon={<IconBack />} onClick={() => openPanel('main')} />
+            <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
             {confirm === 'reset' ? (
-              <Ghost label="Erase everything?" icon={<IconRefresh />} onClick={() => { dispatch({ type: 'resetAll' }); openPanel('main'); }} />
+              <Ghost label={t.eraseAllQ} icon={<IconRefresh />} onClick={() => { dispatch({ type: 'resetAll' }); openPanel('main'); }} />
             ) : (
-              <Ghost label="Clear memory" icon={<IconRefresh />} onClick={() => setConfirm('reset')} />
+              <Ghost label={t.clearMemory} icon={<IconRefresh />} onClick={() => setConfirm('reset')} />
             )}
           </div>
         </>
@@ -327,10 +347,10 @@ export default function FocalPointApp() {
     if (panel === 'tomorrow' && tomorrowSaved) {
       return (
         <>
-          <h1 className="title">Tomorrow is ready.</h1>
-          <p className="body">In the morning your first point will be waiting here. No planning again.</p>
+          <h1 className="title">{t.tomorrowReadyTitle}</h1>
+          <p className="body">{t.tomorrowReadyBody}</p>
           <div className="row">
-            <Ghost label="Back" icon={<IconBack />} onClick={() => openPanel('main')} />
+            <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
           </div>
         </>
       );
@@ -338,7 +358,7 @@ export default function FocalPointApp() {
 
     if (panel === 'add' || panel === 'tomorrow' || (!current && !tomorrowReady)) {
       const isTomorrow = panel === 'tomorrow';
-      const heading = isTomorrow ? 'What’s waiting tomorrow?' : panel === 'add' ? 'What else?' : 'What needs doing?';
+      const heading = isTomorrow ? t.whatTomorrow : panel === 'add' ? t.whatElse : t.whatNeeds;
       return (
         <form
           className="capture"
@@ -355,18 +375,19 @@ export default function FocalPointApp() {
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) plan(isTomorrow ? 'tomorrow' : 'now');
             }}
-            placeholder={isTomorrow ? 'Send Dana the proposal, call the doctor…' : 'Update my CV, call the insurance about the car, send Omri the invoice…'}
+            placeholder={isTomorrow ? t.tomorrowPh : t.nowPh}
+            dir="auto"
           />
           <Pill
             type="submit"
-            label={isTomorrow ? 'Save for tomorrow' : panel === 'add' ? 'Add' : 'To the first step'}
+            label={isTomorrow ? t.saveTomorrow : panel === 'add' ? t.add : t.toFirstStep}
             icon={isTomorrow ? <IconMoon size={15} /> : <IconArrow />}
             tint={tint}
             disabled={!draft.trim()}
           />
           <div className="row">
-            {panel !== 'main' && <Ghost label="Back" icon={<IconBack />} onClick={() => openPanel('main')} />}
-            {speech.supported && <Ghost label={speech.listening ? 'Listening…' : 'Voice'} icon={<IconMic />} onClick={speech.toggle} pressed={speech.listening} />}
+            {panel !== 'main' && <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />}
+            {speech.supported && <Ghost label={speech.listening ? t.listening : t.voice} icon={<IconMic />} onClick={speech.toggle} pressed={speech.listening} />}
           </div>
         </form>
       );
@@ -378,8 +399,8 @@ export default function FocalPointApp() {
         return (
           <>
             <span className="done-ring"><IconCheck size={34} /></span>
-            <h1 className="title-lg">Done.</h1>
-            <div className="kicker">{left === 0 ? 'Sequence complete' : left === 1 ? '1 step left' : `${left} steps left`}</div>
+            <h1 className="title-lg">{t.done}</h1>
+            <div className="kicker">{left === 0 ? t.sequenceComplete : t.stepsLeft(left)}</div>
           </>
         );
       }
@@ -387,16 +408,16 @@ export default function FocalPointApp() {
       if (st === 'running' || st === 'paused') {
         return (
           <>
-            <div className="task-sm">{current.title}</div>
+            <div className="task-sm" dir="auto">{current.title}</div>
             <div className={`clock${st === 'paused' ? ' is-paused' : ''}`}>{fmt(remainingMs)}</div>
-            <Pill label="Done it" icon={<IconCheck />} tint={tint} onClick={markDone} />
+            <Pill label={t.doneIt} icon={<IconCheck />} tint={tint} onClick={markDone} />
             <div className="row">
               {st === 'running' ? (
-                <Ghost label="Pause" icon={<IconPause />} onClick={() => dispatch({ type: 'timerPause' })} />
+                <Ghost label={t.pause} icon={<IconPause />} onClick={() => dispatch({ type: 'timerPause' })} />
               ) : (
-                <Ghost label="Resume" icon={<IconPlay size={14} stroke={1.6} />} onClick={() => dispatch({ type: 'timerResume' })} />
+                <Ghost label={t.resume} icon={<IconPlay size={14} stroke={1.6} />} onClick={() => dispatch({ type: 'timerResume' })} />
               )}
-              <Ghost label="I’m stuck" icon={<IconStuck />} onClick={stuck} />
+              <Ghost label={t.stuck} icon={<IconStuck />} onClick={stuck} />
             </div>
           </>
         );
@@ -404,24 +425,24 @@ export default function FocalPointApp() {
       if (st === 'finished') {
         return (
           <>
-            <div className="kicker is-solid">Time’s up.</div>
-            <h1 className="title">{current.title}</h1>
-            <Pill label="Finished" icon={<IconCheck />} tint={tint} onClick={markDone} />
+            <div className="kicker is-solid">{t.timesUp}</div>
+            <h1 className="title" dir="auto">{current.title}</h1>
+            <Pill label={t.finished} icon={<IconCheck />} tint={tint} onClick={markDone} />
             <div className="row">
-              <Ghost label={`${data.prefs.minutes} more min`} icon={<IconPlay size={14} stroke={1.6} />} onClick={() => dispatch({ type: 'timerExtend' })} />
-              <Ghost label="I’m stuck" icon={<IconStuck />} onClick={stuck} />
+              <Ghost label={t.moreMin(data.prefs.minutes)} icon={<IconPlay size={14} stroke={1.6} />} onClick={() => dispatch({ type: 'timerExtend' })} />
+              <Ghost label={t.stuck} icon={<IconStuck />} onClick={stuck} />
             </div>
           </>
         );
       }
       return (
         <>
-          <div className="kicker">Just this, now.</div>
-          <h1 className="title">{current.title}</h1>
-          <Pill label={`Start · ${data.prefs.minutes} min`} icon={<IconPlay />} tint={tint} onClick={() => dispatch({ type: 'timerStart' })} />
+          <div className="kicker">{t.justThis}</div>
+          <h1 className="title" dir="auto">{current.title}</h1>
+          <Pill label={t.start(data.prefs.minutes)} icon={<IconPlay />} tint={tint} onClick={() => dispatch({ type: 'timerStart' })} />
           <div className="row">
-            <Ghost label="Already done" icon={<IconCheck size={14} stroke={1.6} />} onClick={markDone} />
-            <Ghost label="I’m stuck" icon={<IconStuck />} onClick={stuck} />
+            <Ghost label={t.alreadyDone} icon={<IconCheck size={14} stroke={1.6} />} onClick={markDone} />
+            <Ghost label={t.stuck} icon={<IconStuck />} onClick={stuck} />
           </div>
         </>
       );
@@ -430,9 +451,9 @@ export default function FocalPointApp() {
     // morning: yesterday's plan is ready
     return (
       <>
-        <div className="kicker">Your first point is ready.</div>
-        <h1 className="title">{data.tomorrow!.actions[0].title}</h1>
-        <Pill label="Let’s begin" icon={<IconPlay />} tint={tint} onClick={() => dispatch({ type: 'activateTomorrow' })} />
+        <div className="kicker">{t.firstReady}</div>
+        <h1 className="title" dir="auto">{data.tomorrow!.actions[0].title}</h1>
+        <Pill label={t.letsBegin} icon={<IconPlay />} tint={tint} onClick={() => dispatch({ type: 'activateTomorrow' })} />
       </>
     );
   };
@@ -458,7 +479,7 @@ export default function FocalPointApp() {
 
       <header className="top">
         {!firstVisit ? (
-          <button className="brand" onClick={() => openPanel('main')} aria-label="focal point, back to focus">
+          <button className="brand" onClick={() => openPanel('main')} aria-label={t.brandAria}>
             <span className="brand-dot" />
             focal point
           </button>
@@ -467,7 +488,7 @@ export default function FocalPointApp() {
         )}
         <button
           className={`menu-btn${panel === 'menu' ? ' is-on' : ''}`}
-          aria-label={panel === 'menu' ? 'Close menu' : 'Menu'}
+          aria-label={panel === 'menu' ? t.closeMenu : t.menu}
           aria-expanded={panel === 'menu'}
           onClick={() => openPanel(panel === 'menu' ? 'main' : 'menu')}
           disabled={!!busy}
@@ -487,39 +508,39 @@ export default function FocalPointApp() {
       </Planet>
 
       {showDots && (
-        <div className="dots" aria-label={`Step ${seq!.index + 1} of ${seq!.actions.length}`}>
-          <span className="dots-label">{Math.min(seq!.index + 1 + (phase === 'done' ? 1 : 0), seq!.actions.length)} of {seq!.actions.length}</span>
+        <div className="dots" aria-label={t.stepOf(seq!.index + 1, seq!.actions.length)}>
+          <span className="dots-label">{t.of(Math.min(seq!.index + 1 + (phase === 'done' ? 1 : 0), seq!.actions.length), seq!.actions.length)}</span>
           {seq!.actions.map((a, i) => (
             <span key={a.id} className={`dot${i <= seq!.index + (phase === 'done' ? 1 : 0) ? ' is-on' : ''}`} />
           ))}
         </div>
       )}
 
-      {firstVisit && (
+      {firstVisit && panel === 'main' && (
         <div className="below">
-          <Pill label="Begin" icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => dispatch({ type: 'introSeen' })} />
+          <Pill label={t.begin} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => dispatch({ type: 'introSeen' })} />
         </div>
       )}
 
       {!firstVisit && !overlay && panel === 'main' && !busy && !current && !tomorrowReady && (
         <div className="bottom-link">
-          <Ghost label="Prepare tomorrow" icon={<IconMoon />} dark onClick={() => openPanel('tomorrow')} />
+          <Ghost label={t.prepareTomorrow} icon={<IconMoon />} dark onClick={() => openPanel('tomorrow')} />
         </div>
       )}
 
       {data.lastReveal && (
         <section className="layer reveal" aria-labelledby="reveal-title">
           <div className="layer-head">
-            <div className="eyebrow">{artworkLabel(data.lastReveal.artwork.number)} · {data.lastReveal.artwork.revealed.length} / {TILE_COUNT}</div>
-            <h1 id="reveal-title" className="layer-title">{data.lastReveal.completed ? 'Artwork complete.' : 'Streak complete.'}</h1>
-            <p className="layer-sub">{data.lastReveal.completed ? 'It’s in your collection. A new one is waiting.' : 'Another part of the artwork is revealed.'}</p>
+            <div className="eyebrow" dir="ltr">{artworkLabel(data.lastReveal.artwork.number)} · {data.lastReveal.artwork.revealed.length} / {TILE_COUNT}</div>
+            <h1 id="reveal-title" className="layer-title">{data.lastReveal.completed ? t.artworkComplete : t.streakComplete}</h1>
+            <p className="layer-sub">{data.lastReveal.completed ? t.completeSub : t.revealSub}</p>
           </div>
           <div className="reveal-art">
             <ArtworkView artwork={data.lastReveal.artwork} animateTiles={data.lastReveal.newTiles} size={320} />
           </div>
           <div className="reveal-cta">
             <Pill
-              label={data.sequence ? 'Next point' : 'What else?'}
+              label={data.sequence ? t.nextPoint : t.whatElseBtn}
               icon={<IconArrow />}
               tint={PALETTES.blue[2]}
               onClick={() => {
@@ -534,13 +555,13 @@ export default function FocalPointApp() {
       {collectionOpen && (
         <section className="layer collection" aria-labelledby="col-title">
           <div className="layer-head">
-            <div className="eyebrow">{artworkLabel(data.artwork.number)} · {data.artwork.revealed.length} / {TILE_COUNT}</div>
-            <h1 id="col-title" className="layer-title">Collection.</h1>
-            <p className="layer-sub">Every artwork here was made of moments of focus.</p>
+            <div className="eyebrow" dir="ltr">{artworkLabel(data.artwork.number)} · {data.artwork.revealed.length} / {TILE_COUNT}</div>
+            <h1 id="col-title" className="layer-title">{t.collection}</h1>
+            <p className="layer-sub">{t.collectionSub}</p>
           </div>
           <div className="col-current">
             <ArtworkView artwork={data.artwork} size={220} />
-            <p className="layer-sub">In progress</p>
+            <p className="layer-sub">{t.inProgress}</p>
           </div>
           {data.collection.length > 0 ? (
             <ul className="col-grid">
@@ -552,10 +573,10 @@ export default function FocalPointApp() {
               ))}
             </ul>
           ) : (
-            <p className="layer-sub col-empty">Finished artworks will gather here.</p>
+            <p className="layer-sub col-empty">{t.collectionEmpty}</p>
           )}
           <div className="reveal-cta">
-            <Pill label="Back to focus" icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => setCollectionOpen(false)} />
+            <Pill label={t.backToFocus} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => setCollectionOpen(false)} />
           </div>
         </section>
       )}

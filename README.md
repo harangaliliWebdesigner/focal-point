@@ -1,4 +1,6 @@
-# Focal Point — English · Gradient zen (branch `english-gradient`)
+# Focal Point — Gradient zen, English + Hebrew (branch `english-gradient`)
+
+Language toggle in the menu (עברית / English); strings live in `lib/i18n.ts`, choice saved per device.
 
 Design source: “Focal Point — style tests - 3 · Gradient zen” (Claude Design).
 The planet lives in `components/Planet.tsx` + the planet section of `app/globals.css`; palettes per state in `lib/palette.ts`.
