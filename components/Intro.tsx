@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 export default function Intro({ returning, onDone }: { returning: boolean; onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
-  const duration = returning ? 1000 : 3200;
+  const duration = returning ? 1100 : 3400;
 
   useEffect(() => {
     const t1 = setTimeout(() => setLeaving(true), duration);
@@ -21,9 +21,9 @@ export default function Intro({ returning, onDone }: { returning: boolean; onDon
 
   return (
     <div className={`intro${leaving ? ' is-leaving' : ''}${returning ? ' is-returning' : ''}`} onClick={skip} role="presentation">
+      <div className="intro-point" aria-hidden />
       <div className="intro-text">
-        <span className="intro-point" aria-hidden />
-        <p className="logo intro-logo" dir="ltr">focal point</p>
+        <p className="logo intro-logo" dir="ltr">focal point<span className="logo-dot" /></p>
         {!returning && (
           <>
             <h1 className="intro-title">דבר אחד בכל פעם.</h1>

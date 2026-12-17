@@ -52,7 +52,7 @@ Good output (order shown):
 - לפנות את הכיור ולשטוף כלים (6)
 - לנגב את המשטחים במטבח (4)
 
-Always answer by calling the return_plan tool.`;
+Always answer by calling the return_plan tool, and nothing else. Never repeat the input back as a single item when it contains several responsibilities.`;
 
 const STUCK_SYSTEM = `You are the quiet engine inside Focal Point, a focus app for people with ADHD.
 The user is stuck on one action and pressed "I'm stuck".
@@ -62,7 +62,7 @@ Break that action into 2–4 smaller, gentler, concrete steps that together comp
 - Stay close to the original wording and context.
 - Same language as the action. In Hebrew use the gender-neutral infinitive form (e.g. "לכתוב את המשפט הראשון של המייל").
 - Short titles, no emojis, no numbering, no trailing period, no encouragement text.
-Return a single responsibility containing these steps, by calling the return_plan tool.`;
+Return a single responsibility containing these steps, by calling the return_plan tool and nothing else.`;
 
 const TOOL: Anthropic.Tool = {
   name: 'return_plan',
@@ -129,12 +129,24 @@ export async function POST(req: Request) {
       max_tokens: 3000,
       system: mode === 'stuck' ? STUCK_SYSTEM : PLAN_SYSTEM,
       tools: [TOOL],
-      tool_choice: { type: 'tool', name: 'return_plan' },
+      tool_choice: { type: 'auto' },
       messages: [{ role: 'user', content: userContent }],
     });
 
+    // Prefer the tool call; if the model answered in text instead, read the JSON out of it.
     const block = msg.content.find((b) => b.type === 'tool_use');
-    const input = (block && block.type === 'tool_use' ? block.input : {}) as { responsibilities?: any[] };
+    let input = (block && block.type === 'tool_use' ? block.input : null) as { responsibilities?: any[] } | null;
+    if (!input) {
+      const text = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('\n');
+      const json = text.match(/\{[\s\S]*\}/);
+      try {
+        input = json ? JSON.parse(json[0]) : null;
+      } catch {
+        input = null;
+      }
+      if (!input) console.error('[decompose] no structured answer:', text.slice(0, 300));
+    }
+    input = input ?? {};
     const actions = (Array.isArray(input.responsibilities) ? input.responsibilities : [])
       .flatMap((r: any) => (Array.isArray(r?.actions) ? r.actions : []))
       .map((a: any) => ({

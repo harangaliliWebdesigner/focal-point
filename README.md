@@ -24,7 +24,7 @@ Get a key at https://console.anthropic.com → API Keys.
 ## Storage
 
 Progress (current sequence, tomorrow's plan, artwork tiles, collection) is saved locally and synced to a private Vercel Blob store through `app/api/state/route.ts`.
-Each device gets an anonymous 12-character sync code (Menu → הגדרות → סנכרון). Entering the same code on another device loads the same progress. The code is the key, so it should be kept private.
+Each device gets an anonymous 12-character code (stored in localStorage as `focal-point:code`) that keys its saved progress. There is no UI for it yet.
 Needs `BLOB_READ_WRITE_TOKEN` (added automatically when the Blob store is connected to the Vercel project).
 
 ## Structure
@@ -32,8 +32,8 @@ Needs `BLOB_READ_WRITE_TOKEN` (added automatically when the Blob store is connec
 ```
 app/api/decompose/route.ts   Claude API call
 components/FocalPointApp.tsx state machine + screens
-components/Screen.tsx        the display: status bar, current action, progress bar
-components/Wheel.tsx         the click wheel: MENU, ⏮ restart, ⏭ later, ▶❙❙ start/pause, center = primary action
+components/FocusCircle.tsx   the milky green circle, ripples, timer ring
+components/FocusAction.tsx   current action, 5:00 countdown, done / stuck
 components/Overlays.tsx      artwork reveal + Collection
 components/Intro.tsx         short launch moment
 lib/state.ts                 reducer, sequences (4–6 actions), tile reveal, localStorage
