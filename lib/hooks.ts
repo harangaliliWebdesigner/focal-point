@@ -56,7 +56,7 @@ export function useSpeech(onText: (t: string) => void) {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) return;
     const rec = new SR();
-    rec.lang = 'he-IL';
+    rec.lang = navigator.language || 'en-US';
     rec.continuous = true;
     rec.interimResults = false;
     rec.onresult = (e: any) => {

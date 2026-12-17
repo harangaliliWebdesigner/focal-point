@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Focal Point',
-  description: 'דבר אחד בכל פעם. כותבים מה צריך לעשות, ו-Focal Point הופך את זה לצעדים קטנים.',
+  description: 'One thing at a time. Write down what needs doing; Focal Point breaks it into small steps.',
   appleWebApp: { capable: true, title: 'Focal Point', statusBarStyle: 'default' },
 };
 
@@ -11,19 +11,16 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#f2f4ef',
+  themeColor: '#F4F0EA',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="he" dir="rtl">
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"
-        />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" />
       </head>
       <body>{children}</body>
     </html>

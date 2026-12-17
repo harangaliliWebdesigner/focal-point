@@ -52,6 +52,19 @@ Good output (order shown):
 - לפנות את הכיור ולשטוף כלים (6)
 - לנגב את המשטחים במטבח (4)
 
+Input: "need to update my cv and call the insurance about the car claim ugh dreading that clean the kitchen send omri the october invoice"
+Good output (order shown):
+- Send Omri the October invoice (4)
+- Review the latest role on your CV (5)
+- Rewrite the latest role description (6)
+- Update the skills section (5)
+- Export the CV as PDF (3)
+- Note the claim number and 2 questions for the insurer (3) [intimidating]
+- Call the insurance about the car claim (7)
+- Clear and wash the dishes (6)
+- Wipe the kitchen counters (4)
+In English use short imperative phrases ("Send…", "Call…").
+
 Always answer by calling the return_plan tool, and nothing else. Never repeat the input back as a single item when it contains several responsibilities.`;
 
 const STUCK_SYSTEM = `You are the quiet engine inside Focal Point, a focus app for people with ADHD.

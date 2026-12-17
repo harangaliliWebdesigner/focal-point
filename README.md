@@ -1,3 +1,8 @@
+# Focal Point — English · Gradient zen (branch `english-gradient`)
+
+Design source: “Focal Point — style tests - 3 · Gradient zen” (Claude Design).
+The planet lives in `components/Planet.tsx` + the planet section of `app/globals.css`; palettes per state in `lib/palette.ts`.
+
 # Focal Point
 
 One thing at a time. The user dumps everything they need to do; Claude breaks it into ~5-minute actions; the app shows only the one in front of them.
