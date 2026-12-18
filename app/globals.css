@@ -98,8 +98,9 @@ button:disabled { cursor: default; }
   top: calc(var(--cy) - var(--D) / 2 - 18px); left: 44px; right: 44px;
   margin: 0; text-align: center;
   font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--muted);
-  animation: fadeUp 0.8s ease both;
 }
+/* only once the planet has grown: during the load there is just the point and the wordmark */
+.app.is-ready .caption { animation: fadeUp 0.8s ease both; }
 
 /* ───────── the planet ───────── */
 .planet {
