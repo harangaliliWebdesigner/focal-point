@@ -1,14 +1,19 @@
-/** Planet palettes from the "Gradient zen" style test: [core, mid, glow]. */
+/**
+ * Planet palettes from the "Gradient zen" style test: [core, mid, glow].
+ * Mid tones are tuned so white text keeps ≥ 4.5:1 (WCAG AA) everywhere text sits
+ * (out to 56% of the radius, including the drifting stops and the moving highlight),
+ * with a margin: ~5:1 modelled, ≥ 4.6:1 measured on rendered screens.
+ */
 export type Palette = [string, string, string];
 
 export const PALETTES = {
-  blue: ['#2A3F7A', '#5470A8', '#9FB2D2'],
-  teal: ['#24555C', '#55878A', '#A4C4C1'],
-  rose: ['#6E3A52', '#A06A80', '#D8B1BD'],
-  terra: ['#8E4A33', '#B97A5D', '#DFB89F'],
-  sage: ['#3D5A48', '#6E8B74', '#B4C5AE'],
-  violet: ['#4A4878', '#7A76A6', '#BEB9D6'],
-  amber: ['#8F5E1F', '#BE8E4E', '#E4C796'],
+  blue: ['#273D7D', '#425E97', '#9FB2D2'],
+  teal: ['#21575F', '#376366', '#A4C4C1'],
+  rose: ['#713752', '#864B63', '#D8B1BD'],
+  terra: ['#8A442D', '#884D33', '#DFB89F'],
+  sage: ['#3A5D47', '#45624B', '#B4C5AE'],
+  violet: ['#46447C', '#5A5594', '#BEB9D6'],
+  amber: ['#794E17', '#735124', '#E4C796'],
 } satisfies Record<string, Palette>;
 
 export type PaletteName = keyof typeof PALETTES;

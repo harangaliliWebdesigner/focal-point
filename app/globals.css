@@ -1,11 +1,11 @@
 /* ───────────────────────── Focal Point · Gradient zen ───────────────────────── */
 
 /* Registered properties so palettes and light can transition / animate smoothly. */
-@property --p1 { syntax: '<color>'; inherits: true; initial-value: #2A3F7A; }
-@property --p2 { syntax: '<color>'; inherits: true; initial-value: #5470A8; }
+@property --p1 { syntax: '<color>'; inherits: true; initial-value: #273D7D; }
+@property --p2 { syntax: '<color>'; inherits: true; initial-value: #425E97; }
 @property --p3 { syntax: '<color>'; inherits: true; initial-value: #9FB2D2; }
-@property --s1 { syntax: '<percentage>'; inherits: false; initial-value: 34%; }
-@property --s2 { syntax: '<percentage>'; inherits: false; initial-value: 60%; }
+@property --s1 { syntax: '<percentage>'; inherits: false; initial-value: 56%; }
+@property --s2 { syntax: '<percentage>'; inherits: false; initial-value: 74%; }
 @property --hx { syntax: '<percentage>'; inherits: false; initial-value: 44%; }
 @property --hy { syntax: '<percentage>'; inherits: false; initial-value: 40%; }
 
@@ -77,7 +77,7 @@ button:disabled { cursor: default; }
 }
 .brand-dot {
   width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle closest-side, #2A3F7A 0%, #5470A8 55%, rgba(84, 112, 168, 0) 100%);
+  background: radial-gradient(circle closest-side, #273D7D 0%, #425E97 55%, rgba(66, 94, 151, 0) 100%);
 }
 .menu-btn {
   width: 44px; height: 44px; border-radius: 50%; border: none;
@@ -129,7 +129,8 @@ button:disabled { cursor: default; }
   100% { opacity: 0.75; transform: scale(1.04); }
 }
 
-/* the body: core → mid → glow, feathering into the paper. Stops drift a little. */
+/* the body: core → mid → glow, feathering into the paper. Stops drift a little.
+   The dark core reaches 56% of the radius so white text always reads at ≥ 4.5:1 (WCAG AA). */
 .planet-body {
   inset: 0;
   background:
@@ -137,16 +138,16 @@ button:disabled { cursor: default; }
       var(--p1) 0%,
       var(--p2) var(--s1),
       var(--p3) var(--s2),
-      color-mix(in srgb, var(--p3) 55%, transparent) calc(var(--s2) + 11%),
-      color-mix(in srgb, var(--p3) 22%, transparent) calc(var(--s2) + 23%),
-      color-mix(in srgb, var(--p3) 7%, transparent) calc(var(--s2) + 32%),
+      color-mix(in srgb, var(--p3) 55%, transparent) calc(var(--s2) + (100% - var(--s2)) * 0.34),
+      color-mix(in srgb, var(--p3) 22%, transparent) calc(var(--s2) + (100% - var(--s2)) * 0.68),
+      color-mix(in srgb, var(--p3) 7%, transparent) calc(var(--s2) + (100% - var(--s2)) * 0.88),
       transparent 100%);
   animation: stops 9.5s ease-in-out infinite alternate;
 }
 @keyframes stops {
-  0% { --s1: 33%; --s2: 59%; }
-  45% { --s1: 36%; --s2: 61.5%; }
-  100% { --s1: 34.5%; --s2: 63%; }
+  0% { --s1: 55%; --s2: 73%; }
+  45% { --s1: 57.5%; --s2: 75%; }
+  100% { --s1: 56.5%; --s2: 76.5%; }
 }
 
 /* a slow turning shimmer inside the core: colour that never quite settles */
@@ -156,12 +157,12 @@ button:disabled { cursor: default; }
     transparent 0deg,
     color-mix(in srgb, var(--p2) 70%, transparent) 70deg,
     transparent 140deg,
-    color-mix(in srgb, var(--p3) 60%, transparent) 220deg,
+    color-mix(in srgb, var(--p1) 60%, transparent) 220deg,
     transparent 290deg,
     color-mix(in srgb, var(--p1) 50%, transparent) 330deg,
     transparent 360deg);
   filter: blur(30px);
-  opacity: 0.32;
+  opacity: 0.28;
   mix-blend-mode: soft-light;
   -webkit-mask-image: radial-gradient(circle closest-side, #000 35%, transparent 78%);
   mask-image: radial-gradient(circle closest-side, #000 35%, transparent 78%);
@@ -200,7 +201,7 @@ button:disabled { cursor: default; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ───────── type inside the planet ───────── */
-.kicker { font-size: 13px; font-weight: 500; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.92); }
+.kicker { font-size: 13px; font-weight: 500; letter-spacing: 0.01em; color: #fff; }
 .kicker.is-solid { color: #fff; }
 .title-lg { margin: 0; font-weight: 400; font-size: 26px; line-height: 1.18; letter-spacing: -0.02em; }
 .title { margin: 0; font-weight: 400; font-size: 24px; line-height: 1.18; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
@@ -239,7 +240,7 @@ button:disabled { cursor: default; }
   display: inline-flex; align-items: center; gap: 6px;
   transition: opacity 0.2s ease;
 }
-.ghost:hover { opacity: 0.8; }
+.ghost:hover { text-decoration: underline; text-underline-offset: 4px; }
 .ghost.is-dark { color: var(--ink); }
 .ghost.is-live svg { animation: blink 1.2s ease-in-out infinite; }
 
@@ -248,30 +249,30 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.4385); height: 92px;
   padding: 12px 14px;
   border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 22px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
   font-size: 13px; line-height: 1.5; color: #fff; text-align: start;
   outline: none; resize: none;
   transition: background 0.3s ease, border-color 0.3s ease;
 }
-.capture textarea::placeholder { color: rgba(255, 255, 255, 0.72); }
-.capture textarea:focus { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.55); }
+.capture textarea::placeholder { color: rgba(255, 255, 255, 0.85); }
+.capture textarea:focus { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.55); }
 
 .menu { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .menu button {
   border: 0; background: none;
-  color: rgba(255, 255, 255, 0.78);
+  color: #fff;
   font-size: 18px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap;
   min-height: 34px; display: flex; align-items: center; justify-content: center;
   transition: color 0.2s ease;
 }
 .menu button.is-first { color: #fff; font-size: 21px; font-weight: 400; }
-.menu button:hover { color: #fff; }
+.menu button:hover { text-decoration: underline; text-underline-offset: 5px; }
 
 .chips { display: flex; gap: 8px; margin: 4px 0; }
 .chip {
   width: 50px; height: 50px; border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.12); color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.06); color: #fff;
   font-size: 16px; font-weight: 500;
   display: inline-flex; align-items: center; justify-content: center;
   transition: background 0.3s ease, color 0.3s ease;

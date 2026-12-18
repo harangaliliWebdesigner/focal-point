@@ -165,5 +165,5 @@ export function initialLang(): Lang {
     const saved = localStorage.getItem(LANG_KEY);
     if (saved === 'en' || saved === 'he') return saved;
   } catch {}
-  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('he') ? 'he' : 'en';
+  return 'he'; // Hebrew is the default; English is one tap away in the menu
 }

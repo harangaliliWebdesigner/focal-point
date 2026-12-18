@@ -63,7 +63,7 @@ export default function FocalPointApp() {
   const [draft, setDraft] = useState('');
   const [customMin, setCustomMin] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [lang, setLang] = useState<Lang>('en');
+  const [lang, setLang] = useState<Lang>('he');
   const t = DICTS[lang];
 
   useEffect(() => {
