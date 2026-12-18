@@ -14,6 +14,7 @@
   --ink: #1F2230;
   --muted: #5C5E66;
   --cream: #FBF9F6;
+  --font-logo: 'Satoshi-Variable', 'Satoshi', 'Montserrat', system-ui, sans-serif;
   --font: 'Montserrat', 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --D: min(520px, 133.4vw);       /* planet diameter — 520 on a 390 wide phone, as in the design */
@@ -46,6 +47,9 @@ button:disabled { cursor: default; }
 .app.is-ready .top, .app.is-ready .caption, .app.is-ready .dots, .app.is-ready .below, .app.is-ready .bottom-link { opacity: 1; }
 .planet-content { opacity: 0; transition: opacity 0.9s 0.1s ease; }
 .app.is-ready .planet-content { opacity: 1; }
+
+/* the wordmark: Satoshi Variable */
+.logotype { font-family: var(--font-logo); font-variation-settings: normal; letter-spacing: -0.015em; }
 
 /* ───────── grain ───────── */
 .grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.55; z-index: 50; }
@@ -148,6 +152,160 @@ button:disabled { cursor: default; }
   0% { --s1: 55%; --s2: 73%; }
   45% { --s1: 57.5%; --s2: 75%; }
   100% { --s1: 56.5%; --s2: 76.5%; }
+}
+
+
+/* the core's own unevenness: deep-toned swells that push the dark core outward here and there,
+   so its edge breathes irregularly. They only ever darken, so contrast behind text only improves. */
+.planet-swell { position: absolute; inset: 0; pointer-events: none; animation: spin 150s linear infinite; }
+.planet-swell span {
+  position: absolute; left: 50%; top: 50%;
+  border-radius: 50%;
+  filter: blur(24px);
+  will-change: transform, opacity;
+}
+.planet-swell span:nth-child(1) {
+  width: calc(var(--D) * 0.3); height: calc(var(--D) * 0.22);
+  margin: calc(var(--D) * -0.110) 0 0 calc(var(--D) * -0.150);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p1) 85%, var(--p2)) 0%, color-mix(in srgb, var(--p1) 50%, transparent) 55%, transparent 100%);
+  animation: swell1 27s ease-in-out -12.2s infinite alternate;
+}
+@keyframes swell1 {
+  0% { transform: rotate(42deg) translateY(calc(var(--D) * -0.325)) scale(0.99); opacity: 0.68; }
+  30% { transform: rotate(43deg) translateY(calc(var(--D) * -0.281)) scale(1.00); opacity: 0.75; }
+  64% { transform: rotate(49deg) translateY(calc(var(--D) * -0.276)) scale(0.92); opacity: 0.45; }
+  100% { transform: rotate(50deg) translateY(calc(var(--D) * -0.312)) scale(0.82); opacity: 0.94; }
+}
+.planet-swell span:nth-child(2) {
+  width: calc(var(--D) * 0.26); height: calc(var(--D) * 0.2);
+  margin: calc(var(--D) * -0.100) 0 0 calc(var(--D) * -0.130);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p1) 85%, var(--p2)) 0%, color-mix(in srgb, var(--p1) 50%, transparent) 55%, transparent 100%);
+  animation: swell2 34s ease-in-out -32.8s infinite alternate;
+}
+@keyframes swell2 {
+  0% { transform: rotate(155deg) translateY(calc(var(--D) * -0.307)) scale(0.86); opacity: 0.41; }
+  30% { transform: rotate(151deg) translateY(calc(var(--D) * -0.274)) scale(0.88); opacity: 0.53; }
+  64% { transform: rotate(135deg) translateY(calc(var(--D) * -0.298)) scale(0.98); opacity: 0.86; }
+  100% { transform: rotate(151deg) translateY(calc(var(--D) * -0.308)) scale(1.00); opacity: 0.76; }
+}
+.planet-swell span:nth-child(3) {
+  width: calc(var(--D) * 0.32); height: calc(var(--D) * 0.21);
+  margin: calc(var(--D) * -0.105) 0 0 calc(var(--D) * -0.160);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p1) 85%, var(--p2)) 0%, color-mix(in srgb, var(--p1) 50%, transparent) 55%, transparent 100%);
+  animation: swell3 22s ease-in-out -10.1s infinite alternate;
+}
+@keyframes swell3 {
+  0% { transform: rotate(218deg) translateY(calc(var(--D) * -0.330)) scale(1.20); opacity: 0.86; }
+  30% { transform: rotate(232deg) translateY(calc(var(--D) * -0.289)) scale(0.89); opacity: 0.56; }
+  64% { transform: rotate(211deg) translateY(calc(var(--D) * -0.316)) scale(0.96); opacity: 0.87; }
+  100% { transform: rotate(221deg) translateY(calc(var(--D) * -0.327)) scale(1.14); opacity: 0.40; }
+}
+.planet-swell span:nth-child(4) {
+  width: calc(var(--D) * 0.24); height: calc(var(--D) * 0.19);
+  margin: calc(var(--D) * -0.095) 0 0 calc(var(--D) * -0.120);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p1) 85%, var(--p2)) 0%, color-mix(in srgb, var(--p1) 50%, transparent) 55%, transparent 100%);
+  animation: swell4 41s ease-in-out -8.6s infinite alternate;
+}
+@keyframes swell4 {
+  0% { transform: rotate(323deg) translateY(calc(var(--D) * -0.298)) scale(1.19); opacity: 0.62; }
+  30% { transform: rotate(296deg) translateY(calc(var(--D) * -0.308)) scale(1.11); opacity: 0.55; }
+  64% { transform: rotate(297deg) translateY(calc(var(--D) * -0.290)) scale(1.19); opacity: 0.82; }
+  100% { transform: rotate(298deg) translateY(calc(var(--D) * -0.285)) scale(0.84); opacity: 0.43; }
+}
+
+/* the uneven edge: soft lobes of light around the rim, like a star seen through air.
+   Each swells, fades and drifts on its own slow period, and the whole ring turns very slowly,
+   so the outline never settles into a perfect circle or a visible loop.
+   A radial mask keeps every lobe outside 58% of the radius, clear of the text (WCAG AA holds). */
+.planet-flare {
+  position: absolute; inset: -12%; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
+  animation: spin 210s linear infinite reverse;
+}
+.planet-flare span {
+  position: absolute; left: 50%; top: 50%;
+  border-radius: 50%;
+  filter: blur(22px);
+  will-change: transform, opacity;
+}
+.planet-flare span:nth-child(1) {
+  width: calc(var(--D) * 0.44); height: calc(var(--D) * 0.3);
+  margin: calc(var(--D) * -0.150) 0 0 calc(var(--D) * -0.220);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p3) 62%, var(--p2)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p3) 62%, var(--p2)) 45%, transparent) 55%, transparent 100%);
+  animation: lobe1 23s ease-in-out -7.4s infinite alternate;
+}
+@keyframes lobe1 {
+  0% { transform: rotate(0deg) translateY(calc(var(--D) * -0.399)) scale(0.83); opacity: 0.64; }
+  22% { transform: rotate(6deg) translateY(calc(var(--D) * -0.363)) scale(0.99); opacity: 0.37; }
+  47% { transform: rotate(8deg) translateY(calc(var(--D) * -0.364)) scale(0.83); opacity: 0.58; }
+  71% { transform: rotate(19deg) translateY(calc(var(--D) * -0.367)) scale(0.88); opacity: 0.70; }
+  100% { transform: rotate(23deg) translateY(calc(var(--D) * -0.395)) scale(0.95); opacity: 0.89; }
+}
+.planet-flare span:nth-child(2) {
+  width: calc(var(--D) * 0.38); height: calc(var(--D) * 0.26);
+  margin: calc(var(--D) * -0.130) 0 0 calc(var(--D) * -0.190);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 80%, var(--p1)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p2) 80%, var(--p1)) 45%, transparent) 55%, transparent 100%);
+  animation: lobe2 29s ease-in-out -1.4s infinite alternate;
+}
+@keyframes lobe2 {
+  0% { transform: rotate(78deg) translateY(calc(var(--D) * -0.377)) scale(0.85); opacity: 0.41; }
+  22% { transform: rotate(63deg) translateY(calc(var(--D) * -0.409)) scale(0.87); opacity: 0.67; }
+  47% { transform: rotate(72deg) translateY(calc(var(--D) * -0.382)) scale(1.01); opacity: 0.38; }
+  71% { transform: rotate(56deg) translateY(calc(var(--D) * -0.372)) scale(1.06); opacity: 0.59; }
+  100% { transform: rotate(63deg) translateY(calc(var(--D) * -0.395)) scale(0.97); opacity: 0.51; }
+}
+.planet-flare span:nth-child(3) {
+  width: calc(var(--D) * 0.48); height: calc(var(--D) * 0.3);
+  margin: calc(var(--D) * -0.150) 0 0 calc(var(--D) * -0.240);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p3) 70%, var(--p2)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p3) 70%, var(--p2)) 45%, transparent) 55%, transparent 100%);
+  animation: lobe3 19s ease-in-out -15.1s infinite alternate;
+}
+@keyframes lobe3 {
+  0% { transform: rotate(136deg) translateY(calc(var(--D) * -0.375)) scale(1.02); opacity: 0.64; }
+  22% { transform: rotate(141deg) translateY(calc(var(--D) * -0.404)) scale(0.91); opacity: 0.89; }
+  47% { transform: rotate(119deg) translateY(calc(var(--D) * -0.385)) scale(1.09); opacity: 0.43; }
+  71% { transform: rotate(130deg) translateY(calc(var(--D) * -0.362)) scale(1.05); opacity: 0.77; }
+  100% { transform: rotate(132deg) translateY(calc(var(--D) * -0.413)) scale(0.92); opacity: 0.73; }
+}
+.planet-flare span:nth-child(4) {
+  width: calc(var(--D) * 0.4); height: calc(var(--D) * 0.28);
+  margin: calc(var(--D) * -0.140) 0 0 calc(var(--D) * -0.200);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p3) 45%, var(--p2)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p3) 45%, var(--p2)) 45%, transparent) 55%, transparent 100%);
+  animation: lobe4 31s ease-in-out -18.4s infinite alternate;
+}
+@keyframes lobe4 {
+  0% { transform: rotate(194deg) translateY(calc(var(--D) * -0.387)) scale(1.12); opacity: 0.87; }
+  22% { transform: rotate(191deg) translateY(calc(var(--D) * -0.400)) scale(0.82); opacity: 0.74; }
+  47% { transform: rotate(196deg) translateY(calc(var(--D) * -0.420)) scale(1.11); opacity: 0.51; }
+  71% { transform: rotate(189deg) translateY(calc(var(--D) * -0.400)) scale(0.81); opacity: 0.60; }
+  100% { transform: rotate(183deg) translateY(calc(var(--D) * -0.367)) scale(0.82); opacity: 0.77; }
+}
+.planet-flare span:nth-child(5) {
+  width: calc(var(--D) * 0.46); height: calc(var(--D) * 0.27);
+  margin: calc(var(--D) * -0.135) 0 0 calc(var(--D) * -0.230);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p3)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p2) 70%, var(--p3)) 45%, transparent) 55%, transparent 100%);
+  animation: lobe5 26s ease-in-out -3.4s infinite alternate;
+}
+@keyframes lobe5 {
+  0% { transform: rotate(241deg) translateY(calc(var(--D) * -0.383)) scale(1.13); opacity: 0.39; }
+  22% { transform: rotate(247deg) translateY(calc(var(--D) * -0.393)) scale(1.14); opacity: 0.80; }
+  47% { transform: rotate(258deg) translateY(calc(var(--D) * -0.377)) scale(0.96); opacity: 0.55; }
+  71% { transform: rotate(259deg) translateY(calc(var(--D) * -0.417)) scale(0.86); opacity: 0.45; }
+  100% { transform: rotate(240deg) translateY(calc(var(--D) * -0.374)) scale(0.98); opacity: 0.67; }
+}
+.planet-flare span:nth-child(6) {
+  width: calc(var(--D) * 0.36); height: calc(var(--D) * 0.25);
+  margin: calc(var(--D) * -0.125) 0 0 calc(var(--D) * -0.180);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--p3) 75%, var(--p2)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p3) 75%, var(--p2)) 45%, transparent) 55%, transparent 100%);
+  animation: lobe6 37s ease-in-out -9.7s infinite alternate;
+}
+@keyframes lobe6 {
+  0% { transform: rotate(292deg) translateY(calc(var(--D) * -0.385)) scale(0.94); opacity: 0.66; }
+  22% { transform: rotate(319deg) translateY(calc(var(--D) * -0.401)) scale(1.00); opacity: 0.69; }
+  47% { transform: rotate(311deg) translateY(calc(var(--D) * -0.363)) scale(1.14); opacity: 0.78; }
+  71% { transform: rotate(316deg) translateY(calc(var(--D) * -0.408)) scale(0.95); opacity: 0.57; }
+  100% { transform: rotate(295deg) translateY(calc(var(--D) * -0.398)) scale(0.82); opacity: 0.39; }
 }
 
 /* a slow turning shimmer inside the core: colour that never quite settles */
@@ -373,7 +531,8 @@ button:disabled { cursor: default; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .planet-halo, .planet-body, .planet-shimmer, .planet-light { animation: none; }
+  .planet-halo, .planet-body, .planet-shimmer, .planet-light, .planet-flare, .planet-flare span, .planet-swell, .planet-swell span { animation: none; }
+  .planet-flare, .planet-swell { display: none; }
   .planet, .swap, .layer, .caption { transition-duration: 0.01ms; animation-duration: 0.01ms; }
   .boot-name { display: none; }
 }

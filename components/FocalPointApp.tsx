@@ -258,7 +258,7 @@ export default function FocalPointApp() {
     if (firstVisit && panel === 'main') {
       return (
         <>
-          <div className="kicker">focal point</div>
+          <div className="kicker logotype">focal point</div>
           <h1 className="title-lg">{t.introTitle}</h1>
           <p className="body">{t.introBody}</p>
         </>
@@ -473,13 +473,13 @@ export default function FocalPointApp() {
       </svg>
 
       {/* load animation: the name beside the point, wiped away left → right */}
-      <div className={`boot-name${boot !== 'dot' ? ' is-wiped' : ''}`} aria-hidden={boot !== 'dot'}>
+      <div className={`boot-name logotype${boot !== 'dot' ? ' is-wiped' : ''}`} aria-hidden={boot !== 'dot'}>
         focal point
       </div>
 
       <header className="top">
         {!firstVisit ? (
-          <button className="brand" onClick={() => openPanel('main')} aria-label={t.brandAria}>
+          <button className="brand logotype" onClick={() => openPanel('main')} aria-label={t.brandAria}>
             <span className="brand-dot" />
             focal point
           </button>

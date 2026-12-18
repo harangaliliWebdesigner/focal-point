@@ -14,6 +14,8 @@ type Props = {
 /**
  * The focal point. A soft planet that emanates light: its gradient stops, glow halo,
  * highlight and a slow conic shimmer all drift on different, non-repeating periods.
+ * Like a real star its edge is uneven: soft lobes of light swell and fade around the rim,
+ * each on its own slow rhythm, kept outside the text area so contrast holds.
  */
 export default function Planet({ palette, ring = null, stage, children }: Props) {
   const style = { '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as CSSProperties;
@@ -27,6 +29,12 @@ export default function Planet({ palette, ring = null, stage, children }: Props)
     <div className={`planet is-${stage}`} style={style}>
       <div className="planet-halo" aria-hidden />
       <div className="planet-body" aria-hidden />
+      <div className="planet-swell" aria-hidden>
+        <span /><span /><span /><span />
+      </div>
+      <div className="planet-flare" aria-hidden>
+        <span /><span /><span /><span /><span /><span />
+      </div>
       <div className="planet-shimmer" aria-hidden />
       <div className="planet-light" aria-hidden />
       {ring !== null && (
