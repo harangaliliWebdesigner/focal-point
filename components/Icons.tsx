@@ -27,3 +27,6 @@ export const IconMic = ({ size = 14 }: P) => (
 export const IconMoon = ({ size = 14 }: P) => <svg {...base(size)}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>;
 export const IconRefresh = ({ size = 14 }: P) => <svg {...base(size)}><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5" /></svg>;
 export const IconClose = ({ size = 18 }: P) => <svg {...base(size, 1.5)}><path d="M6 6l12 12M18 6L6 18" /></svg>;
+export const IconGrip = ({ size = 16 }: P) => (
+  <svg {...base(size, 1.6)}><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth={2.6} /></svg>
+);

@@ -13,6 +13,7 @@ import {
   IconArrow, IconBack, IconCheck, IconClose, IconMenu, IconMic, IconMoon, IconPause, IconPlay, IconRefresh, IconStuck,
 } from './Icons';
 import Planet from './Planet';
+import StepsLayer from './StepsLayer';
 
 type Panel = 'main' | 'menu' | 'add' | 'tomorrow' | 'settings';
 type Busy = null | 'plan' | 'stuck' | 'tomorrow';
@@ -57,6 +58,7 @@ export default function FocalPointApp() {
   const [busy, setBusy] = useState<Busy>(null);
   const [phase, setPhase] = useState<'idle' | 'done'>('idle');
   const [collectionOpen, setCollectionOpen] = useState(false);
+  const [stepsOpen, setStepsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<null | 'clear' | 'reset'>(null);
   const [tomorrowSaved, setTomorrowSaved] = useState(false);
@@ -222,6 +224,10 @@ export default function FocalPointApp() {
 
   const speech = useSpeech((txt) => setDraft((prev) => (prev.trim() ? `${prev.trim()} ${txt}` : txt)), t.speech);
 
+  useEffect(() => {
+    if (!seq) setStepsOpen(false);
+  }, [seq]);
+
   // ───────── which palette the planet wears
   let palette: Palette = PALETTES.blue;
   if (busy) palette = PALETTES.teal;
@@ -236,11 +242,12 @@ export default function FocalPointApp() {
 
   const showReveal = !!data.lastReveal;
   const planetStage: 'dot' | 'full' | 'away' =
-    boot === 'dot' || boot === 'wipe' ? 'dot' : showReveal || collectionOpen ? 'away' : 'full';
+    boot === 'dot' || boot === 'wipe' ? 'dot' : showReveal || collectionOpen || (stepsOpen && !!seq) ? 'away' : 'full';
 
   // ───────── caption above the planet
   let caption = '';
-  const overlay = showReveal || collectionOpen;
+  const overlay = showReveal || collectionOpen || (stepsOpen && !!seq);
+  const inFocus = timer.status === 'running' || timer.status === 'paused';
   if (!firstVisit && !busy && !overlay) {
     if (panel === 'tomorrow') caption = tomorrowSaved ? '' : t.capTomorrow;
     else if (panel === 'add') caption = t.capAdd;
@@ -281,6 +288,7 @@ export default function FocalPointApp() {
     if (panel === 'menu') {
       const items: [string, () => void][] = [];
       if (current) items.push([t.backToFocus, () => openPanel('main')]);
+      if (seq && !inFocus) items.push([t.todaysSteps, () => { setStepsOpen(true); openPanel('main'); }]);
       items.push([t.addTasks, () => openPanel('add')]);
       items.push([t.prepareTomorrow, () => openPanel('tomorrow')]);
       items.push([t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }]);
@@ -508,12 +516,24 @@ export default function FocalPointApp() {
       </Planet>
 
       {showDots && (
-        <div className="dots" aria-label={t.stepOf(seq!.index + 1, seq!.actions.length)}>
-          <span className="dots-label">{t.of(Math.min(seq!.index + 1 + (phase === 'done' ? 1 : 0), seq!.actions.length), seq!.actions.length)}</span>
-          {seq!.actions.map((a, i) => (
-            <span key={a.id} className={`dot${i <= seq!.index + (phase === 'done' ? 1 : 0) ? ' is-on' : ''}`} />
-          ))}
-        </div>
+        (() => {
+          const inner = (
+            <>
+              <span className="dots-label">{t.of(Math.min(seq!.index + 1 + (phase === 'done' ? 1 : 0), seq!.actions.length), seq!.actions.length)}</span>
+              {seq!.actions.map((a, i) => (
+                <span key={a.id} className={`dot${i <= seq!.index + (phase === 'done' ? 1 : 0) ? ' is-on' : ''}`} />
+              ))}
+            </>
+          );
+          // Outside a focus interval the progress dots open today's steps; during focus they are just a cue.
+          return inFocus || phase === 'done' ? (
+            <div className="dots" aria-label={t.stepOf(seq!.index + 1, seq!.actions.length)}>{inner}</div>
+          ) : (
+            <button type="button" className="dots" aria-label={`${t.stepOf(seq!.index + 1, seq!.actions.length)} · ${t.todaysSteps}`} onClick={() => setStepsOpen(true)}>
+              {inner}
+            </button>
+          );
+        })()
       )}
 
       {firstVisit && panel === 'main' && (
@@ -550,6 +570,18 @@ export default function FocalPointApp() {
             />
           </div>
         </section>
+      )}
+
+      {stepsOpen && seq && (
+        <StepsLayer
+          t={t}
+          sequence={seq}
+          laterCount={data.backlog.length}
+          onReorder={(ids) => dispatch({ type: 'reorder', ids })}
+          onEdit={(id, title) => dispatch({ type: 'editAction', id, title })}
+          onDelete={(id) => dispatch({ type: 'deleteAction', id })}
+          onClose={() => setStepsOpen(false)}
+        />
       )}
 
       {collectionOpen && (

@@ -123,6 +123,9 @@ export type Act =
   | { type: 'setMinutes'; minutes: number }
   | { type: 'saveTomorrow'; forDate: string; actions: Action[] }
   | { type: 'activateTomorrow' }
+  | { type: 'reorder'; ids: string[] }
+  | { type: 'editAction'; id: string; title: string }
+  | { type: 'deleteAction'; id: string }
   | { type: 'clearTasks' }
   | { type: 'resetAll' };
 
@@ -231,6 +234,49 @@ export function reducer(s: AppData, a: Act): AppData {
       if (!s.tomorrow) return s;
       const next = reducer({ ...s, tomorrow: null }, { type: 'addActions', actions: s.tomorrow.actions });
       return next;
+    }
+
+    // Streak screen: the user reorders, rewords or removes the steps that are still ahead.
+    case 'reorder': {
+      const seq = s.sequence;
+      if (!seq) return s;
+      const ahead = seq.actions.slice(seq.index);
+      const byId = new Map(ahead.map((x) => [x.id, x]));
+      const ordered = a.ids.map((id) => byId.get(id)).filter(Boolean) as Action[];
+      if (ordered.length !== ahead.length) return s;
+      const actions = [...seq.actions.slice(0, seq.index), ...ordered];
+      const currentChanged = ahead[0]?.id !== ordered[0]?.id;
+      return {
+        ...s,
+        sequence: { ...seq, actions },
+        timer: currentChanged && s.timer.status !== 'idle' ? idleTimer(s.prefs.minutes) : s.timer,
+      };
+    }
+
+    case 'editAction': {
+      const seq = s.sequence;
+      const title = a.title.trim();
+      if (!seq || !title) return s;
+      return { ...s, sequence: { ...seq, actions: seq.actions.map((x) => (x.id === a.id ? { ...x, title } : x)) } };
+    }
+
+    case 'deleteAction': {
+      const seq = s.sequence;
+      if (!seq) return s;
+      const pos = seq.actions.findIndex((x) => x.id === a.id);
+      if (pos < seq.index) return s; // finished steps stay
+      const actions = seq.actions.filter((x) => x.id !== a.id);
+      const wasCurrent = pos === seq.index;
+      if (actions.length <= seq.index) {
+        // Nothing left in this sequence: move on quietly (no reveal for removed steps).
+        const [nextSeq, rest] = takeSequence(s.backlog);
+        return { ...s, sequence: nextSeq, backlog: rest, timer: idleTimer(s.prefs.minutes) };
+      }
+      return {
+        ...s,
+        sequence: { ...seq, actions },
+        timer: wasCurrent ? idleTimer(s.prefs.minutes) : s.timer,
+      };
     }
 
     case 'clearTasks':

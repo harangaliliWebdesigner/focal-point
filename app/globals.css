@@ -532,6 +532,37 @@ button:disabled { cursor: default; }
   animation: fadeUp 0.4s ease both;
 }
 
+
+/* ───────── today's steps (streak screen) ───────── */
+.steps-list { list-style: none; margin: 28px auto 0; padding: 0 24px; max-width: 460px; display: flex; flex-direction: column; gap: 8px; }
+.step {
+  display: flex; align-items: center; gap: 6px;
+  min-height: 52px; padding: 6px 8px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.55);
+  transition: transform 0.22s var(--ease-out), box-shadow 0.2s ease, background 0.3s ease;
+  touch-action: pan-y;
+}
+.step.is-current { background: var(--cream); box-shadow: 0 8px 22px -16px rgba(20, 20, 30, 0.45); }
+.step.is-dragging { transition: box-shadow 0.2s ease; box-shadow: 0 14px 30px -14px rgba(20, 20, 30, 0.5); z-index: 2; position: relative; }
+.step.is-done { background: transparent; color: var(--muted); }
+.step.is-done .step-title { text-decoration: line-through; text-decoration-color: rgba(92, 94, 102, 0.5); }
+.step-mark { width: 36px; display: grid; place-items: center; color: var(--muted); }
+.step-grip {
+  width: 36px; height: 40px; flex: none; display: grid; place-items: center;
+  border: 0; background: none; color: var(--muted); cursor: grab; touch-action: none; border-radius: 12px;
+}
+.step-grip:active { cursor: grabbing; }
+.step-title {
+  flex: 1; min-width: 0; text-align: start; border: 0; background: none; padding: 8px 4px;
+  font-size: 15px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.step-input { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid rgba(31, 34, 48, 0.3); background: none; padding: 8px 4px; font-size: 15px; outline: none; }
+.step-del { width: 36px; height: 40px; flex: none; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 12px; opacity: 0.7; }
+.step-del:hover { opacity: 1; }
+.steps-more { text-align: center; margin-top: 14px; }
+.steps .reveal-cta { position: sticky; top: auto; bottom: 28px; margin-top: 32px; padding-bottom: 28px; }
+button.dots { border: 0; background: none; cursor: pointer; padding: 10px 14px; margin-top: -10px; left: 50%; right: auto; transform: translateX(-50%); border-radius: 999px; }
+
 @media (prefers-reduced-motion: reduce) {
   .planet-halo, .planet-body, .planet-shimmer, .planet-light, .planet-flare, .planet-flare span, .planet-swell, .planet-swell span { animation: none; }
   .planet-flare, .planet-swell { display: none; }
