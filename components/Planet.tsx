@@ -1,14 +1,19 @@
 'use client';
-import { CSSProperties, ReactNode, useRef, useState } from 'react';
+import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { DEG_PER_STEP, DIAL_STEPS, nearestStep } from '@/lib/dial';
 import { Palette } from '@/lib/palette';
+
+export type PlanetStage = 'dot' | 'full' | 'away' | 'fill';
 
 type Props = {
   palette: Palette;
   /** Fraction of the focus interval left (1 → 0), or null for no ring. */
   ring?: number | null;
-  /** 'dot' = the tiny point on load, 'full' = in-app size, 'away' = faded out (reveal / collection). */
-  stage: 'dot' | 'full' | 'away';
+  /**
+   * 'dot' = the tiny point on load, 'full' = in-app size, 'away' = faded out,
+   * 'fill' = grown past the screen edges so its colour covers the whole screen (artwork, gallery, today's steps).
+   */
+  stage: PlanetStage;
   children?: ReactNode;
   /** Circular duration dial on the rim (only offered before a focus interval starts). */
   dial?: { minutes: number; onChange: (minutes: number) => void; label: string; unit: string } | null;
@@ -27,6 +32,24 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
   const f = ring === null ? 0 : Math.max(0, Math.min(1, ring));
   const a = (-90 + 360 * f) * (Math.PI / 180);
   const dot = { x: 260 + R * Math.cos(a), y: 260 + R * Math.sin(a) };
+
+  // How far the planet must grow so that even the farthest screen corner sits inside its dark core
+  // (≤ 54% of the radius), which keeps white text on top of it at WCAG AA everywhere.
+  const self = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const measure = () => {
+      const el = self.current;
+      if (!el) return;
+      const d = el.offsetWidth || 520;
+      const w = window.innerWidth, h = window.innerHeight;
+      const cy = el.offsetTop || h / 2;
+      const far = Math.hypot(w / 2, Math.max(cy, h - cy));
+      document.documentElement.style.setProperty('--fill-k', (far / (0.54 * (d / 2))).toFixed(3));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
 
   const [dialing, setDialing] = useState<null | { step: number; angle: number }>(null);
   const drag = useRef<{ last: number; acc: number; base: number; step: number } | null>(null);
@@ -82,7 +105,7 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
   const da = dialing ? (dialing.angle * Math.PI) / 180 : 0;
 
   return (
-    <div className={`planet is-${stage}${dialing ? ' is-dialing' : ''}`} style={style}>
+    <div ref={self} className={`planet is-${stage}${dialing ? ' is-dialing' : ''}`} style={style}>
       <div className="planet-halo" aria-hidden />
       <div className="planet-body" aria-hidden />
       <div className="planet-swell" aria-hidden>

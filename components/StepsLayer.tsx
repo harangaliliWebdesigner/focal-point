@@ -14,6 +14,8 @@ type Props = {
   onEdit: (id: string, title: string) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
+  /** True while the layer fades out before the planet shrinks back. */
+  leaving?: boolean;
 };
 
 /**
@@ -21,7 +23,7 @@ type Props = {
  * Only reachable outside a running focus interval, so it never competes with the task itself.
  * Steps ahead can be dragged into a new order, reworded (tap the text) or removed.
  */
-export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit, onDelete, onClose }: Props) {
+export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit, onDelete, onClose, leaving }: Props) {
   const done = sequence.actions.slice(0, sequence.index);
   const aheadAll = sequence.actions.slice(sequence.index);
   const ahead = aheadAll.slice(0, MAX_VISIBLE);
@@ -82,7 +84,7 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
   };
 
   return (
-    <section className="layer steps" aria-labelledby="steps-title">
+    <section className={`layer steps on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="steps-title">
       <div className="layer-head">
         <div className="eyebrow">{t.of(Math.min(sequence.index + 1, sequence.actions.length), sequence.actions.length)}</div>
         <h1 id="steps-title" className="layer-title">{t.stepsTitle}</h1>

@@ -115,6 +115,19 @@ button:disabled { cursor: default; }
 .planet.is-dot { transform: translate(-50%, calc(-50% + 16px)) scale(0.045); }
 .planet.is-away { transform: translate(-50%, -50%) scale(0.86); opacity: 0; pointer-events: none; }
 
+/* fill: the planet grows past the screen edges until its colour covers everything, then a layer
+   (artwork, gallery, today's steps) appears on it. Leaving reverses it: the layer fades, the planet shrinks back. */
+.planet.is-fill {
+  transform: translate(-50%, -50%) scale(var(--fill-k, 3.4));
+  pointer-events: none;
+  transition: --p1 1.4s ease, --p2 1.4s ease, --p3 1.4s ease, transform 1.25s var(--ease-soft), opacity 0.8s ease;
+}
+.planet.is-fill .planet-content,
+.planet.is-fill .planet-ring,
+.planet.is-fill .planet-flare,
+.planet.is-fill .planet-swell { opacity: 0 !important; transition: opacity 0.35s ease; }
+.app.is-filled .top, .app.is-filled .caption, .app.is-filled .dots, .app.is-filled .bottom-link { opacity: 0 !important; pointer-events: none; transition: opacity 0.35s ease; }
+
 .planet-halo,
 .planet-body,
 .planet-shimmer,
@@ -485,6 +498,11 @@ button:disabled { cursor: default; }
   overflow-y: auto;
   animation: fadeUp 0.8s 0.25s ease both;
 }
+/* layers that sit on the filled planet: they wait for it to grow, and use light text on its dark core */
+.layer.on-fill { animation: fadeUp 0.8s 0.9s ease both; color: #fff; }
+.layer.on-fill .layer-sub, .layer.on-fill .eyebrow { color: rgba(255, 255, 255, 0.86); }
+.layer.is-leaving { animation: fadeOut 0.4s ease both; pointer-events: none; }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateY(6px); } }
 .layer-head {
   padding-top: 112px;
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
@@ -610,3 +628,12 @@ button.dots { border: 0; background: none; cursor: pointer; padding: 10px 14px; 
 [dir='rtl'] .title-lg, [dir='rtl'] .title { font-weight: 500; }
 [dir='rtl'] .menu button { font-weight: 400; }
 [dir='rtl'] .menu button.is-first { font-weight: 500; }
+
+/* ───────── layers on the filled planet ───────── */
+.on-fill .tile { background: var(--p1); opacity: 0.96; }
+.on-fill .step { background: rgba(251, 249, 246, 0.84); color: var(--ink); }
+.on-fill .step.is-current { background: var(--cream); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 10px 26px -14px rgba(10, 12, 30, 0.6); }
+.on-fill .step.is-done { background: transparent; color: rgba(255, 255, 255, 0.8); }
+.on-fill .step.is-done .step-title { text-decoration-color: rgba(255, 255, 255, 0.5); }
+.on-fill .step.is-done .step-mark { color: rgba(255, 255, 255, 0.8); }
+.on-fill .text-link { color: #fff; }

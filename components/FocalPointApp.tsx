@@ -14,7 +14,7 @@ import ArtworkView from './ArtworkView';
 import {
   IconArrow, IconBack, IconCheck, IconClose, IconMenu, IconMic, IconMoon, IconPause, IconPlay, IconRefresh, IconStuck,
 } from './Icons';
-import Planet from './Planet';
+import Planet, { PlanetStage } from './Planet';
 import StepsLayer from './StepsLayer';
 import InstallLayer from './InstallLayer';
 
@@ -65,6 +65,16 @@ export default function FocalPointApp() {
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
+  // A full-screen layer fades out first; only then does the planet shrink back to its normal size.
+  const [leaving, setLeaving] = useState(false);
+  const leave = (after: () => void) => {
+    if (leaving) return;
+    setLeaving(true);
+    setTimeout(() => {
+      after();
+      setLeaving(false);
+    }, 420);
+  };
   const [installed, setInstalled] = useState(false);
   const installPrompt = useRef<any>(null);
   const [canPrompt, setCanPrompt] = useState(false);
@@ -322,8 +332,9 @@ export default function FocalPointApp() {
 
   const showReveal = !!data.lastReveal;
   const freePlan = !!billing && billing.enabled && billing.plan === 'free';
-  const planetStage: 'dot' | 'full' | 'away' =
-    boot === 'dot' || boot === 'wipe' ? 'dot' : showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) ? 'away' : 'full';
+  const filled = showReveal || collectionOpen || (stepsOpen && !!seq);
+  const planetStage: PlanetStage =
+    boot === 'dot' || boot === 'wipe' ? 'dot' : filled ? 'fill' : installOpen ? 'away' : 'full';
 
   // ───────── caption above the planet
   let caption = '';
@@ -634,7 +645,10 @@ export default function FocalPointApp() {
   const showDots = panel === 'main' && !busy && !overlay && seq && current;
 
   return (
-    <div className={`app${ready ? ' is-ready' : ''}`}>
+    <div
+      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}`}
+      style={{ '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as React.CSSProperties}
+    >
       <svg className="grain" aria-hidden>
         <filter id="grain-f">
           <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves={2} stitchTiles="stitch" />
@@ -720,7 +734,7 @@ export default function FocalPointApp() {
       )}
 
       {data.lastReveal && (
-        <section className="layer reveal" aria-labelledby="reveal-title">
+        <section className={`layer reveal on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="reveal-title">
           <div className="layer-head">
             <div className="eyebrow" dir="ltr">{artworkLabel(data.lastReveal.artwork.number)} · {data.lastReveal.artwork.revealed.length} / {TILE_COUNT}</div>
             <h1 id="reveal-title" className="layer-title">{data.lastReveal.completed ? t.artworkComplete : t.streakComplete}</h1>
@@ -734,10 +748,12 @@ export default function FocalPointApp() {
               label={data.sequence ? t.nextPoint : t.whatElseBtn}
               icon={<IconArrow />}
               tint={PALETTES.blue[2]}
-              onClick={() => {
-                dispatch({ type: 'clearReveal' });
-                setPanel('main');
-              }}
+              onClick={() =>
+                leave(() => {
+                  dispatch({ type: 'clearReveal' });
+                  setPanel('main');
+                })
+              }
             />
           </div>
         </section>
@@ -751,7 +767,8 @@ export default function FocalPointApp() {
           onReorder={(ids) => dispatch({ type: 'reorder', ids })}
           onEdit={(id, title) => dispatch({ type: 'editAction', id, title })}
           onDelete={(id) => dispatch({ type: 'deleteAction', id })}
-          onClose={() => setStepsOpen(false)}
+          onClose={() => leave(() => setStepsOpen(false))}
+          leaving={leaving}
         />
       )}
 
@@ -772,7 +789,7 @@ export default function FocalPointApp() {
       )}
 
       {collectionOpen && (
-        <section className="layer collection" aria-labelledby="col-title">
+        <section className={`layer collection on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="col-title">
           <div className="layer-head">
             <div className="eyebrow" dir="ltr">{artworkLabel(data.artwork.number)} · {data.artwork.revealed.length} / {TILE_COUNT}</div>
             <h1 id="col-title" className="layer-title">{t.collection}</h1>
@@ -802,7 +819,7 @@ export default function FocalPointApp() {
             </p>
           )}
           <div className="reveal-cta">
-            <Pill label={t.backToFocus} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => setCollectionOpen(false)} />
+            <Pill label={t.backToFocus} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => leave(() => setCollectionOpen(false))} />
           </div>
         </section>
       )}
