@@ -460,7 +460,7 @@ export default function FocalPointApp() {
           </>
         );
       }
-      const heading = plusReason === 'limit' ? t.limitTitle : plusReason === 'trialEnded' || st?.plan === 'free' ? t.trialEndedTitle : t.plusName + '.';
+      const heading = plusReason === 'limit' ? t.limitTitle : plusReason === 'trialEnded' || st?.plan === 'free' ? t.trialEndedTitle : t.plusName;
       return (
         <>
           <h1 className="title">{heading}</h1>

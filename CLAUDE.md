@@ -1163,3 +1163,18 @@ Whenever you work on Focal Point:
 The guiding sentence for the entire product is:
 
 # ONE THING AT A TIME.
+
+---
+
+# 43. Launch update (December 2026, branch `feature/launch-update`)
+
+Added on top of the Gradient zen version. The rules above still hold.
+
+- **Softer planet edge.** The rim lobes (`.planet-flare`) and core swells (`.planet-swell`) run at ~60% strength with a softer blur.
+- **Today's steps.** A separate layer (`components/StepsLayer.tsx`) listing the current sequence: finished steps dimmed, steps ahead draggable (pointer or arrow keys), reworded by tapping, removed with ×. Max 7 shown. Opened from the progress dots or the menu, never during a running/paused interval. It is a secondary view, not a checklist to execute from: focus still shows one action. Reducer actions: `reorder`, `editAction`, `deleteAction` (removing steps never triggers a reveal).
+- **Circular duration dial.** Before starting, dragging around the planet's rim changes the focus length (`lib/dial.ts`: 3, 5, then 5-minute steps to 90; 30° per step). Haptic tick where supported, a large live readout, keyboard arrows on the focused slider. Gesture only; the circle's look is unchanged.
+- **Accounts (optional).** Supabase magic link or Google (`lib/auth.ts`, loaded lazily). Signed in, progress syncs as `users/u_<id>.json`; signed out, as the anonymous device code. `lib/server/identity.ts` resolves who is calling.
+- **Focal Point Plus (draft, off by default).** `lib/server/entitlements.ts` keeps `meta/<key>.json` in Blob: 14-day trial from first contact, then 3 AI breakdowns a week on the free plan (enforced in `/api/decompose` only with `BILLING_ENABLED=true`). Paddle checkout (`lib/billing.ts`, sandbox, placeholder price ids) behind `NEXT_PUBLIC_BILLING_ENABLED`; `/api/billing/webhook` verifies Paddle's signature and updates the plan. One calm Plus screen: when the trial ends (once, never mid-task) or the weekly allowance runs out. Free plan shows the 3 newest finished artworks; the rest stay saved.
+- **Install as an app.** `app/manifest.ts`, icons in `public/icons`, `public/sw.js` (offline shell; `/api` never cached), install layer with one-tap install where offered and iPhone/Android steps.
+
+Still placeholder: Paddle price ids and client token; Supabase project; the artworks stay generative.
