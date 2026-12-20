@@ -1,5 +1,7 @@
 export type RawAction = { title: string; minutes: number };
 
+import { Who, authHeaders } from './sync';
+
 export type DecomposeResult =
   | { ok: true; actions: RawAction[]; local?: boolean; reason?: string }
   | { ok: false; reason: string };
@@ -9,15 +11,17 @@ export type DecomposeResult =
  * If the server can't reach Claude, planning falls back to a simple local split
  * so the user is never blocked. The UI never labels which path was used.
  */
-export async function decompose(text: string, mode: 'plan' | 'stuck' = 'plan', context?: string): Promise<DecomposeResult> {
+export async function decompose(text: string, mode: 'plan' | 'stuck' = 'plan', context?: string, who?: Who): Promise<DecomposeResult> {
   try {
     const res = await fetch('/api/decompose', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, mode, context }),
+      headers: { 'Content-Type': 'application/json', ...(who ? authHeaders(who) : {}) },
+      body: JSON.stringify({ text, mode, context, code: who?.code }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && Array.isArray(data.actions)) return { ok: true, actions: data.actions };
+    // This week's free allowance is used up: say so honestly instead of a silent lower-quality split.
+    if (res.status === 402) return { ok: false, reason: 'limit' };
     const reason = data?.error || `http_${res.status}`;
     console.warn('[focal-point] decomposition unavailable:', reason);
     if (mode === 'plan') return { ok: true, actions: localSplit(text), local: true, reason };

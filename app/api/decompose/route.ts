@@ -1,5 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { NextResponse } from 'next/server';
+import { identify } from '@/lib/server/identity';
+import { billingEnabled, spendAI } from '@/lib/server/entitlements';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -110,7 +112,7 @@ const TOOL: Anthropic.Tool = {
   },
 };
 
-type Body = { text?: string; mode?: 'plan' | 'stuck'; context?: string };
+type Body = { text?: string; mode?: 'plan' | 'stuck'; context?: string; code?: string; token?: string };
 
 export async function POST(req: Request) {
   let body: Body;
@@ -126,6 +128,18 @@ export async function POST(req: Request) {
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json({ error: 'missing_key' }, { status: 503 });
+  }
+
+  // Free tier: AI breakdowns are limited per week once the trial ends (only when billing is switched on).
+  if (billingEnabled()) {
+    const who = await identify(req, body);
+    if (!who) return NextResponse.json({ error: 'no_identity' }, { status: 401 });
+    try {
+      const spend = await spendAI(who.key);
+      if (!spend.ok) return NextResponse.json({ error: 'limit', plan: spend.plan }, { status: 402 });
+    } catch (err: any) {
+      console.error('[decompose] entitlement check failed', err?.message); // never block the user on our own storage error
+    }
   }
 
   const client = new Anthropic();

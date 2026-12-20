@@ -6,7 +6,9 @@ import { useNow, useSpeech, useWakeLock } from '@/lib/hooks';
 import { DICTS, LANG_KEY, Lang, initialLang } from '@/lib/i18n';
 import { PALETTES, Palette, rgba, timerPalette } from '@/lib/palette';
 import { freshData, loadData, localDate, rootReducer, saveData, toActions, tomorrowDate } from '@/lib/state';
-import { beacon, getCode, pull, push } from '@/lib/sync';
+import { Who, beacon, getCode, pull, push } from '@/lib/sync';
+import { useAuth } from '@/lib/auth';
+import { BillingStatus, billingUI, fetchStatus, linkAccount, openCheckout } from '@/lib/billing';
 import { AppData, TILE_COUNT } from '@/lib/types';
 import ArtworkView from './ArtworkView';
 import {
@@ -15,11 +17,13 @@ import {
 import Planet from './Planet';
 import StepsLayer from './StepsLayer';
 
-type Panel = 'main' | 'menu' | 'add' | 'tomorrow' | 'settings';
+type Panel = 'main' | 'menu' | 'add' | 'tomorrow' | 'settings' | 'account' | 'plus';
 type Busy = null | 'plan' | 'stuck' | 'tomorrow';
 type Boot = 'dot' | 'wipe' | 'grow' | 'done';
 
 const IS_DEV = process.env.NODE_ENV !== 'production';
+/** Free plan keeps the newest finished artworks on show; Plus keeps the whole collection. Nothing is ever deleted. */
+const FREE_COLLECTION = 3;
 
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -64,6 +68,11 @@ export default function FocalPointApp() {
   const [tomorrowSaved, setTomorrowSaved] = useState(false);
   const [draft, setDraft] = useState('');
   const [customMin, setCustomMin] = useState('');
+  const auth = useAuth();
+  const [email, setEmail] = useState('');
+  const [linkSent, setLinkSent] = useState(false);
+  const [billing, setBilling] = useState<BillingStatus | null>(null);
+  const [plusReason, setPlusReason] = useState<null | 'limit' | 'trialEnded'>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [lang, setLang] = useState<Lang>('he');
   const t = DICTS[lang];
@@ -107,26 +116,56 @@ export default function FocalPointApp() {
   // ───────── persistence: local first, then a quiet cloud copy per device
   const dataRef = useRef<AppData>(data);
   dataRef.current = data;
-  const codeRef = useRef('');
+  const whoRef = useRef<Who>({ code: '' });
   const syncReady = useRef(false);
+  const syncedAs = useRef('');
   const pending = useRef(false);
   const pushTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     dispatch({ type: 'hydrate', data: loadData() });
     setHydrated(true);
-    const code = getCode();
-    codeRef.current = code;
+    whoRef.current = { code: getCode() };
+  }, []);
+
+  const refreshBilling = useCallback(async () => {
+    if (!billingUI) return;
+    const st = await fetchStatus(whoRef.current);
+    if (!st) return;
+    setBilling(st);
+    // Once, when the trial has just ended: one calm screen, never mid-task.
+    if (st.enabled && st.plan === 'free') {
+      try {
+        if (!localStorage.getItem('focal-point:trial-ended-seen')) {
+          localStorage.setItem('focal-point:trial-ended-seen', '1');
+          setPlusReason('trialEnded');
+          if (dataRef.current.timer.status === 'idle') setPanel('plus');
+        }
+      } catch {}
+    }
+  }, []);
+
+  // Sync as the device until someone signs in, then as their account (newest copy wins either way).
+  useEffect(() => {
+    if (!hydrated || !auth.ready) return;
+    const who: Who = { code: whoRef.current.code || getCode(), token: auth.token };
+    whoRef.current = who;
+    const as = auth.email ? `account:${auth.email}` : `device:${who.code}`;
+    if (syncedAs.current === as) return; // token refreshes don't re-sync
+    syncedAs.current = as;
+    syncReady.current = false;
     (async () => {
-      const remote = await pull(code);
+      if (who.token) await linkAccount(who);
+      const remote = await pull(who);
       if (remote?.found && (remote.updatedAt || 0) > (dataRef.current.updatedAt || 0)) {
         dispatch({ type: 'hydrate', data: { ...freshData(), ...remote.data, introSeen: true } });
       } else if (remote && (!remote.found || (dataRef.current.updatedAt || 0) > (remote.updatedAt || 0))) {
-        await push(code, dataRef.current);
+        await push(who, dataRef.current);
       }
       syncReady.current = true;
+      refreshBilling();
     })();
-  }, []);
+  }, [hydrated, auth.ready, auth.token, auth.email, refreshBilling]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -135,13 +174,13 @@ export default function FocalPointApp() {
     pending.current = true;
     clearTimeout(pushTimer.current);
     pushTimer.current = setTimeout(async () => {
-      pending.current = !(await push(codeRef.current, dataRef.current));
+      pending.current = !(await push(whoRef.current, dataRef.current));
     }, 1500);
   }, [data, hydrated]);
 
   useEffect(() => {
     const onVis = () => {
-      if (document.visibilityState === 'hidden' && pending.current && syncReady.current) beacon(codeRef.current, dataRef.current);
+      if (document.visibilityState === 'hidden' && pending.current && syncReady.current) beacon(whoRef.current, dataRef.current);
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
@@ -185,8 +224,9 @@ export default function FocalPointApp() {
     const text = draft.trim();
     if (!text) return;
     setBusy(target === 'now' ? 'plan' : 'tomorrow');
-    const res = await decompose(text, 'plan');
+    const res = await decompose(text, 'plan', undefined, whoRef.current);
     setBusy(null);
+    if (!res.ok && res.reason === 'limit') return showPlus('limit');
     if (!res.ok || !res.actions.length) return say(t.nothingFound);
     if (res.local && IS_DEV) say(`Dev: Claude unavailable (${res.reason}).`);
     setDraft('');
@@ -198,6 +238,18 @@ export default function FocalPointApp() {
       dispatch({ type: 'saveTomorrow', forDate: tomorrowDate(), actions });
       setTomorrowSaved(true);
     }
+  };
+
+  const showPlus = (reason: null | 'limit' | 'trialEnded' = null) => {
+    setPlusReason(reason);
+    openPanel('plus');
+    refreshBilling();
+  };
+
+  const checkout = async (plan: 'monthly' | 'yearly') => {
+    const key = billing && billing.enabled ? billing.key : whoRef.current.code;
+    const ok = await openCheckout(plan, key, auth.email, lang);
+    if (!ok) say(t.checkoutUnavailable);
   };
 
   const markDone = () => {
@@ -216,8 +268,9 @@ export default function FocalPointApp() {
     if (!current) return;
     setBusy('stuck');
     const context = seq ? seq.actions.map((a) => a.title).join(' / ') : undefined;
-    const res = await decompose(current.title, 'stuck', context);
+    const res = await decompose(current.title, 'stuck', context, whoRef.current);
     setBusy(null);
+    if (!res.ok && res.reason === 'limit') return showPlus('limit');
     if (!res.ok || res.actions.length < 2) return say(t.stuckFailed);
     dispatch({ type: 'stuck', actions: toActions(res.actions) });
   };
@@ -231,7 +284,8 @@ export default function FocalPointApp() {
   // ───────── which palette the planet wears
   let palette: Palette = PALETTES.blue;
   if (busy) palette = PALETTES.teal;
-  else if (panel === 'settings') palette = PALETTES.teal;
+  else if (panel === 'settings' || panel === 'account') palette = PALETTES.teal;
+  else if (panel === 'plus') palette = PALETTES.violet;
   else if (panel === 'tomorrow') palette = PALETTES.violet;
   else if (panel === 'main' && current) {
     if (phase === 'done') palette = PALETTES.sage;
@@ -241,6 +295,7 @@ export default function FocalPointApp() {
   const tint = palette[2];
 
   const showReveal = !!data.lastReveal;
+  const freePlan = !!billing && billing.enabled && billing.plan === 'free';
   const planetStage: 'dot' | 'full' | 'away' =
     boot === 'dot' || boot === 'wipe' ? 'dot' : showReveal || collectionOpen || (stepsOpen && !!seq) ? 'away' : 'full';
 
@@ -293,6 +348,8 @@ export default function FocalPointApp() {
       items.push([t.prepareTomorrow, () => openPanel('tomorrow')]);
       items.push([t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }]);
       items.push([t.yourPace, () => openPanel('settings')]);
+      if (auth.enabled) items.push([auth.email ? t.account : t.saveProgress, () => { setLinkSent(false); openPanel('account'); }]);
+      if (billingUI) items.push([t.plusName, () => showPlus(null)]);
       if (current || data.backlog.length)
         items.push(
           confirm === 'clear'
@@ -308,6 +365,80 @@ export default function FocalPointApp() {
             </button>
           ))}
         </nav>
+      );
+    }
+
+    if (panel === 'account') {
+      if (auth.email) {
+        return (
+          <>
+            <h1 className="title">{t.signedIn}</h1>
+            <p className="body" dir="ltr">{auth.email}</p>
+            <p className="body">{t.syncedNote}</p>
+            <div className="row">
+              <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
+              <Ghost label={t.signOut} onClick={() => { auth.signOut(); openPanel('main'); }} />
+            </div>
+          </>
+        );
+      }
+      if (linkSent) {
+        return (
+          <>
+            <h1 className="title">{t.checkEmail}</h1>
+            <p className="body">{t.checkEmailBody}</p>
+            <div className="row">
+              <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
+            </div>
+          </>
+        );
+      }
+      return (
+        <form
+          className="capture"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const ok = await auth.sendLink(email.trim());
+            if (ok) setLinkSent(true);
+            else say(t.linkFailed);
+          }}
+        >
+          <label htmlFor="email" className="title-md">{t.saveProgressTitle}</label>
+          <p className="body">{t.saveProgressBody}</p>
+          <input id="email" className="field" type="email" inputMode="email" autoComplete="email" dir="ltr" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Pill type="submit" label={t.sendLink} icon={<IconArrow />} tint={tint} disabled={!/^\S+@\S+\.\S+$/.test(email.trim())} />
+          <div className="row">
+            <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
+            <Ghost label={t.google} onClick={() => auth.google()} />
+          </div>
+        </form>
+      );
+    }
+
+    if (panel === 'plus') {
+      const st = billing && billing.enabled ? billing : null;
+      if (st?.plan === 'plus') {
+        return (
+          <>
+            <h1 className="title">{t.plusActive}</h1>
+            <p className="body">{t.plusActiveBody}</p>
+            <div className="row">
+              <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
+            </div>
+          </>
+        );
+      }
+      const heading = plusReason === 'limit' ? t.limitTitle : plusReason === 'trialEnded' || st?.plan === 'free' ? t.trialEndedTitle : t.plusName + '.';
+      return (
+        <>
+          <h1 className="title">{heading}</h1>
+          <p className="body">{st?.plan === 'trial' ? t.trialLeft(st.trialDaysLeft) + ' ' : ''}{t.plusBody}</p>
+          <Pill label={t.plusMonthly} icon={<IconArrow />} tint={tint} onClick={() => checkout('monthly')} />
+          <div className="row">
+            <Ghost label={t.plusYearly} onClick={() => checkout('yearly')} />
+            <Ghost label={t.keepFree} onClick={() => openPanel('main')} />
+          </div>
+        </>
       );
     }
 
@@ -605,7 +736,7 @@ export default function FocalPointApp() {
           </div>
           {data.collection.length > 0 ? (
             <ul className="col-grid">
-              {data.collection.map((a) => (
+              {(freePlan ? data.collection.slice(0, FREE_COLLECTION) : data.collection).map((a) => (
                 <li key={a.id}>
                   <ArtworkView artwork={a} size={140} />
                   <span className="eyebrow">{artworkLabel(a.number)}</span>
@@ -614,6 +745,13 @@ export default function FocalPointApp() {
             </ul>
           ) : (
             <p className="layer-sub col-empty">{t.collectionEmpty}</p>
+          )}
+          {freePlan && data.collection.length > FREE_COLLECTION && (
+            <p className="layer-sub col-empty">
+              <button type="button" className="text-link" onClick={() => { setCollectionOpen(false); showPlus(null); }}>
+                {t.collectionPlus(data.collection.length - FREE_COLLECTION)}
+              </button>
+            </p>
           )}
           <div className="reveal-cta">
             <Pill label={t.backToFocus} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => setCollectionOpen(false)} />
