@@ -14,7 +14,7 @@ import ArtworkView from './ArtworkView';
 import { getPainting, paintingYear } from '@/lib/paintings';
 import { Artwork } from '@/lib/types';
 import {
-  IconArrow, IconBack, IconCheck, IconClose, IconMenu, IconMic, IconMoon, IconPause, IconPlay, IconRefresh, IconStuck,
+  IconArrow, IconBack, IconCheck, IconClose, IconMenu, IconMic, IconMoon, IconPause, IconPlay, IconRefresh, IconSteps, IconStuck,
 } from './Icons';
 import Planet, { PlanetStage } from './Planet';
 import StepsLayer from './StepsLayer';
@@ -641,6 +641,10 @@ export default function FocalPointApp() {
           <div className="row">
             <Ghost label={t.alreadyDone} icon={<IconCheck size={14} stroke={1.6} />} onClick={markDone} />
             <Ghost label={t.stuck} icon={<IconStuck />} onClick={stuck} />
+          </div>
+          {/* today's steps: only before a focus interval starts, never while the timer runs */}
+          <div className="row row-steps">
+            <Ghost label={t.todaysSteps} icon={<IconSteps />} onClick={() => setStepsOpen(true)} />
           </div>
         </>
       );

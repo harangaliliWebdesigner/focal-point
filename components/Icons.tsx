@@ -30,3 +30,12 @@ export const IconClose = ({ size = 18 }: P) => <svg {...base(size, 1.5)}><path d
 export const IconGrip = ({ size = 16 }: P) => (
   <svg {...base(size, 1.6)}><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth={2.6} /></svg>
 );
+/** Today's steps: a short list, each line led by a dot. */
+export const IconSteps = ({ size = 15 }: P) => (
+  <svg {...base(size, 1.6)}>
+    <path d="M10 7h10M10 12h10M10 17h10" />
+    <circle cx="5" cy="7" r="1.1" fill="currentColor" stroke="none" />
+    <circle cx="5" cy="12" r="1.1" fill="currentColor" stroke="none" />
+    <circle cx="5" cy="17" r="1.1" fill="currentColor" stroke="none" />
+  </svg>
+);

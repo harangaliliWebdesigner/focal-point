@@ -652,3 +652,4 @@ button.dots { border: 0; background: none; cursor: pointer; padding: 10px 14px; 
 .on-fill .step.is-done .step-title { text-decoration-color: rgba(255, 255, 255, 0.5); }
 .on-fill .step.is-done .step-mark { color: rgba(255, 255, 255, 0.8); }
 .on-fill .text-link { color: #fff; }
+.row-steps { margin-top: -6px; }
