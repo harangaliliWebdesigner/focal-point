@@ -220,7 +220,7 @@ export function reducer(s: AppData, a: Act): AppData {
       return { ...s, lastReveal: null };
 
     case 'setMinutes': {
-      const minutes = Math.min(60, Math.max(1, Math.round(a.minutes)));
+      const minutes = Math.min(90, Math.max(1, Math.round(a.minutes)));
       const timer = s.timer.status === 'idle' ? idleTimer(minutes) : s.timer;
       return { ...s, prefs: { ...s.prefs, minutes }, timer };
     }

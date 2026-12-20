@@ -507,7 +507,15 @@ export default function FocalPointApp() {
 
       <p className="caption" key={caption} aria-live="polite">{caption}</p>
 
-      <Planet palette={palette} stage={planetStage} ring={panel === 'main' && current && phase === 'idle' && (timer.status === 'running' || timer.status === 'paused') ? fractionLeft : null}>
+      <Planet
+        palette={palette}
+        stage={planetStage}
+        dial={
+          panel === 'main' && current && phase === 'idle' && timer.status === 'idle' && !busy && !overlay
+            ? { minutes: data.prefs.minutes, onChange: (m) => dispatch({ type: 'setMinutes', minutes: m }), label: t.dialLabel, unit: t.minUnit }
+            : null
+        }
+        ring={panel === 'main' && current && phase === 'idle' && (timer.status === 'running' || timer.status === 'paused') ? fractionLeft : null}>
         {hydrated && (
           <div className="swap" key={contentKey}>
             {renderPlanet()}

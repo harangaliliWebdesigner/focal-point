@@ -533,6 +533,22 @@ button:disabled { cursor: default; }
 }
 
 
+
+/* ───────── circular duration dial (rim of the planet, before a focus interval) ───────── */
+.planet-dial { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+.planet-dial .dial-hit { pointer-events: stroke; cursor: grab; touch-action: none; outline: none; }
+.planet-dial .dial-hit:focus-visible { stroke: rgba(255, 255, 255, 0.18); }
+.planet.is-dialing .planet-dial .dial-hit { cursor: grabbing; }
+.planet.is-dialing .planet-content { opacity: 0 !important; transition: opacity 0.2s ease; }
+.dial-readout {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: #fff; animation: tick 0.25s var(--ease-out);
+}
+.dial-num { font-size: 64px; font-weight: 300; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.dial-unit { font-size: 15px; opacity: 0.85; }
+@keyframes tick { from { transform: scale(0.96); opacity: 0.7; } to { transform: none; opacity: 1; } }
+
 /* ───────── today's steps (streak screen) ───────── */
 .steps-list { list-style: none; margin: 28px auto 0; padding: 0 24px; max-width: 460px; display: flex; flex-direction: column; gap: 8px; }
 .step {
