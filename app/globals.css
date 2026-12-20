@@ -158,11 +158,11 @@ button:disabled { cursor: default; }
 
 /* the core's own unevenness: deep-toned swells that push the dark core outward here and there,
    so its edge breathes irregularly. They only ever darken, so contrast behind text only improves. */
-.planet-swell { position: absolute; inset: 0; pointer-events: none; animation: spin 150s linear infinite; }
+.planet-swell { position: absolute; inset: 0; pointer-events: none; opacity: 0.55; animation: spin 150s linear infinite; }
 .planet-swell span {
   position: absolute; left: 50%; top: 50%;
   border-radius: 50%;
-  filter: blur(24px);
+  filter: blur(30px);
   will-change: transform, opacity;
 }
 .planet-swell span:nth-child(1) {
@@ -222,12 +222,13 @@ button:disabled { cursor: default; }
   position: absolute; inset: -12%; pointer-events: none;
   -webkit-mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
   mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
+  opacity: 0.6; /* softened: the rim still breathes, but the lobes read as a gentle irregularity */
   animation: spin 210s linear infinite reverse;
 }
 .planet-flare span {
   position: absolute; left: 50%; top: 50%;
   border-radius: 50%;
-  filter: blur(22px);
+  filter: blur(28px);
   will-change: transform, opacity;
 }
 .planet-flare span:nth-child(1) {
