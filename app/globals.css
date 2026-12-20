@@ -127,6 +127,9 @@ button:disabled { cursor: default; }
 .planet.is-fill .planet-flare,
 .planet.is-fill .planet-swell { opacity: 0 !important; transition: opacity 0.35s ease; }
 .app.is-filled .top, .app.is-filled .caption, .app.is-filled .dots, .app.is-filled .bottom-link { opacity: 0 !important; pointer-events: none; transition: opacity 0.35s ease; }
+/* coming back: nothing but the planet until it is at its normal size (shrink = 1.25 s) */
+.app.is-settling .top, .app.is-settling .caption, .app.is-settling .dots, .app.is-settling .bottom-link,
+.app.is-settling .planet-content { opacity: 0 !important; pointer-events: none; transition: none; }
 
 .planet-halo,
 .planet-body,

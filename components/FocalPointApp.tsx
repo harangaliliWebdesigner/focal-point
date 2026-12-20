@@ -84,12 +84,16 @@ export default function FocalPointApp() {
   const [installOpen, setInstallOpen] = useState(false);
   // A full-screen layer fades out first; only then does the planet shrink back to its normal size.
   const [leaving, setLeaving] = useState(false);
+  // While the planet shrinks back, texts and menus stay hidden; they appear once it is at its normal size.
+  const [settling, setSettling] = useState(false);
   const leave = (after: () => void) => {
     if (leaving) return;
     setLeaving(true);
     setTimeout(() => {
       after();
       setLeaving(false);
+      setSettling(true);
+      setTimeout(() => setSettling(false), 1300);
     }, 420);
   };
   const [installed, setInstalled] = useState(false);
@@ -669,7 +673,7 @@ export default function FocalPointApp() {
 
   return (
     <div
-      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}`}
+      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}`}
       style={{ '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as React.CSSProperties}
     >
       <svg className="grain" aria-hidden>
