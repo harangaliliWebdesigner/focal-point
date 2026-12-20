@@ -550,6 +550,14 @@ button:disabled { cursor: default; }
 @keyframes tick { from { transform: scale(0.96); opacity: 0.7; } to { transform: none; opacity: 1; } }
 
 
+
+/* ───────── install ───────── */
+.install-now { display: flex; justify-content: center; margin-top: 24px; }
+.install-cols { margin: 24px auto 0; padding: 0 24px; max-width: 620px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.install-card { background: rgba(255, 255, 255, 0.55); border-radius: 22px; padding: 18px 20px; }
+.install-card ol { margin: 10px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; }
+.install .reveal-cta { position: sticky; top: auto; bottom: 28px; margin-top: 32px; padding-bottom: 28px; }
+
 /* ───────── account & plus ───────── */
 .field {
   width: 100%; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.55); background: none; color: #fff;

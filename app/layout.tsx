@@ -5,6 +5,10 @@ export const metadata: Metadata = {
   title: 'Focal Point',
   description: 'One thing at a time. Write down what needs doing; Focal Point breaks it into small steps.',
   appleWebApp: { capable: true, title: 'Focal Point', statusBarStyle: 'default' },
+  icons: {
+    icon: [{ url: '/icons/favicon-64.png', sizes: '64x64', type: 'image/png' }],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
+  },
 };
 
 export const viewport: Viewport = {

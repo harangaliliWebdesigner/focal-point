@@ -16,6 +16,7 @@ import {
 } from './Icons';
 import Planet from './Planet';
 import StepsLayer from './StepsLayer';
+import InstallLayer from './InstallLayer';
 
 type Panel = 'main' | 'menu' | 'add' | 'tomorrow' | 'settings' | 'account' | 'plus';
 type Busy = null | 'plan' | 'stuck' | 'tomorrow';
@@ -63,6 +64,31 @@ export default function FocalPointApp() {
   const [phase, setPhase] = useState<'idle' | 'done'>('idle');
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
+  const [installed, setInstalled] = useState(false);
+  const installPrompt = useRef<any>(null);
+  const [canPrompt, setCanPrompt] = useState(false);
+
+  // Home-screen app: register the service worker (production only) and catch the browser's install offer.
+  useEffect(() => {
+    setInstalled(window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true);
+    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      installPrompt.current = e;
+      setCanPrompt(true);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallOpen(false);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
   const [toast, setToast] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<null | 'clear' | 'reset'>(null);
   const [tomorrowSaved, setTomorrowSaved] = useState(false);
@@ -297,11 +323,11 @@ export default function FocalPointApp() {
   const showReveal = !!data.lastReveal;
   const freePlan = !!billing && billing.enabled && billing.plan === 'free';
   const planetStage: 'dot' | 'full' | 'away' =
-    boot === 'dot' || boot === 'wipe' ? 'dot' : showReveal || collectionOpen || (stepsOpen && !!seq) ? 'away' : 'full';
+    boot === 'dot' || boot === 'wipe' ? 'dot' : showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) ? 'away' : 'full';
 
   // ───────── caption above the planet
   let caption = '';
-  const overlay = showReveal || collectionOpen || (stepsOpen && !!seq);
+  const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq);
   const inFocus = timer.status === 'running' || timer.status === 'paused';
   if (!firstVisit && !busy && !overlay) {
     if (panel === 'tomorrow') caption = tomorrowSaved ? '' : t.capTomorrow;
@@ -350,6 +376,7 @@ export default function FocalPointApp() {
       items.push([t.yourPace, () => openPanel('settings')]);
       if (auth.enabled) items.push([auth.email ? t.account : t.saveProgress, () => { setLinkSent(false); openPanel('account'); }]);
       if (billingUI) items.push([t.plusName, () => showPlus(null)]);
+      if (!installed) items.push([t.installApp, () => { setInstallOpen(true); openPanel('main'); }]);
       if (current || data.backlog.length)
         items.push(
           confirm === 'clear'
@@ -720,6 +747,22 @@ export default function FocalPointApp() {
           onEdit={(id, title) => dispatch({ type: 'editAction', id, title })}
           onDelete={(id) => dispatch({ type: 'deleteAction', id })}
           onClose={() => setStepsOpen(false)}
+        />
+      )}
+
+      {installOpen && (
+        <InstallLayer
+          t={t}
+          canPrompt={canPrompt}
+          onPrompt={async () => {
+            const p = installPrompt.current;
+            if (!p) return;
+            p.prompt();
+            await p.userChoice.catch(() => null);
+            installPrompt.current = null;
+            setCanPrompt(false);
+          }}
+          onClose={() => setInstallOpen(false)}
         />
       )}
 
