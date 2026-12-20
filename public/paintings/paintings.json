@@ -1,65 +1,311 @@
 {
   "note": "The paintings Focal Point reveals. Each new painting is picked at random from the ones not used yet. To add your own art: put the image in public/paintings/ and add an entry here (id must be unique; ratio = width / height). commons = the file name on Wikimedia Commons, used only by scripts/fetch-paintings.mjs.",
   "paintings": [
-    { "id": "mona-lisa", "file": "mona-lisa.jpg", "ratio": 0.671, "year": "1503–1519", "circa": true,
-      "title": { "en": "Mona Lisa", "he": "מונה ליזה" }, "artist": { "en": "Leonardo da Vinci", "he": "לאונרדו דה וינצ׳י" },
-      "commons": "Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg" },
-    { "id": "starry-night", "file": "starry-night.jpg", "ratio": 1.262, "year": "1889",
-      "title": { "en": "The Starry Night", "he": "ליל כוכבים" }, "artist": { "en": "Vincent van Gogh", "he": "וינסנט ואן גוך" },
-      "commons": "Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg" },
-    { "id": "sunflowers", "file": "sunflowers.jpg", "ratio": 0.79, "year": "1888",
-      "title": { "en": "Sunflowers", "he": "חמניות" }, "artist": { "en": "Vincent van Gogh", "he": "וינסנט ואן גוך" },
-      "commons": "Vincent_Willem_van_Gogh_127.jpg" },
-    { "id": "great-wave", "file": "great-wave.jpg", "ratio": 1.48, "year": "1831", "circa": true,
-      "title": { "en": "The Great Wave off Kanagawa", "he": "הגל הגדול של קנגאווה" }, "artist": { "en": "Katsushika Hokusai", "he": "קצושיקה הוקוסאי" },
-      "commons": "Tsunami_by_hokusai_19th_century.jpg" },
-    { "id": "pearl-earring", "file": "pearl-earring.jpg", "ratio": 0.854, "year": "1665", "circa": true,
-      "title": { "en": "Girl with a Pearl Earring", "he": "נערה עם עגיל פנינה" }, "artist": { "en": "Johannes Vermeer", "he": "יוהנס ורמיר" },
-      "commons": "1665_Girl_with_a_Pearl_Earring.jpg" },
-    { "id": "birth-of-venus", "file": "birth-of-venus.jpg", "ratio": 1.56, "year": "1485", "circa": true,
-      "title": { "en": "The Birth of Venus", "he": "הולדת ונוס" }, "artist": { "en": "Sandro Botticelli", "he": "סנדרו בוטיצ׳לי" },
-      "commons": "Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg" },
-    { "id": "impression-sunrise", "file": "impression-sunrise.jpg", "ratio": 1.3, "year": "1872",
-      "title": { "en": "Impression, Sunrise", "he": "אימפרסיה, זריחה" }, "artist": { "en": "Claude Monet", "he": "קלוד מונה" },
-      "commons": "Monet_-_Impression,_Sunrise.jpg" },
-    { "id": "water-lilies", "file": "water-lilies.jpg", "ratio": 1.12, "year": "1906",
-      "title": { "en": "Water Lilies", "he": "נימפאות" }, "artist": { "en": "Claude Monet", "he": "קלוד מונה" },
-      "commons": "Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg" },
-    { "id": "the-kiss", "file": "the-kiss.jpg", "ratio": 1.0, "year": "1907–1908",
-      "title": { "en": "The Kiss", "he": "הנשיקה" }, "artist": { "en": "Gustav Klimt", "he": "גוסטב קלימט" },
-      "commons": "The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg" },
-    { "id": "grande-jatte", "file": "grande-jatte.jpg", "ratio": 1.49, "year": "1884–1886",
-      "title": { "en": "A Sunday on La Grande Jatte", "he": "יום ראשון באי לה גראנד ז׳אט" }, "artist": { "en": "Georges Seurat", "he": "ז׳ורז׳ סרה" },
-      "commons": "A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg" },
-    { "id": "wanderer", "file": "wanderer.jpg", "ratio": 0.79, "year": "1818", "circa": true,
-      "title": { "en": "Wanderer above the Sea of Fog", "he": "הנודד מעל ים הערפל" }, "artist": { "en": "Caspar David Friedrich", "he": "קספר דויד פרידריך" },
-      "commons": "Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg" },
-    { "id": "night-watch", "file": "night-watch.jpg", "ratio": 1.21, "year": "1642",
-      "title": { "en": "The Night Watch", "he": "משמר הלילה" }, "artist": { "en": "Rembrandt", "he": "רמברנדט" },
-      "commons": "The_Night_Watch_-_HD.jpg" },
-    { "id": "las-meninas", "file": "las-meninas.jpg", "ratio": 0.87, "year": "1656",
-      "title": { "en": "Las Meninas", "he": "לאס מנינאס" }, "artist": { "en": "Diego Velázquez", "he": "דייגו ולאסקס" },
-      "commons": "Las_Meninas,_by_Diego_Velázquez,_from_Prado_in_Google_Earth.jpg" },
-    { "id": "hay-wain", "file": "hay-wain.jpg", "ratio": 1.41, "year": "1821",
-      "title": { "en": "The Hay Wain", "he": "עגלת החציר" }, "artist": { "en": "John Constable", "he": "ג׳ון קונסטבל" },
-      "commons": "John_Constable_-_The_Hay_Wain_(1821).jpg" },
-    { "id": "moulin-galette", "file": "moulin-galette.jpg", "ratio": 1.33, "year": "1876",
-      "title": { "en": "Dance at Le Moulin de la Galette", "he": "נשף במולן דה לה גאלט" }, "artist": { "en": "Pierre-Auguste Renoir", "he": "פייר-אוגוסט רנואר" },
-      "commons": "Pierre-Auguste_Renoir,_Le_Moulin_de_la_Galette.jpg" },
-    { "id": "composition-viii", "file": "composition-viii.jpg", "ratio": 1.43, "year": "1923",
-      "title": { "en": "Composition VIII", "he": "קומפוזיציה VIII" }, "artist": { "en": "Wassily Kandinsky", "he": "ואסילי קנדינסקי" },
-      "commons": "Vassily_Kandinsky,_1923_-_Composition_8,_huile_sur_toile,_140_cm_x_201_cm,_Musée_Guggenheim,_New_York.jpg" },
-    { "id": "earthly-delights", "file": "earthly-delights.jpg", "ratio": 1.77, "year": "1490–1510", "circa": true,
-      "title": { "en": "The Garden of Earthly Delights", "he": "גן התענוגות הארציים" }, "artist": { "en": "Hieronymus Bosch", "he": "הירונימוס בוס" },
-      "commons": "The_Garden_of_earthly_delights.jpg" },
-    { "id": "liberty", "file": "liberty.jpg", "ratio": 1.27, "year": "1830",
-      "title": { "en": "Liberty Leading the People", "he": "החירות מובילה את העם" }, "artist": { "en": "Eugène Delacroix", "he": "אז׳ן דלקרואה" },
-      "commons": "Eugène_Delacroix_-_Le_28_Juillet._La_Liberté_guidant_le_peuple.jpg" },
-    { "id": "temeraire", "file": "temeraire.jpg", "ratio": 1.34, "year": "1839",
-      "title": { "en": "The Fighting Temeraire", "he": "הטמרר הלוחמת" }, "artist": { "en": "J. M. W. Turner", "he": "ויליאם טרנר" },
-      "commons": "The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg" },
-    { "id": "the-scream", "file": "the-scream.jpg", "ratio": 0.81, "year": "1893",
-      "title": { "en": "The Scream", "he": "הצעקה" }, "artist": { "en": "Edvard Munch", "he": "אדוורד מונק" },
-      "commons": "Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg" }
+    {
+      "id": "mona-lisa",
+      "file": "mona-lisa.jpg",
+      "ratio": 0.671,
+      "year": "1503–1519",
+      "circa": true,
+      "title": {
+        "en": "Mona Lisa",
+        "he": "מונה ליזה"
+      },
+      "artist": {
+        "en": "Leonardo da Vinci",
+        "he": "לאונרדו דה וינצ׳י"
+      },
+      "commons": "Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg"
+    },
+    {
+      "id": "starry-night",
+      "file": "starry-night.jpg",
+      "ratio": 1.264,
+      "year": "1889",
+      "title": {
+        "en": "The Starry Night",
+        "he": "ליל כוכבים"
+      },
+      "artist": {
+        "en": "Vincent van Gogh",
+        "he": "וינסנט ואן גוך"
+      },
+      "commons": "Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"
+    },
+    {
+      "id": "sunflowers",
+      "file": "sunflowers.jpg",
+      "ratio": 0.792,
+      "year": "1888",
+      "title": {
+        "en": "Sunflowers",
+        "he": "חמניות"
+      },
+      "artist": {
+        "en": "Vincent van Gogh",
+        "he": "וינסנט ואן גוך"
+      },
+      "commons": "Vincent_Willem_van_Gogh_127.jpg"
+    },
+    {
+      "id": "great-wave",
+      "file": "great-wave.jpg",
+      "ratio": 1.488,
+      "year": "1831",
+      "circa": true,
+      "title": {
+        "en": "The Great Wave off Kanagawa",
+        "he": "הגל הגדול של קנגאווה"
+      },
+      "artist": {
+        "en": "Katsushika Hokusai",
+        "he": "קצושיקה הוקוסאי"
+      },
+      "commons": "Tsunami_by_hokusai_19th_century.jpg"
+    },
+    {
+      "id": "pearl-earring",
+      "file": "pearl-earring.jpg",
+      "ratio": 0.844,
+      "year": "1665",
+      "circa": true,
+      "title": {
+        "en": "Girl with a Pearl Earring",
+        "he": "נערה עם עגיל פנינה"
+      },
+      "artist": {
+        "en": "Johannes Vermeer",
+        "he": "יוהנס ורמיר"
+      },
+      "commons": "1665_Girl_with_a_Pearl_Earring.jpg"
+    },
+    {
+      "id": "birth-of-venus",
+      "file": "birth-of-venus.jpg",
+      "ratio": 1.593,
+      "year": "1485",
+      "circa": true,
+      "title": {
+        "en": "The Birth of Venus",
+        "he": "הולדת ונוס"
+      },
+      "artist": {
+        "en": "Sandro Botticelli",
+        "he": "סנדרו בוטיצ׳לי"
+      },
+      "commons": "Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg"
+    },
+    {
+      "id": "impression-sunrise",
+      "file": "impression-sunrise.jpg",
+      "ratio": 1.289,
+      "year": "1872",
+      "title": {
+        "en": "Impression, Sunrise",
+        "he": "אימפרסיה, זריחה"
+      },
+      "artist": {
+        "en": "Claude Monet",
+        "he": "קלוד מונה"
+      },
+      "commons": "Monet_-_Impression,_Sunrise.jpg"
+    },
+    {
+      "id": "water-lilies",
+      "file": "water-lilies.jpg",
+      "ratio": 1.041,
+      "year": "1906",
+      "title": {
+        "en": "Water Lilies",
+        "he": "נימפאות"
+      },
+      "artist": {
+        "en": "Claude Monet",
+        "he": "קלוד מונה"
+      },
+      "commons": "Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg"
+    },
+    {
+      "id": "the-kiss",
+      "file": "the-kiss.jpg",
+      "ratio": 0.996,
+      "year": "1907–1908",
+      "title": {
+        "en": "The Kiss",
+        "he": "הנשיקה"
+      },
+      "artist": {
+        "en": "Gustav Klimt",
+        "he": "גוסטב קלימט"
+      },
+      "commons": "The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg"
+    },
+    {
+      "id": "grande-jatte",
+      "file": "grande-jatte.jpg",
+      "ratio": 1.502,
+      "year": "1884–1886",
+      "title": {
+        "en": "A Sunday on La Grande Jatte",
+        "he": "יום ראשון באי לה גראנד ז׳אט"
+      },
+      "artist": {
+        "en": "Georges Seurat",
+        "he": "ז׳ורז׳ סרה"
+      },
+      "commons": "A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg"
+    },
+    {
+      "id": "wanderer",
+      "file": "wanderer.jpg",
+      "ratio": 0.781,
+      "year": "1818",
+      "circa": true,
+      "title": {
+        "en": "Wanderer above the Sea of Fog",
+        "he": "הנודד מעל ים הערפל"
+      },
+      "artist": {
+        "en": "Caspar David Friedrich",
+        "he": "קספר דויד פרידריך"
+      },
+      "commons": "Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg"
+    },
+    {
+      "id": "night-watch",
+      "file": "night-watch.jpg",
+      "ratio": 1.194,
+      "year": "1642",
+      "title": {
+        "en": "The Night Watch",
+        "he": "משמר הלילה"
+      },
+      "artist": {
+        "en": "Rembrandt",
+        "he": "רמברנדט"
+      },
+      "commons": "The_Night_Watch_-_HD.jpg"
+    },
+    {
+      "id": "las-meninas",
+      "file": "las-meninas.jpg",
+      "ratio": 0.869,
+      "year": "1656",
+      "title": {
+        "en": "Las Meninas",
+        "he": "לאס מנינאס"
+      },
+      "artist": {
+        "en": "Diego Velázquez",
+        "he": "דייגו ולאסקס"
+      },
+      "commons": "Las_Meninas,_by_Diego_Velázquez,_from_Prado_in_Google_Earth.jpg"
+    },
+    {
+      "id": "hay-wain",
+      "file": "hay-wain.jpg",
+      "ratio": 1.451,
+      "year": "1821",
+      "title": {
+        "en": "The Hay Wain",
+        "he": "עגלת החציר"
+      },
+      "artist": {
+        "en": "John Constable",
+        "he": "ג׳ון קונסטבל"
+      },
+      "commons": "John_Constable_-_The_Hay_Wain_(1821).jpg"
+    },
+    {
+      "id": "moulin-galette",
+      "file": "moulin-galette.jpg",
+      "ratio": 1.342,
+      "year": "1876",
+      "title": {
+        "en": "Dance at Le Moulin de la Galette",
+        "he": "נשף במולן דה לה גאלט"
+      },
+      "artist": {
+        "en": "Pierre-Auguste Renoir",
+        "he": "פייר-אוגוסט רנואר"
+      },
+      "commons": "Pierre-Auguste_Renoir,_Le_Moulin_de_la_Galette.jpg"
+    },
+    {
+      "id": "composition-viii",
+      "file": "composition-viii.jpg",
+      "ratio": 1.437,
+      "year": "1923",
+      "title": {
+        "en": "Composition VIII",
+        "he": "קומפוזיציה VIII"
+      },
+      "artist": {
+        "en": "Wassily Kandinsky",
+        "he": "ואסילי קנדינסקי"
+      },
+      "commons": "Kandinsky_-_Composition_8,_1923.jpg"
+    },
+    {
+      "id": "earthly-delights",
+      "file": "earthly-delights.jpg",
+      "ratio": 1.756,
+      "year": "1490–1510",
+      "circa": true,
+      "title": {
+        "en": "The Garden of Earthly Delights",
+        "he": "גן התענוגות הארציים"
+      },
+      "artist": {
+        "en": "Hieronymus Bosch",
+        "he": "הירונימוס בוס"
+      },
+      "commons": "The_Garden_of_earthly_delights.jpg"
+    },
+    {
+      "id": "liberty",
+      "file": "liberty.jpg",
+      "ratio": 1.246,
+      "year": "1830",
+      "title": {
+        "en": "Liberty Leading the People",
+        "he": "החירות מובילה את העם"
+      },
+      "artist": {
+        "en": "Eugène Delacroix",
+        "he": "אז׳ן דלקרואה"
+      },
+      "commons": "Eugène_Delacroix_-_Le_28_Juillet._La_Liberté_guidant_le_peuple.jpg"
+    },
+    {
+      "id": "temeraire",
+      "file": "temeraire.jpg",
+      "ratio": 1.346,
+      "year": "1839",
+      "title": {
+        "en": "The Fighting Temeraire",
+        "he": "הטמרר הלוחמת"
+      },
+      "artist": {
+        "en": "J. M. W. Turner",
+        "he": "ויליאם טרנר"
+      },
+      "commons": "The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg"
+    },
+    {
+      "id": "the-scream",
+      "file": "the-scream.jpg",
+      "ratio": 0.806,
+      "year": "1893",
+      "title": {
+        "en": "The Scream",
+        "he": "הצעקה"
+      },
+      "artist": {
+        "en": "Edvard Munch",
+        "he": "אדוורד מונק"
+      },
+      "commons": "Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg"
+    }
   ]
 }

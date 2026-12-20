@@ -23,8 +23,6 @@ export const getPainting = (id?: string | null) => (id ? PAINTINGS.find((p) => p
 
 export const paintingSrc = (p: Painting) => `/paintings/${p.file}`;
 
-export const paintingYear = (p: Painting, lang: Lang) => (p.circa ? (lang === 'he' ? `בערך ${p.year}` : `c. ${p.year}`) : p.year);
-
 /** A random painting the person has not had yet; once all are used, any but the one just finished. */
 export function pickPainting(used: (string | undefined)[], rand = Math.random): string | undefined {
   if (!PAINTINGS.length) return undefined;

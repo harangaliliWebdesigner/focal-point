@@ -11,7 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { BillingStatus, billingUI, fetchStatus, linkAccount, openCheckout } from '@/lib/billing';
 import { AppData, TILE_COUNT } from '@/lib/types';
 import ArtworkView from './ArtworkView';
-import { getPainting, paintingYear } from '@/lib/paintings';
+import { getPainting } from '@/lib/paintings';
 import { Artwork } from '@/lib/types';
 import {
   IconArrow, IconBack, IconCheck, IconClose, IconMenu, IconMic, IconMoon, IconPause, IconPlay, IconRefresh, IconSteps, IconStuck,
@@ -62,7 +62,10 @@ function PaintingCaption({ artwork, lang, fallback }: { artwork: Artwork; lang: 
   return (
     <p className="painting-caption">
       <span className="painting-title">{p.title[lang]}</span>
-      <span className="painting-meta">{p.artist[lang]}, {paintingYear(p, lang)}</span>
+      <span className="painting-meta">
+        {p.artist[lang]}, {p.circa ? (lang === 'he' ? 'בערך ' : 'c. ') : ''}
+        <bdi dir="ltr">{p.year}</bdi>
+      </span>
     </p>
   );
 }
