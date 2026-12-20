@@ -11,6 +11,8 @@ import { useAuth } from '@/lib/auth';
 import { BillingStatus, billingUI, fetchStatus, linkAccount, openCheckout } from '@/lib/billing';
 import { AppData, TILE_COUNT } from '@/lib/types';
 import ArtworkView from './ArtworkView';
+import { getPainting, paintingYear } from '@/lib/paintings';
+import { Artwork } from '@/lib/types';
 import {
   IconArrow, IconBack, IconCheck, IconClose, IconMenu, IconMic, IconMoon, IconPause, IconPlay, IconRefresh, IconStuck,
 } from './Icons';
@@ -50,6 +52,18 @@ function Ghost({ label, icon, onClick, dark, pressed }: { label: string; icon?: 
       {icon}
       {label}
     </button>
+  );
+}
+
+/** Title, artist and year of a painting, in the current language. */
+function PaintingCaption({ artwork, lang, fallback }: { artwork: Artwork; lang: Lang; fallback?: string }) {
+  const p = getPainting(artwork.paintingId);
+  if (!p) return fallback ? <p className="painting-caption"><span className="painting-meta" dir="ltr">{fallback}</span></p> : null;
+  return (
+    <p className="painting-caption">
+      <span className="painting-title">{p.title[lang]}</span>
+      <span className="painting-meta">{p.artist[lang]}, {paintingYear(p, lang)}</span>
+    </p>
   );
 }
 
@@ -741,8 +755,14 @@ export default function FocalPointApp() {
             <p className="layer-sub">{data.lastReveal.completed ? t.completeSub : t.revealSub}</p>
           </div>
           <div className="reveal-art">
-            <ArtworkView artwork={data.lastReveal.artwork} animateTiles={data.lastReveal.newTiles} size={320} />
+            <ArtworkView
+              artwork={data.lastReveal.artwork}
+              animateTiles={data.lastReveal.newTiles}
+              width={Math.min(window.innerWidth - 32, 560)}
+              height={Math.max(220, Math.min(window.innerHeight * 0.5, 560))}
+            />
           </div>
+          <PaintingCaption artwork={data.lastReveal.artwork} lang={lang} />
           <div className="reveal-cta">
             <Pill
               label={data.sequence ? t.nextPoint : t.whatElseBtn}
@@ -791,20 +811,22 @@ export default function FocalPointApp() {
       {collectionOpen && (
         <section className={`layer collection on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="col-title">
           <div className="layer-head">
-            <div className="eyebrow" dir="ltr">{artworkLabel(data.artwork.number)} · {data.artwork.revealed.length} / {TILE_COUNT}</div>
+            <div className="eyebrow">{t.streaksDone(data.streaksDone ?? 0)}</div>
             <h1 id="col-title" className="layer-title">{t.collection}</h1>
             <p className="layer-sub">{t.collectionSub}</p>
           </div>
-          <div className="col-current">
-            <ArtworkView artwork={data.artwork} size={220} />
-            <p className="layer-sub">{t.inProgress}</p>
+          <div className="gallery-current">
+            <ArtworkView artwork={data.artwork} width={Math.min(window.innerWidth - 64, 360)} height={300} />
+            <p className="layer-sub">
+              {t.inProgress} · <span dir="ltr">{data.artwork.revealed.length} / {TILE_COUNT}</span>
+            </p>
           </div>
           {data.collection.length > 0 ? (
-            <ul className="col-grid">
+            <ul className="gallery-grid">
               {(freePlan ? data.collection.slice(0, FREE_COLLECTION) : data.collection).map((a) => (
                 <li key={a.id}>
-                  <ArtworkView artwork={a} size={140} />
-                  <span className="eyebrow">{artworkLabel(a.number)}</span>
+                  <ArtworkView artwork={a} width={150} height={170} />
+                  <PaintingCaption artwork={a} lang={lang} fallback={artworkLabel(a.number)} />
                 </li>
               ))}
             </ul>

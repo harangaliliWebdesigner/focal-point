@@ -17,6 +17,8 @@ export type Artwork = {
   number: number;
   revealed: number[];
   completedAt?: string;
+  /** Which painting from public/paintings/paintings.json. Older artworks have none and stay generative. */
+  paintingId?: string;
 };
 
 export type TimerStatus = 'idle' | 'running' | 'paused' | 'finished';
@@ -51,6 +53,8 @@ export type AppData = {
   prefs: { minutes: number };
   timer: TimerState;
   lastReveal: RevealEvent | null;
+  /** Total finished streaks, ever. Never reset, never tied to consecutive days. */
+  streaksDone?: number;
   updatedAt?: number;
 };
 

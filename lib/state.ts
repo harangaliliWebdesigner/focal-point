@@ -1,3 +1,4 @@
+import { pickPainting } from './paintings';
 import { Action, AppData, Artwork, GRID, Sequence, TILE_COUNT, TimerState } from './types';
 
 export const STORAGE_KEY = 'focal-point:v1';
@@ -14,12 +15,20 @@ export const idleTimer = (minutes: number): TimerState => ({
   remainingMs: minutes * 60_000,
 });
 
-export const newArtwork = (number: number): Artwork => ({
+/** A new painting to reveal, chosen at random from the ones not used yet (`used`: newest first). */
+export const newArtwork = (number: number, used: (string | undefined)[] = []): Artwork => ({
   id: uid(),
   seed: Math.floor(Math.random() * 2 ** 31),
   number,
   revealed: [],
+  paintingId: pickPainting(used),
 });
+
+/** Earlier versions drew generative artworks; give the one in progress a painting, keeping its revealed tiles. */
+export function withPainting(d: AppData): AppData {
+  if (d.artwork.paintingId) return d;
+  return { ...d, artwork: { ...d.artwork, paintingId: pickPainting(d.collection.map((a) => a.paintingId)) } };
+}
 
 export const freshData = (introSeen = false): AppData => ({
   version: 1,
@@ -41,7 +50,7 @@ export function loadData(): AppData {
     if (!raw) return freshData();
     const parsed = JSON.parse(raw) as AppData;
     if (parsed?.version !== 1) return freshData();
-    return { ...freshData(), ...parsed };
+    return withPainting({ ...freshData(), ...parsed });
   } catch {
     return freshData();
   }
@@ -131,7 +140,7 @@ export type Act =
 
 /** Stamps every user change so the newest copy wins when syncing between devices. */
 export function rootReducer(s: AppData, a: Act): AppData {
-  if (a.type === 'hydrate') return a.data;
+  if (a.type === 'hydrate') return withPainting(a.data);
   const next = reducer(s, a);
   if (a.type === 'introSeen') return next;
   return next === s ? s : { ...next, updatedAt: Date.now() };
@@ -202,10 +211,11 @@ export function reducer(s: AppData, a: Act): AppData {
         sequence: nextSeq,
         backlog: rest,
         timer: idleTimer(s.prefs.minutes),
-        artwork: completed ? newArtwork(s.artworkCount + 1) : art,
+        artwork: completed ? newArtwork(s.artworkCount + 1, [art.paintingId, ...s.collection.map((c) => c.paintingId)]) : art,
         artworkCount: completed ? s.artworkCount + 1 : s.artworkCount,
         collection: completed ? [art, ...s.collection] : s.collection,
         lastReveal: { artwork: art, newTiles, completed },
+        streaksDone: (s.streaksDone ?? 0) + 1,
       };
     }
 
