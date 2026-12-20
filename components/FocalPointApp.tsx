@@ -359,21 +359,8 @@ export default function FocalPointApp() {
   const planetStage: PlanetStage =
     boot === 'dot' || boot === 'wipe' ? 'dot' : filled ? 'fill' : installOpen ? 'away' : 'full';
 
-  // ───────── caption above the planet
-  let caption = '';
   const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq);
   const inFocus = timer.status === 'running' || timer.status === 'paused';
-  if (!firstVisit && !busy && !overlay) {
-    if (panel === 'tomorrow') caption = tomorrowSaved ? '' : t.capTomorrow;
-    else if (panel === 'add') caption = t.capAdd;
-    else if (panel === 'main') {
-      if (current) {
-        const left = seq!.actions.length - seq!.index;
-        caption = left <= 1 ? t.capLast : t.capMore(left);
-      } else if (tomorrowReady) caption = t.capMorning;
-      else caption = t.capCapture;
-    }
-  }
 
   // ───────── what lives inside the planet
   const renderPlanet = () => {
@@ -709,7 +696,6 @@ export default function FocalPointApp() {
         </button>
       </header>
 
-      <p className="caption" key={caption} aria-live="polite">{caption}</p>
 
       <Planet
         palette={palette}

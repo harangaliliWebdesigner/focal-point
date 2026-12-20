@@ -1182,4 +1182,6 @@ Added on top of the Gradient zen version. The rules above still hold.
 - **Paintings.** The reveal still happens only at the END of a streak (several tiles together, unchanged). Artworks are famous public-domain paintings listed in `public/paintings/paintings.json` (title/artist in he+en, year, ratio, Commons file name); `lib/paintings.ts` picks a random one not used yet. Shown on a paper sheet (`.paper`, soft shadow, square corners); the cover is square white tiles with thin lines and the small focal point mark centred across them. `scripts/fetch-paintings.mjs` downloads the images from Wikimedia Commons. Artworks from before have no `paintingId` and keep the generative look (`lib/artwork.ts`). Only add art that is public domain or yours (e.g. no Picasso, Matisse, Dalí, Kahlo, Magritte).
 - **Gallery** is the new name for Collection (גלריה). It shows the painting in progress, finished paintings with title, artist and year, and the total of finished streaks (`streaksDone`, never reset, not tied to days).
 
+- **No helper sentence above the planet.** The caption line ("Write it all down…" and the others) was removed on every screen at the user's request.
+
 Still placeholder: Paddle price ids and client token; Supabase project.
