@@ -30,22 +30,26 @@ export default function ArtworkView({ artwork, animateTiles = [], width, height 
     return () => clearTimeout(t);
   }, [animateTiles.length]);
 
-  // fit the painting's proportions into the box
-  let w = width, h = height;
+  // A painting sits on a sheet of paper (a white margin all round); fit sheet + painting into the box.
+  const margin = painting ? Math.round(Math.min(width, height) * 0.055) : 0;
+  let w = width - margin * 2, h = height - margin * 2;
   if (painting) {
-    if (width / height > painting.ratio) w = Math.round(height * painting.ratio);
-    else h = Math.round(width / painting.ratio);
+    if (w / h > painting.ratio) w = Math.round(h * painting.ratio);
+    else h = Math.round(w / painting.ratio);
   } else {
     w = h = Math.min(width, height);
   }
 
   const revealed = new Set(artwork.revealed);
   const pending = new Set(animateTiles);
-  const gap = Math.max(1.5, Math.min(w, h) * (3 / 320));
+  // Paintings: square white tiles that meet edge to edge (thin lines between them).
+  // Older generative artworks keep their rounded, spaced tiles.
+  const gap = painting ? 0 : Math.max(1.5, Math.min(w, h) * (3 / 320));
   const cw = (w - gap * (GRID + 1)) / GRID;
   const ch = (h - gap * (GRID + 1)) / GRID;
+  const logoSize = Math.max(8, Math.min(15, w * 0.05));
 
-  return (
+  const art = (
     <div
       className={`art${painting ? ' is-painting' : ''}`}
       style={{ width: w, height: h }}
@@ -71,12 +75,31 @@ export default function ArtworkView({ artwork, animateTiles = [], width, height 
               top: gap + r * (ch + gap),
               width: cw,
               height: ch,
-              borderRadius: Math.min(cw, ch) * (painting ? 0.28 : 0.46),
+              borderRadius: painting ? 0 : Math.min(cw, ch) * 0.46,
               transitionDelay: isPending ? `${animateTiles.indexOf(i) * 160}ms` : undefined,
             }}
-          />
+          >
+            {painting && (
+              // The cover carries the small focal point mark, centred on the whole painting:
+              // each tile shows its own piece of it, so it breaks apart as the painting is revealed.
+              <span className="tile-cover" style={{ width: w, height: h, left: -c * cw, top: -r * ch }} aria-hidden>
+                <span className="cover-logo logotype" style={{ fontSize: logoSize }}>
+                  focal point
+                  <span className="brand-dot" style={{ width: logoSize * 0.9, height: logoSize * 0.9 }} />
+                </span>
+              </span>
+            )}
+          </span>
         );
       })}
     </div>
+  );
+
+  return painting ? (
+    <div className="paper" style={{ padding: margin }}>
+      {art}
+    </div>
+  ) : (
+    art
   );
 }
