@@ -342,6 +342,8 @@ export default function FocalPointApp() {
     else if (timer.status === 'finished') palette = PALETTES.terra;
     else if (timer.status !== 'idle') palette = timerPalette(fractionLeft);
   } else if (panel === 'main' && !current && tomorrowReady) palette = PALETTES.amber;
+  // Full-screen layers always sit on the blue planet: its core is what keeps their light text at AA.
+  if (data.lastReveal || collectionOpen || (stepsOpen && !!seq)) palette = PALETTES.blue;
   const tint = palette[2];
 
   const showReveal = !!data.lastReveal;

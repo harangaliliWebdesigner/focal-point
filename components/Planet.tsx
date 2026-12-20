@@ -34,7 +34,7 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
   const dot = { x: 260 + R * Math.cos(a), y: 260 + R * Math.sin(a) };
 
   // How far the planet must grow so that even the farthest screen corner sits inside its dark core
-  // (≤ 54% of the radius), which keeps white text on top of it at WCAG AA everywhere.
+  // (≤ 46% of the radius), which keeps white text on top of it at WCAG AA everywhere.
   const self = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const measure = () => {
@@ -44,7 +44,7 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
       const w = window.innerWidth, h = window.innerHeight;
       const cy = el.offsetTop || h / 2;
       const far = Math.hypot(w / 2, Math.max(cy, h - cy));
-      document.documentElement.style.setProperty('--fill-k', (far / (0.54 * (d / 2))).toFixed(3));
+      document.documentElement.style.setProperty('--fill-k', (far / (0.46 * (d / 2))).toFixed(3));
     };
     measure();
     window.addEventListener('resize', measure);

@@ -500,7 +500,7 @@ button:disabled { cursor: default; }
 }
 /* layers that sit on the filled planet: they wait for it to grow, and use light text on its dark core */
 .layer.on-fill { animation: fadeUp 0.8s 0.9s ease both; color: #fff; }
-.layer.on-fill .layer-sub, .layer.on-fill .eyebrow { color: rgba(255, 255, 255, 0.86); }
+.layer.on-fill .layer-sub, .layer.on-fill .eyebrow { color: rgba(255, 255, 255, 0.92); }
 .layer.is-leaving { animation: fadeOut 0.4s ease both; pointer-events: none; }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateY(6px); } }
 .layer-head {
@@ -517,7 +517,7 @@ button:disabled { cursor: default; }
 .layer.reveal .reveal-art, .layer.reveal .reveal-cta { position: static; transform: none; }
 .painting-caption { margin: 0; text-align: center; display: flex; flex-direction: column; gap: 2px; }
 .painting-title { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
-.painting-meta { font-size: 14px; color: rgba(255, 255, 255, 0.86); }
+.painting-meta { font-size: 14px; color: rgba(255, 255, 255, 0.92); }
 .gallery-grid { list-style: none; margin: 28px auto 0; padding: 0 20px; max-width: 620px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; justify-items: center; align-items: start; }
 .gallery-grid li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .gallery-grid .painting-title { font-size: 14px; }
