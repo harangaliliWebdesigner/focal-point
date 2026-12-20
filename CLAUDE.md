@@ -1183,5 +1183,6 @@ Added on top of the Gradient zen version. The rules above still hold.
 - **Gallery** is the new name for Collection (גלריה). It shows the painting in progress, finished paintings with title, artist and year, and the total of finished streaks (`streaksDone`, never reset, not tied to days).
 
 - **No helper sentence above the planet.** The caption line ("Write it all down…" and the others) was removed on every screen at the user's request.
+- **No zoom when typing.** Every input and textarea is at least 16px, so iOS Safari does not zoom into the field. Do not go below 16px on fields.
 
 Still placeholder: Paddle price ids and client token; Supabase project.
