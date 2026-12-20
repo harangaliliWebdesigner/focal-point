@@ -374,8 +374,9 @@ export default function FocalPointApp() {
       items.push([t.prepareTomorrow, () => openPanel('tomorrow')]);
       items.push([t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }]);
       items.push([t.yourPace, () => openPanel('settings')]);
+      // One item for account + plan, so the menu stays short enough to sit inside the planet.
       if (auth.enabled) items.push([auth.email ? t.account : t.saveProgress, () => { setLinkSent(false); openPanel('account'); }]);
-      if (billingUI) items.push([t.plusName, () => showPlus(null)]);
+      else if (billingUI) items.push([t.plusName, () => showPlus(null)]);
       if (!installed) items.push([t.installApp, () => { setInstallOpen(true); openPanel('main'); }]);
       if (current || data.backlog.length)
         items.push(
@@ -402,6 +403,9 @@ export default function FocalPointApp() {
             <h1 className="title">{t.signedIn}</h1>
             <p className="body" dir="ltr">{auth.email}</p>
             <p className="body">{t.syncedNote}</p>
+            {billing?.enabled && billing.plan !== 'plus' && (
+              <Pill label={t.plusName} icon={<IconArrow />} tint={tint} onClick={() => showPlus(null)} />
+            )}
             <div className="row">
               <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
               <Ghost label={t.signOut} onClick={() => { auth.signOut(); openPanel('main'); }} />
@@ -437,6 +441,7 @@ export default function FocalPointApp() {
           <div className="row">
             <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
             <Ghost label={t.google} onClick={() => auth.google()} />
+            {billingUI && <Ghost label="Plus" onClick={() => showPlus(null)} />}
           </div>
         </form>
       );
