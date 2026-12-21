@@ -17,12 +17,15 @@
   --font-logo: 'Satoshi-Variable', 'Satoshi', 'Montserrat', system-ui, sans-serif;
   --font: 'Montserrat', 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --D: min(520px, 133.4vw);       /* planet diameter — 520 on a 390 wide phone, as in the design */
+  /* planet diameter — 520 on a 390 wide phone, as in the design; taller/wider phones get a little more */
+  --D: min(133.4vw, max(520px, 64dvh));
+  --pk: 1;                        /* content scale inside the planet, set from the measured size (Planet.tsx) */
   --cy: calc(50dvh - 16px);       /* planet centre: a touch above the middle */
   --ease-soft: cubic-bezier(0.45, 0, 0.15, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
-@media (min-width: 700px) { :root { --D: 560px; } }
+/* desktop & tablets: the planet scales with the window, about three quarters of its height */
+@media (min-width: 700px) { :root { --D: clamp(560px, min(76dvh, 60vw), 1000px); } }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -363,9 +366,12 @@ button:disabled { cursor: default; }
 .planet-ring circle { transition: stroke-dashoffset 0.3s linear; }
 
 .planet-content {
-  position: absolute; inset: 0;
+  /* laid out at the base size, then scaled with the planet so type and buttons keep their proportions */
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--D) / var(--pk)); height: calc(var(--D) / var(--pk));
+  transform: translate(-50%, -50%) scale(var(--pk));
   display: flex; align-items: center; justify-content: center;
-  padding: 0 calc(var(--D) * 0.277);
+  padding: 0 calc(var(--D) / var(--pk) * 0.277);
   text-align: center; color: #fff;
 }
 .swap {
@@ -591,8 +597,8 @@ button:disabled { cursor: default; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   color: #fff; animation: tick 0.25s var(--ease-out);
 }
-.dial-num { font-size: 64px; font-weight: 300; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-.dial-unit { font-size: 15px; opacity: 0.85; }
+.dial-num { font-size: calc(64px * var(--pk)); font-weight: 300; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.dial-unit { font-size: calc(15px * var(--pk)); opacity: 0.85; }
 @keyframes tick { from { transform: scale(0.96); opacity: 0.7; } to { transform: none; opacity: 1; } }
 
 

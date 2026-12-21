@@ -45,6 +45,9 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
       const cy = el.offsetTop || h / 2;
       const far = Math.hypot(w / 2, Math.max(cy, h - cy));
       document.documentElement.style.setProperty('--fill-k', (far / (0.46 * (d / 2))).toFixed(3));
+      // Content inside the planet is designed for 520 px (phone) / 560 px (desktop); scale it up with a bigger planet.
+      const pk = Math.min(1.8, Math.max(1, d / (w < 700 ? 520 : 560)));
+      document.documentElement.style.setProperty('--pk', pk.toFixed(3));
     };
     measure();
     window.addEventListener('resize', measure);
