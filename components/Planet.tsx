@@ -16,7 +16,7 @@ type Props = {
   stage: PlanetStage;
   children?: ReactNode;
   /** Circular duration dial on the rim (only offered before a focus interval starts). */
-  dial?: { minutes: number; onChange: (minutes: number) => void; label: string; unit: string } | null;
+  dial?: { minutes: number; onChange: (minutes: number) => void; label: string; unit: string; hint?: string } | null;
 };
 
 /**
@@ -25,6 +25,17 @@ type Props = {
  * Like a real star its edge is uneven: soft lobes of light swell and fade around the rim,
  * each on its own slow rhythm, kept outside the text area so contrast holds.
  */
+const DIAL_USED_KEY = 'focal-point:dial-used';
+const HINT_MS = 4600;
+
+/** SVG arc around (c, c) with radius r, from angle a0 to a1 in degrees (0 = 3 o'clock, clockwise positive). */
+function arc(c: number, r: number, a0: number, a1: number) {
+  const p = (a: number) => [c + r * Math.cos((a * Math.PI) / 180), c + r * Math.sin((a * Math.PI) / 180)].map((v) => v.toFixed(1)).join(' ');
+  const sweep = a1 > a0 ? 1 : 0;
+  const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  return `M ${p(a0)} A ${r} ${r} 0 ${large} ${sweep} ${p(a1)}`;
+}
+
 export default function Planet({ palette, ring = null, stage, children, dial = null }: Props) {
   const style = { '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as CSSProperties;
   const R = 150;
@@ -89,6 +100,7 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
     const d = drag.current;
     drag.current = null;
     setDialing(null);
+    if (d && d.step !== d.base) markUsed();
     if (d && dial && DIAL_STEPS[d.step] !== dial.minutes) dial.onChange(DIAL_STEPS[d.step]);
   };
   const onDialKey = (e: React.KeyboardEvent) => {
@@ -101,6 +113,36 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
     const next = Math.max(0, Math.min(DIAL_STEPS.length - 1, i + (up ? 1 : -1)));
     dial.onChange(DIAL_STEPS[next]);
   };
+  // ───────── the dial hint: every once in a while a finger traces the rim, with a quiet line of text.
+  // First a few seconds after the dial becomes available, then about every 40 s while it stays idle.
+  // Once someone has turned the dial, it only comes back rarely (every few minutes).
+  const [hint, setHint] = useState(0); // 0 = hidden; otherwise a counter so each showing restarts its animation
+  const dialOn = !!dial && stage === 'full';
+  useEffect(() => {
+    if (!dialOn || dialing) {
+      setHint(0);
+      return;
+    }
+    let used = false;
+    try {
+      used = localStorage.getItem(DIAL_USED_KEY) === '1';
+    } catch {}
+    const every = used ? 240_000 : 40_000;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const show = () => {
+      setHint((n) => n + 1);
+      timers.push(setTimeout(() => setHint(0), HINT_MS));
+      timers.push(setTimeout(show, every));
+    };
+    timers.push(setTimeout(show, used ? 20_000 : 3_500));
+    return () => timers.forEach(clearTimeout);
+  }, [dialOn, !!dialing]);
+  const markUsed = () => {
+    try {
+      localStorage.setItem(DIAL_USED_KEY, '1');
+    } catch {}
+  };
+
   const DR = 214;
   const da = dialing ? (dialing.angle * Math.PI) / 180 : 0;
 
@@ -147,6 +189,33 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
               <circle cx="260" cy="260" r={DR} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeDasharray="2 10" />
               <circle cx={260 + DR * Math.cos(da)} cy={260 + DR * Math.sin(da)} r="7" fill="#fff" />
             </>
+          )}
+          {hint > 0 && !dialing && dial.hint && (
+            <g className="dial-hint" key={hint} aria-hidden>
+              <defs>
+                {/* just outside the top of the rim, left → right, so the letters stand upright */}
+                <path id="dial-hint-arc" d={arc(260, 252, 205, 335)} />
+              </defs>
+              <path className="dial-hint-trail" d={arc(260, DR, -125, -55)} pathLength={1} />
+              <text className="dial-hint-text">
+                <textPath href="#dial-hint-arc" startOffset="50%" textAnchor="middle">
+                  {dial.hint}
+                </textPath>
+              </text>
+              <g className="dial-hint-finger">
+                {/* fingertip on the rim at 12 o'clock (the sides are off-screen on phones); the group turns around the centre */}
+                <g transform={`translate(${260 - 10.8} ${260 - DR - 2.7}) scale(1.35)`}>
+                  <path
+                    d="M10 9.5V4a2 2 0 0 0-4 0v10l-1.6-1.6a2 2 0 0 0-2.8 2.8l3.6 3.6C6.7 20.3 8.4 21 11.2 21H13a8 8 0 0 0 8-8v-2a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0v-.5a2 2 0 0 0-3-1.5"
+                    fill="#fff"
+                    stroke="var(--ink)"
+                    strokeWidth="1.3"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
+                </g>
+              </g>
+            </g>
           )}
           <circle
             className="dial-hit"

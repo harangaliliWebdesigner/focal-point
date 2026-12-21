@@ -702,7 +702,7 @@ export default function FocalPointApp() {
         stage={planetStage}
         dial={
           panel === 'main' && current && phase === 'idle' && timer.status === 'idle' && !busy && !overlay
-            ? { minutes: data.prefs.minutes, onChange: (m) => dispatch({ type: 'setMinutes', minutes: m }), label: t.dialLabel, unit: t.minUnit }
+            ? { minutes: data.prefs.minutes, onChange: (m) => dispatch({ type: 'setMinutes', minutes: m }), label: t.dialLabel, unit: t.minUnit, hint: t.dialHint }
             : null
         }
         ring={panel === 'main' && current && phase === 'idle' && (timer.status === 'running' || timer.status === 'paused') ? fractionLeft : null}>
