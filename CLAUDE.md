@@ -2,25 +2,16 @@
 
 ## 0. Purpose of this document
 
-This file gives Claude the full product context for **Focal Point**.
+This file gives Claude the full product context for **Focal Point**, and the current state of the real app.
 
-Focal Point currently exists as a working prototype built in **ChatGPT Sites**.
+- **Live app:** https://www.focalpoint-app.com (also https://focal-point-alpha.vercel.app)
+- **Code:** GitHub `harangaliliWebdesigner/focal-point` (Next.js). `main` is production.
+- The old ChatGPT Sites prototype is retired. The code and this document are the source of truth.
 
-Live prototype:
-
-https://focal-point-haran.harangalilidesign.chatgpt.site
-
-There is currently **no source-code export or repository available from Sites**.
-
-Therefore:
-
-- Treat the live site as the current visual/interaction reference.
-- Treat this document as the product and behavior source of truth.
-- If rebuilding locally, inspect the live site first and recreate the current experience faithfully before making major changes.
-- Do not reinterpret the product as a generic productivity app.
-- Do not introduce features that were previously discussed but later removed.
+Sections 1–9 and 13–23 describe the product and still hold. Sections 10–12, 16 and 24–36 describe how it is built **now** (December 2026). Section 44 is the working setup: deploy, branches, environment.
 
 The goal is to evolve the existing product, not reinvent it.
+Do not introduce features that were previously discussed but later removed (section 29).
 
 ---
 
@@ -312,60 +303,32 @@ The circle should remain visually dominant on both mobile and desktop.
 
 ---
 
-# 11. Circle visual treatment
+# 11. The planet (circle visual treatment)
 
-The current preferred circle is a soft translucent green.
+The circle is a soft **planet that gives off light**, on a warm paper background (`--bg: #F4F0EA`) with a fine grain. The green circle of the first prototype is gone.
 
-The green should feel:
+- **Body** (`.planet-body`): a radial gradient core → mid → glow that feathers into the paper. The dark core reaches ~56% of the radius so white text always sits on it.
+- **Palettes** (`lib/palette.ts`, `[core, mid, glow]`), one per state, with slow colour transitions:
+  - blue: capture and focus (default); also every full-screen layer
+  - teal: thinking (breakdown running), settings, account
+  - blue → rose: gradually in the last ~40% of a focus interval
+  - terra: time's up
+  - sage: "Done."
+  - violet: Prepare tomorrow, Plus
+  - amber: the morning's first point
+- **Readability rule (WCAG AA):** all text on the planet is solid white and must stay ≥ 4.5:1 at every moment of the animation, in every palette. Verify by rendering frames with animations paused at several times, not by eye. Last measured worst point: ~5.6:1.
 
-- milky
-- slightly transparent
-- calm
-- tactile
-- highly readable
-- not neon
-- not flat
-- not overly glossy
+# 12. The planet's light (replaces the ripple animation)
 
-Think soft translucent material rather than a bright solid button.
+The planet feels alive like a real star: uneven, slow, gentle but visible. Every layer runs on its own period so nothing visibly loops:
 
-Readability is more important than transparency.
+- `.planet-halo`: a faint corona that breathes.
+- `.planet-swell`: deep-toned swells that push the dark core outward here and there (they only darken, so contrast only improves).
+- `.planet-flare`: soft lobes of light around the rim (masked outside ~58% of the radius, clear of text), at ~60% strength.
+- `.planet-shimmer`: a slow conic shimmer inside the core (dark tones only).
+- `.planet-light`: a soft highlight that wanders.
 
----
-
-# 12. Ambient ripple animation
-
-The circle should feel quietly alive.
-
-Every few seconds, a subtle circular ripple expands outward.
-
-Behavior:
-
-1. A thin circular outline appears near the central circle.
-2. It slowly expands.
-3. Its opacity decreases.
-4. It disappears.
-
-More than one ring may occasionally appear in sequence.
-
-The animation should feel:
-
-- ambient
-- slow
-- elegant
-- barely noticeable
-- non-distracting
-
-Avoid:
-
-- sonar-like animation
-- loading-spinner feeling
-- alert behavior
-- aggressive pulsing
-
-The intended feeling is:
-
-> the interface is breathing.
+`prefers-reduced-motion` switches the moving layers off. The expanding-ring ripple of the first prototype is not used.
 
 ---
 
@@ -412,12 +375,7 @@ When the timer reaches zero:
 
 # 14. Focus durations
 
-The product should eventually support:
-
-- 3 minutes
-- 5 minutes
-- 10 minutes
-- custom duration
+Supported now: 3, 5, then every 5 minutes up to 90, set with the circular dial on the planet's rim or in Your pace (3, 5, 10 or a custom number).
 
 The current main/default experience should strongly emphasize:
 
@@ -458,20 +416,9 @@ A future native version may integrate with operating-system focus / Screen Time 
 
 # 16. Navigation
 
-The hamburger menu should sit:
+A small header sits **above the planet**: the round menu button in one top corner and the **focal point** wordmark (with its small dot) in the other. In Hebrew the layout mirrors.
 
-## ABOVE THE CENTRAL CIRCLE
-
-This was an intentional decision based on earlier versions.
-
-The navigation should remain secondary to the current action.
-
-Potential navigation:
-
-- Focus
-- Prepare Tomorrow
-- Collection
-- Settings
+The menu opens inside the planet. Items, in order (some only when relevant): Back to focus, Today's steps, Add tasks, Prepare tomorrow, Gallery, Your pace (settings), Account / Save progress (when accounts are on) or Plus (when billing is on), Install the app (until installed), language switch (עברית / English).
 
 Avoid large persistent navigation bars.
 
@@ -602,9 +549,9 @@ mostly hidden
 
 When an artwork is completed, it moves into:
 
-## Collection
+## Gallery
 
-“Collection” is currently the preferred label.
+“Gallery” (גלריה) is the current label. It was called “Collection” before.
 
 The user can then begin revealing a new artwork.
 
@@ -616,15 +563,15 @@ This is the main reward loop.
 
 ---
 
-# 22. Collection
+# 22. Gallery
 
-Collection is the archive of completed artworks.
+The Gallery is the archive of completed artworks.
 
 It should feel like something worth returning to.
 
 Do not make it feel like a statistics dashboard.
 
-The Collection represents real accumulated effort in a visual, emotionally satisfying form.
+The Gallery represents real accumulated effort in a visual, emotionally satisfying form.
 
 ---
 
@@ -660,42 +607,19 @@ Start with the first action.
 
 # 24. Mobile-first design
 
-Focal Point is primarily a mobile experience.
+Focal Point is primarily a mobile experience. Reference viewport: **390 × 844**.
 
-A key reference viewport is approximately:
+The planet is **520 px** wide on that phone, deliberately wider than the screen, so its soft edges run off the sides (`--D: min(520px, 133.4vw)` on `main`; the `responsive-planet` branch lets larger phones grow a little).
 
-**390 × 844**
-
-Mobile should feel intentional, not like a compressed desktop web app.
-
-The central circle should remain the primary composition.
+Every input and textarea is at least **16 px**, so iOS Safari does not zoom into fields. Never go below 16 px on fields.
 
 ---
 
 # 25. Desktop behavior
 
-Do not turn the desktop version into a dashboard.
+Do not turn the desktop version into a dashboard. The planet stays the main focus, centred, with generous whitespace.
 
-The circle remains the main focus.
-
-Additional space can support restrained contextual information.
-
-Possible layout:
-
-LEFT:
-- subtle sequence progress
-
-CENTER:
-- central Focal Point circle
-
-RIGHT:
-- artwork progress
-
-These areas must remain secondary.
-
-Whitespace is intentional.
-
-Do not fill every part of the screen.
+Desktop size is fixed at 560 px on `main`. On the `responsive-planet` branch (not merged yet), it scales with the window: `clamp(560px, min(76dvh, 60vw), 1000px)`, and the content inside scales with it through `--pk`, set in `Planet.tsx`.
 
 ---
 
@@ -814,200 +738,110 @@ This concept was explored and removed.
 
 ## No Headspace-like design direction
 
----
+## No helper sentence above the planet
 
-# 30. Current launch / main-screen priorities
-
-The current product should prioritize:
-
-1. short intro screen
-2. task capture / brain dump
-3. sensible approximately-5-minute action breakdown
-4. central-circle current-task experience
-5. functional 5:00 countdown timer
-6. progressive timer visual feedback
-7. milky translucent green circle
-8. hamburger menu above circle
-9. subtle expanding-ring animation
-10. completion flow
-11. smooth next-action transition
-12. sequence progress
-13. artwork reveal after sequence completion
-14. persistent progress
-
-These are more important than advanced infrastructure.
+## No green circle, no expanding-ring ripple (replaced by the planet and its light)
 
 ---
 
-# 31. Current technical situation
+# 30. What exists today (December 2026)
 
-The current version exists inside **ChatGPT Sites**.
+Everything in the definition of done (section 41) works on the live site, plus:
 
-There is no available export of the source code.
-
-Therefore, when creating a local version:
-
-1. inspect the live prototype
-2. recreate the current visual experience
-3. implement the behavior described in this file
-4. build a clean maintainable architecture
-5. do not assume the exact implementation used by Sites
-
-Suggested modern stack if building from scratch locally:
-
-- React
-- TypeScript
-- Next.js or another appropriate React framework
-- Tailwind CSS or clean modern CSS
-- lightweight animation tools where useful
-
-The architecture should stay simple.
-
-Do not overengineer the MVP.
+- **Load animation:** a small dot at the exact centre with the **focal point** wordmark beside it. The name is wiped away by a mask, then the dot grows softly into the planet. Nothing else (header, captions, buttons) appears until the planet is full size.
+- **Intro** for first visits only, inside the planet.
+- **Breakdown by Claude** (`/api/decompose`), with a local fallback split if the API is unavailable. The user never sees which one ran.
+- **I'm stuck:** breaks the current step into 2–4 smaller ones.
+- **Timer** with a white progress ring on the planet; the colour warms gradually (blue → rose → terra at zero). It never auto-completes.
+- **Circular duration dial:** before starting, drag around the planet's rim (`lib/dial.ts`: 3, 5, then 5-minute steps to 90; 30° per step). Haptic tick, a large live readout, keyboard arrows. An occasional hint (a finger tracing the top of the rim plus a light grey line, he/en) is on the `dial-hint` branch, not merged yet.
+- **Today's steps** (`components/StepsLayer.tsx`): finished steps dimmed, steps ahead can be reordered, reworded or removed. Max 7 shown. Opened from the progress dots, the menu, or a button inside the planet under "I'm stuck", and only before a focus interval starts. It is a secondary view, not a checklist.
+- **Full-screen planet** (`fill` stage): for the reveal, the Gallery and Today's steps, the planet grows until its dark core covers the screen (`--fill-k`). Layers on it always use blue. Closing fades the layer, then shrinks the planet; texts return only once it is back at normal size.
+- **Artwork reveal:** only at the END of a sequence, 3–8 connected tiles at once on a 6×6 grid (`growRegion`). Artworks are 20 famous **public-domain paintings** (`public/paintings/paintings.json`, picked at random without repeats by `lib/paintings.ts`), shown on a paper sheet with square white cover tiles and the small focal point mark. Only add art that is public domain or yours.
+- **Gallery** (formerly "Collection", גלריה): the painting in progress, finished paintings with title, artist and year, and the total finished streaks (`streaksDone`, never reset).
+- **Prepare tomorrow** → in the morning, "Your first point is ready." in amber.
+- **Hebrew and English:** Hebrew is the default (right-to-left, no flash of English on load). The choice is saved per device. Voice input listens in the selected language.
+- **Install as an app:** manifest, icons (`public/icons`, the blue planet on cream), service worker (`public/sw.js`, `/api` never cached). The menu's "Install the app" opens one-tap install where the browser offers it (Android/desktop Chrome), and iPhone steps otherwise. iPhone Safari cannot be triggered programmatically.
+- **Accounts (optional):** Supabase magic link or Google (`lib/auth.ts`). Signed in, progress syncs as `users/u_<id>.json`; signed out, as an anonymous device code.
+- **Focal Point Plus (draft, off):** 14-day trial, then 3 AI breakdowns a week on the free plan. Paddle checkout behind flags. The free plan shows the 3 newest finished artworks. Price ids, client token and the Supabase project are still placeholders.
 
 ---
 
-# 32. Suggested domain model
+# 31. Technical stack
 
-This is conceptual, not mandatory.
+- **Next.js 15** (App Router) + **React 19** + **TypeScript**, plain CSS in `app/globals.css` (no Tailwind).
+- **Claude API** via `@anthropic-ai/sdk`, server-side only (`app/api/decompose/route.ts`). Model from `ANTHROPIC_MODEL`, default `claude-sonnet-5-5`.
+- **Vercel** hosting. **Vercel Blob** (private) stores progress and plan bookkeeping.
+- **Supabase** (optional accounts), **Paddle** (draft billing).
 
-```ts
-type Action = {
-  id: string
-  title: string
-  estimatedMinutes: number
-  completed: boolean
-}
-
-type Sequence = {
-  id: string
-  title?: string
-  actions: Action[]
-  currentActionIndex: number
-  completed: boolean
-}
-
-type Artwork = {
-  id: string
-  image: string
-  tileCount: number
-  revealedTiles: number[]
-  completed: boolean
-}
-```
-
-Adapt to the real architecture.
+Keep it simple. Do not overengineer.
 
 ---
 
-# 33. Suggested application states
-
-Conceptually:
+# 32. Code map
 
 ```text
-INTRO
-↓
-CAPTURE
-↓
-READY
-↓
-FOCUSING
-↓
-ACTION_COMPLETE
-↓
-NEXT_ACTION
-↓
-SEQUENCE_COMPLETE
-↓
-ARTWORK_REVEAL
-↓
-NEXT_SEQUENCE / MAIN
+app/
+  layout.tsx            fonts, language bootstrap (no flash), metadata, manifest/icons
+  page.tsx              renders FocalPointApp
+  globals.css           all styling: tokens, planet, layers, RTL
+  manifest.ts           install manifest
+  api/decompose         Claude breakdown + "I'm stuck"
+  api/state             saved progress (Blob)
+  api/billing/*         Plus status + Paddle webhook
+components/
+  FocalPointApp.tsx     state machine, screens, menu, layers
+  Planet.tsx            the planet: light layers, timer ring, duration dial, fill stage
+  StepsLayer.tsx        Today's steps
+  ArtworkView.tsx       painting + tile cover
+  InstallLayer.tsx      install instructions / prompt
+  Icons.tsx
+lib/
+  state.ts              reducer, sequences (4–6 actions), reveal logic, persistence
+  types.ts              Action, Sequence, Artwork, AppData (GRID = 6)
+  i18n.ts               every string in en + he
+  palette.ts            planet palettes, timer colour blend
+  dial.ts               duration steps
+  paintings.ts / artwork.ts
+  decompose.ts          client for the API + local fallback
+  sync.ts / auth.ts / billing.ts
+  server/identity.ts, server/entitlements.ts
+public/ icons/, paintings/, sw.js
+scripts/fetch-paintings.mjs   downloads the paintings from Wikimedia Commons
 ```
 
-Timer states:
+---
+
+# 33. Application states
+
+Conceptually unchanged:
 
 ```text
-idle
-running
-paused
-finished
+INTRO → CAPTURE → READY → FOCUSING → ACTION_COMPLETE → NEXT_ACTION
+      → SEQUENCE_COMPLETE → ARTWORK_REVEAL → NEXT_SEQUENCE / MAIN
 ```
 
-Avoid tightly coupling animation state to business state.
+Timer: `idle → running ⇄ paused → finished`. Load animation (`boot`: dot → wipe → grow → done) is separate from business state.
 
 ---
 
 # 34. Persistence
 
-For the prototype/local MVP, persist useful progress.
-
-Potentially store:
-
-- current sequence
-- current action
-- completed actions
-- current artwork
-- revealed artwork tiles
-- intro seen state
-- user preferences
-- timer/session data where appropriate
-
-Local storage is acceptable for an early local version.
-
-Do not introduce a complex backend before it is necessary.
+- **Local first:** `localStorage` key `focal-point:v1` (sequence, artwork, gallery, prefs, intro seen, tomorrow). Language: `focal-point:lang`.
+- **Cloud copy:** quietly synced to Vercel Blob through `/api/state`, per account when signed in, otherwise per device code. No screens for it.
 
 ---
 
-# 35. AI / LLM direction
+# 35. AI / LLM
 
-The long-term vision includes intelligent task decomposition.
-
-The user can speak naturally and the system understands:
-
-- individual responsibilities
-- dependencies
-- sensible ordering
-- task size
-- intimidating tasks
-- what should be broken down further
-
-However, the visible product should never become “an AI interface”.
-
-The user should experience:
-
-> “I said what I need to do, and now I know what to do next.”
-
-The AI should disappear into the product.
-
-For the current implementation, it is acceptable to prototype decomposition with deterministic or local logic if needed.
-
-Keep the system modular so an LLM can later be added cleanly.
+The breakdown understands tasks by meaning, not punctuation, keeps names and deadlines, puts an easy step first, and answers in the user's language (rules in the system prompt in `route.ts`, from section 8). The AI stays invisible in the product.
 
 ---
 
-# 36. Product architecture philosophy
+# 36. Typography and fonts
 
-Prefer small, clear components over one giant page.
-
-Conceptual component structure:
-
-```text
-FocalPointApp
-IntroScreen
-CaptureScreen
-FocusCircle
-TaskContent
-FocusTimer
-CircleRipples
-SequenceProgress
-HamburgerMenu
-ArtworkProgress
-ArtworkReveal
-Collection
-PrepareTomorrow
-```
-
-These names are suggestions, not requirements.
+- **Wordmark** ("focal point", lowercase): **Satoshi Variable** from Fontshare (`.logotype`).
+- **English UI:** Montserrat. **Hebrew UI:** Heebo (Montserrat has no Hebrew).
+- Text inside the planet is white; text on the paper uses `--ink #1F2230` and `--muted #5C5E66` (≥ 5.7:1).
 
 ---
 
@@ -1150,7 +984,7 @@ The following should never appear in this version:
 Whenever you work on Focal Point:
 
 1. Read this file first.
-2. Inspect the live prototype if browser access is available.
+2. Look at the live app (www.focalpoint-app.com) or render it locally before changing visuals.
 3. Preserve the central-circle experience.
 4. Do not introduce conventional productivity patterns automatically.
 5. Prefer removing cognitive load over adding features.
@@ -1166,23 +1000,22 @@ The guiding sentence for the entire product is:
 
 ---
 
-# 43. Launch update (December 2026, branch `feature/launch-update`)
+# 43. Decisions made with the user (keep them)
 
-Added on top of the Gradient zen version. The rules above still hold.
+- No helper sentence (caption) above the planet on any screen.
+- The reveal happens only at the end of a sequence, never per task.
+- Paintings on a paper sheet, square white cover tiles with thin lines and the small logo mark.
+- Texts and menus reappear only after the planet is back at its normal size.
+- Planet light: uneven and star-like, gentle but visible; text contrast always AA.
+- Hebrew is the default language; everything exists in both languages.
+- Build work happens in the Developer thread; the Project Manager thread is for planning only.
 
-- **Softer planet edge.** The rim lobes (`.planet-flare`) and core swells (`.planet-swell`) run at ~60% strength with a softer blur.
-- **Today's steps.** A separate layer (`components/StepsLayer.tsx`) listing the current sequence: finished steps dimmed, steps ahead draggable (pointer or arrow keys), reworded by tapping, removed with ×. Max 7 shown. Opened from the progress dots or the menu, never during a running/paused interval. It is a secondary view, not a checklist to execute from: focus still shows one action. Reducer actions: `reorder`, `editAction`, `deleteAction` (removing steps never triggers a reveal).
-- **Circular duration dial.** Before starting, dragging around the planet's rim changes the focus length (`lib/dial.ts`: 3, 5, then 5-minute steps to 90; 30° per step). Haptic tick where supported, a large live readout, keyboard arrows on the focused slider. Gesture only; the circle's look is unchanged.
-- **Accounts (optional).** Supabase magic link or Google (`lib/auth.ts`, loaded lazily). Signed in, progress syncs as `users/u_<id>.json`; signed out, as the anonymous device code. `lib/server/identity.ts` resolves who is calling.
-- **Focal Point Plus (draft, off by default).** `lib/server/entitlements.ts` keeps `meta/<key>.json` in Blob: 14-day trial from first contact, then 3 AI breakdowns a week on the free plan (enforced in `/api/decompose` only with `BILLING_ENABLED=true`). Paddle checkout (`lib/billing.ts`, sandbox, placeholder price ids) behind `NEXT_PUBLIC_BILLING_ENABLED`; `/api/billing/webhook` verifies Paddle's signature and updates the plan. One calm Plus screen: when the trial ends (once, never mid-task) or the weekly allowance runs out. Free plan shows the 3 newest finished artworks; the rest stay saved.
-- **Install as an app.** `app/manifest.ts`, icons in `public/icons`, `public/sw.js` (offline shell; `/api` never cached), install layer with one-tap install where offered and iPhone/Android steps.
+---
 
-- **Full-screen planet.** `Planet` has a `fill` stage: it scales (`--fill-k`, measured on resize) until the farthest screen corner sits inside 46% of its radius, so its dark core covers the screen. The artwork reveal, the Gallery and Today's steps open on it (`.layer.on-fill`, light text, AA checked on rendered frames). These layers always use the blue palette. Closing fades the layer (`is-leaving`, 0.4 s), then shrinks the planet back; texts and menus stay hidden (`is-settling`) until it is at its normal size.
-- **Today's steps button.** Inside the planet, under "I'm stuck", only before a focus interval starts (never while the timer runs or is paused).
-- **Paintings.** The reveal still happens only at the END of a streak (several tiles together, unchanged). Artworks are famous public-domain paintings listed in `public/paintings/paintings.json` (title/artist in he+en, year, ratio, Commons file name); `lib/paintings.ts` picks a random one not used yet. Shown on a paper sheet (`.paper`, soft shadow, square corners); the cover is square white tiles with thin lines and the small focal point mark centred across them. `scripts/fetch-paintings.mjs` downloads the images from Wikimedia Commons. Artworks from before have no `paintingId` and keep the generative look (`lib/artwork.ts`). Only add art that is public domain or yours (e.g. no Picasso, Matisse, Dalí, Kahlo, Magritte).
-- **Gallery** is the new name for Collection (גלריה). It shows the painting in progress, finished paintings with title, artist and year, and the total of finished streaks (`streaksDone`, never reset, not tied to days).
+# 44. Working setup
 
-- **No helper sentence above the planet.** The caption line ("Write it all down…" and the others) was removed on every screen at the user's request.
-- **No zoom when typing.** Every input and textarea is at least 16px, so iOS Safari does not zoom into the field. Do not go below 16px on fields.
-
-Still placeholder: Paddle price ids and client token; Supabase project.
+- **Deploy:** Vercel project `focal-point` (team `harangalilidesign-5936s-projects`). Every push to `main` goes live on www.focalpoint-app.com, so only merge to `main` when the user wants it live. Every other branch gets its own preview link.
+- **Open branches (not yet on `main`):** `dial-hint` (duration hint), `responsive-planet` (desktop size scales with the window). Old branches: `english-gradient`, `feature/launch-update` (both already in `main`).
+- **Run locally:** `npm install`, `cp .env.example .env.local`, add `ANTHROPIC_API_KEY`, `npm run dev`. The user's Mac copy is `~/Sites/focal-point/focal-point-en` (run `git pull` there after changes).
+- **Environment** (see `.env.example`): `ANTHROPIC_API_KEY` (set for Production on Vercel; previews fall back to the local split unless it is also enabled for Preview), `ANTHROPIC_MODEL`, `BLOB_READ_WRITE_TOKEN`, optional Supabase and Paddle variables, `BILLING_ENABLED` / `NEXT_PUBLIC_BILLING_ENABLED` (off).
+- **Before shipping visual changes:** build, render the affected screens in he and en at 390×844 and desktop, and re-measure planet text contrast when anything behind text changes.
