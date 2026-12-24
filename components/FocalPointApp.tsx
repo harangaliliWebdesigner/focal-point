@@ -7,7 +7,7 @@ import { DICTS, LANG_KEY, Lang, initialLang } from '@/lib/i18n';
 import { PALETTES, Palette, rgba, timerPalette } from '@/lib/palette';
 import { freshData, loadData, localDate, rootReducer, saveData, toActions, tomorrowDate } from '@/lib/state';
 import { Who, beacon, getCode, pull, push } from '@/lib/sync';
-import { useAuth } from '@/lib/auth';
+import { googleEnabled, useAuth } from '@/lib/auth';
 import { BillingStatus, billingUI, fetchStatus, linkAccount, openCheckout } from '@/lib/billing';
 import { AppData, TILE_COUNT } from '@/lib/types';
 import ArtworkView from './ArtworkView';
@@ -128,6 +128,7 @@ export default function FocalPointApp() {
   const auth = useAuth();
   const [email, setEmail] = useState('');
   const [linkSent, setLinkSent] = useState(false);
+  const [code, setCode] = useState('');
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [plusReason, setPlusReason] = useState<null | 'limit' | 'trialEnded'>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -435,14 +436,25 @@ export default function FocalPointApp() {
         );
       }
       if (linkSent) {
+        const digits = code.replace(/\D/g, '');
         return (
-          <>
-            <h1 className="title">{t.checkEmail}</h1>
+          <form
+            className="capture"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await auth.verifyCode(email.trim(), digits);
+              if (ok) setCode('');
+              else say(t.codeFailed);
+            }}
+          >
+            <label htmlFor="otp" className="title-md">{t.checkEmail}</label>
             <p className="body">{t.checkEmailBody}</p>
+            <input id="otp" className="field field-code" type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr" placeholder="••••••" maxLength={10} value={code} onChange={(e) => setCode(e.target.value)} />
+            <Pill type="submit" label={t.signInCode} icon={<IconArrow />} tint={tint} disabled={digits.length < 6} />
             <div className="row">
-              <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
+              <Ghost label={t.back} icon={<IconBack />} onClick={() => { setLinkSent(false); setCode(''); }} />
             </div>
-          </>
+          </form>
         );
       }
       return (
@@ -461,7 +473,7 @@ export default function FocalPointApp() {
           <Pill type="submit" label={t.sendLink} icon={<IconArrow />} tint={tint} disabled={!/^\S+@\S+\.\S+$/.test(email.trim())} />
           <div className="row">
             <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
-            <Ghost label={t.google} onClick={() => auth.google()} />
+            {googleEnabled && <Ghost label={t.google} onClick={() => auth.google()} />}
             {billingUI && <Ghost label="Plus" onClick={() => showPlus(null)} />}
           </div>
         </form>

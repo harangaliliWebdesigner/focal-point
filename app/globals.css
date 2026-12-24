@@ -611,6 +611,7 @@ button:disabled { cursor: default; }
 }
 .field::placeholder { color: rgba(255, 255, 255, 0.8); }
 .field:focus { border-bottom-color: #fff; }
+.field-code { text-align: center; letter-spacing: 0.4em; font-variant-numeric: tabular-nums; font-size: 22px; }
 .text-link { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ───────── today's steps (streak screen) ───────── */
