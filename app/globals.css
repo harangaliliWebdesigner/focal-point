@@ -671,3 +671,21 @@ button.dots { border: 0; background: none; cursor: pointer; padding: 10px 14px; 
 /* Phones (iOS Safari) zoom into any field whose text is under 16px. Every field stays at 16px or more,
    so typing never zooms the page; pinch-zoom stays available for anyone who needs it. */
 input, textarea, select { font-size: max(16px, 1em); }
+
+/* ───────── legal pages (terms, privacy, refunds, pricing) ───────── */
+.legal { position: fixed; inset: 0; overflow-y: auto; background: var(--bg); color: var(--ink); padding: 28px 24px 80px; line-height: 1.6; font-size: 16px; }
+.legal > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+.legal-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+.legal-nav a { color: var(--ink); text-decoration: none; }
+.legal-links { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
+.legal-links a { color: var(--muted); }
+.legal-links a:hover { color: var(--ink); }
+.legal h1 { font-weight: 400; font-size: 30px; letter-spacing: -0.02em; margin: 0 0 4px; }
+.legal h2 { font-weight: 500; font-size: 18px; margin: 28px 0 6px; }
+.legal p, .legal li { color: var(--ink); }
+.legal a { color: var(--ink); text-underline-offset: 3px; }
+.legal-meta { color: var(--muted) !important; font-size: 14px; margin-top: 0; }
+.legal hr { border: 0; border-top: 1px solid rgba(31, 34, 48, 0.12); margin: 56px auto; }
+.legal ul { padding-inline-start: 22px; }
+.legal-mini { margin: 6px 0 0; font-size: 13px; color: #fff; }
+.legal-mini a { color: #fff; text-underline-offset: 3px; }

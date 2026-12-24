@@ -476,6 +476,7 @@ export default function FocalPointApp() {
             {googleEnabled && <Ghost label={t.google} onClick={() => auth.google()} />}
             {billingUI && <Ghost label="Plus" onClick={() => showPlus(null)} />}
           </div>
+          <p className="legal-mini"><a href="/terms">{t.terms}</a> · <a href="/privacy">{t.privacy}</a></p>
         </form>
       );
     }
@@ -503,6 +504,7 @@ export default function FocalPointApp() {
             <Ghost label={t.plusYearly} onClick={() => checkout('yearly')} />
             <Ghost label={t.keepFree} onClick={() => openPanel('main')} />
           </div>
+          <p className="legal-mini"><a href="/pricing">{t.pricing}</a> · <a href="/terms">{t.terms}</a> · <a href="/refunds">{t.refunds}</a></p>
         </>
       );
     }
