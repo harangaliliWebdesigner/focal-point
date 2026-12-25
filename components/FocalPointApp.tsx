@@ -817,10 +817,7 @@ export default function FocalPointApp() {
               type="button"
               className="layer-btn"
               aria-label={current ? t.backToFocus : t.closeMenu}
-              onClick={() => {
-                layerFlash.flash(WIconFocus);
-                leave(() => openPanel('main'));
-              }}
+              onClick={() => leave(() => openPanel('main'))}
             >
               <WIconFocus />
             </button>
