@@ -95,7 +95,7 @@ export default function FocalPointApp() {
   const [settling, setSettling] = useState(false);
   // On wider screens the full-screen colour fades away to the paper instead, and the planet
   // grows back from a small point in its place (shrinking a planet that big looks heavy there).
-  const [regrow, setRegrow] = useState<null | 'out' | 'seed'>(null);
+  const [regrow, setRegrow] = useState<null | 'out' | 'seed' | 'point'>(null);
   const leave = (after: () => void) => {
     if (leaving) return;
     setLeaving(true);
@@ -107,8 +107,10 @@ export default function FocalPointApp() {
         setLeaving(false);
         setRegrow('seed');
         setSettling(true);
-        requestAnimationFrame(() => requestAnimationFrame(() => setRegrow(null)));
-        setTimeout(() => setSettling(false), 1850);
+        // the small point appears, rests a moment, then grows; texts and icons wait until it is full size
+        requestAnimationFrame(() => requestAnimationFrame(() => setRegrow('point')));
+        setTimeout(() => setRegrow(null), 900);
+        setTimeout(() => setSettling(false), 900 + 1800);
       }, 520);
       return;
     }
@@ -416,7 +418,7 @@ export default function FocalPointApp() {
   const laterOpen = panel === 'tomorrow';
   const filled = showReveal || collectionOpen || (stepsOpen && !!seq) || menuOpen || laterOpen;
   const planetStage: PlanetStage =
-    boot === 'dot' || boot === 'wipe' ? 'dot' : regrow === 'seed' ? 'seed' : filled ? 'fill' : installOpen ? 'away' : 'full';
+    boot === 'dot' || boot === 'wipe' ? 'dot' : regrow === 'seed' ? 'seed' : regrow === 'point' ? 'point' : filled ? 'fill' : installOpen ? 'away' : 'full';
 
   const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) || menuOpen || laterOpen;
   const inFocus = timer.status === 'running' || timer.status === 'paused';

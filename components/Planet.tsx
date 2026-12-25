@@ -4,7 +4,7 @@ import { DEG_PER_STEP, DIAL_STEPS, nearestStep } from '@/lib/dial';
 import { Palette } from '@/lib/palette';
 import Wheel, { WheelButton } from './Wheel';
 
-export type PlanetStage = 'dot' | 'seed' | 'full' | 'away' | 'fill';
+export type PlanetStage = 'dot' | 'seed' | 'point' | 'full' | 'away' | 'fill';
 
 type Props = {
   palette: Palette;

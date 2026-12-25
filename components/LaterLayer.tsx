@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Dict, Lang } from '@/lib/i18n';
-import { IconClose, WIconBack, WIconDone, WIconNext, WIconVoice } from './Icons';
+import { IconClose, IconGrip, IconPlus, WIconAdd, WIconBack, WIconDone, WIconNext, WIconVoice } from './Icons';
 import { useFlash } from './Wheel';
 
 type Props = {
@@ -33,7 +33,44 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
     return dateOf(d);
   });
   const [time, setTime] = useState('09:00');
-  const [steps, setSteps] = useState<string[]>([]);
+  const [steps, setSteps] = useState<{ id: number; title: string }[]>([]);
+  const nextId = useRef(1);
+  const make = (title: string) => ({ id: nextId.current++, title });
+  // reorder by dragging the grip, as in Today's steps
+  const [drag, setDrag] = useState<null | { from: number; dy: number; h: number }>(null);
+  const startY = useRef(0);
+  const target = drag ? Math.max(0, Math.min(steps.length - 1, drag.from + Math.round(drag.dy / drag.h))) : -1;
+  const move = (from: number, to: number) => {
+    if (from === to) return;
+    const next = [...steps];
+    const [m] = next.splice(from, 1);
+    next.splice(to, 0, m);
+    setSteps(next);
+    try {
+      navigator.vibrate?.(12);
+    } catch {}
+  };
+  const shiftFor = (i: number) => {
+    if (!drag || i === drag.from) return 0;
+    if (drag.from < i && i <= target) return -drag.h;
+    if (target <= i && i < drag.from) return drag.h;
+    return 0;
+  };
+  const [editing, setEditing] = useState<number | null>(null);
+  const [text, setText] = useState('');
+  const commit = (id: number) => {
+    if (text.trim()) setSteps((all) => all.map((x) => (x.id === id ? { ...x, title: text.trim() } : x)));
+    setEditing(null);
+  };
+  const [adding, setAdding] = useState(false);
+  const [extra, setExtra] = useState('');
+  const addStep = () => {
+    const title = extra.trim();
+    if (title) {
+      setSteps((all) => [...all, make(title)]);
+      setExtra('');
+    } else setAdding(false);
+  };
   const [thinking, setThinking] = useState(false);
   const [note, setNote] = useState('');
   const field = useRef<HTMLTextAreaElement>(null);
@@ -57,7 +94,7 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
     const res = await breakdown(text);
     setThinking(false);
     if (res && res.length) {
-      setSteps((prev) => [...prev, ...res]);
+      setSteps((prev) => [...prev, ...res.map(make)]);
       onChange('');
     }
   };
@@ -67,7 +104,7 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
     const when = new Date(`${date}T${time || '00:00'}`);
     if (when.getTime() < Date.now() - 60_000) return setNote(t.laterPastTime);
     flash(WIconDone);
-    onSave(date, time || '00:00', steps);
+    onSave(date, time || '00:00', steps.map((x) => x.title));
   };
 
   return (
@@ -128,17 +165,98 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
         </div>
 
         <div className="later-steps" aria-live="polite">
-          {steps.length > 0 && (
-            <ol>
-              {steps.map((s, i) => (
-                <li key={`${i}-${s}`}>
-                  <span className="later-n" aria-hidden>{i + 1}</span>
-                  <span className="later-step" dir="auto">{s}</span>
-                  <button type="button" className="later-del" aria-label={t.laterRemove(s)} onClick={() => setSteps(steps.filter((_, j) => j !== i))}>
+          {(steps.length > 0 || adding) && (
+            <ol className="steps-list later-list">
+              {steps.map((x, i) => (
+                <li
+                  key={x.id}
+                  className={`step${drag?.from === i ? ' is-dragging' : ''}`}
+                  style={{ transform: `translateY(${drag?.from === i ? drag.dy : shiftFor(i)}px)` }}
+                >
+                  <button
+                    type="button"
+                    className="step-grip"
+                    aria-label={t.moveStep(x.title)}
+                    onPointerDown={(e) => {
+                      const li = e.currentTarget.closest('li') as HTMLElement | null;
+                      if (!li) return;
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      startY.current = e.clientY;
+                      setDrag({ from: i, dy: 0, h: li.offsetHeight });
+                    }}
+                    onPointerMove={(e) => drag && setDrag({ ...drag, dy: e.clientY - startY.current })}
+                    onPointerUp={() => {
+                      if (drag) move(drag.from, target);
+                      setDrag(null);
+                    }}
+                    onPointerCancel={() => setDrag(null)}
+                    onKeyDown={(e) => {
+                      const to = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
+                      if (to < 0 || to >= steps.length) return;
+                      e.preventDefault();
+                      move(i, to);
+                    }}
+                  >
+                    <IconGrip size={20} />
+                  </button>
+                  {editing === x.id ? (
+                    <input
+                      className="step-input"
+                      dir="auto"
+                      autoFocus
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                      onBlur={() => commit(x.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') commit(x.id);
+                        if (e.key === 'Escape') setEditing(null);
+                      }}
+                      aria-label={t.editStep}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="step-title"
+                      dir="auto"
+                      onClick={() => {
+                        setText(x.title);
+                        setEditing(x.id);
+                      }}
+                    >
+                      {x.title}
+                    </button>
+                  )}
+                  <button type="button" className="step-del" aria-label={t.laterRemove(x.title)} onClick={() => setSteps(steps.filter((y) => y.id !== x.id))}>
                     <IconClose size={18} />
                   </button>
                 </li>
               ))}
+              {adding && (
+                <li className="step step-new">
+                  <span className="step-mark"><IconPlus size={16} /></span>
+                  <input
+                    className="step-input"
+                    dir="auto"
+                    autoFocus
+                    value={extra}
+                    placeholder={t.newStep}
+                    enterKeyHint="done"
+                    onChange={(e) => setExtra(e.target.value)}
+                    onBlur={() => {
+                      if (extra.trim()) addStep();
+                      setAdding(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') addStep();
+                      if (e.key === 'Escape') {
+                        setExtra('');
+                        setAdding(false);
+                      }
+                    }}
+                    aria-label={t.newStep}
+                  />
+                </li>
+              )}
             </ol>
           )}
           {thinking ? (
@@ -147,7 +265,7 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
               <span>{t.laterThinking}</span>
             </div>
           ) : (
-            !steps.length && <p className="later-empty">{t.laterEmpty}</p>
+            !steps.length && !adding && <p className="later-empty">{t.laterEmpty}</p>
           )}
           {note && <p className="later-note" role="alert">{note}</p>}
         </div>
@@ -164,6 +282,18 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
           }}
         >
           <WIconBack />
+        </button>
+        <button
+          type="button"
+          className="layer-btn"
+          aria-label={t.addStep}
+          aria-expanded={adding}
+          onClick={() => {
+            flash(WIconAdd);
+            setAdding(true);
+          }}
+        >
+          <WIconAdd />
         </button>
         <button type="button" className="later-save" onClick={save} disabled={!steps.length || thinking}>
           {t.laterSave}

@@ -162,6 +162,8 @@ button:disabled { cursor: default; }
 /* wider screens, coming back: the colour fades to paper, then a small point grows into the planet */
 .app.is-fading .planet { opacity: 0; transition: opacity 0.5s ease; }
 .planet.is-seed { transform: translate(-50%, -50%) scale(0.04); opacity: 0; transition: none; }
+.planet.is-point { transform: translate(-50%, -50%) scale(0.04); opacity: 1; transition: opacity 0.35s ease; }
+.app.is-settling .wheel, .app.is-settling .lang-pick, .app.is-settling .planet-ring { opacity: 0 !important; pointer-events: none; transition: none; }
 /* coming back: nothing but the planet until it is at its normal size (shrink = 1.25 s) */
 .app.is-settling .top, .app.is-settling .caption, .app.is-settling .dots, .app.is-settling .bottom-link,
 .app.is-settling .planet-content { opacity: 0 !important; pointer-events: none; transition: none; }
@@ -940,3 +942,9 @@ input, textarea, select { font-size: max(16px, 1em); }
 
 .intro-title { display: flex; flex-direction: column; align-items: center; }
 .intro-name { font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-bottom: 6px; }
+
+/* schedule for later: the steps list reuses Today's steps rows (grip · tap to reword · remove) */
+.later-steps .later-list { margin: 0; padding: 0; max-width: none; }
+.later-steps .later-list li { animation: none; min-height: 56px; }
+.later-steps .later-list li + li { border-top: 0; box-shadow: none; }
+.later-layer .layer-foot { gap: 18px; }
