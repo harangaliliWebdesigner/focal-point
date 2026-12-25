@@ -604,8 +604,6 @@ export default function FocalPointApp() {
         const left = seq!.actions.length - seq!.index - 1;
         return (
           <>
-            {/* the big pale check, like the wheel's icons, fading as the next step comes */}
-            <span className="done-big" aria-hidden><WIconDone size={240} stroke={1.7} /></span>
             <h1 className="title-lg">{t.done}</h1>
             <div className="kicker">{left === 0 ? t.sequenceComplete : t.stepsLeft(left)}</div>
           </>
@@ -650,7 +648,7 @@ export default function FocalPointApp() {
       wheel = {
         n: { label: t.todaysSteps, icon: WIconTasks, onClick: () => setStepsOpen(true) },
         w: { label: t.stuck, icon: WIconSplit, onClick: stuck },
-        e: { label: st === 'idle' ? t.alreadyDone : st === 'finished' ? t.finished : t.doneIt, icon: WIconDone, onClick: markDone, size: 34 },
+        e: { label: st === 'idle' ? t.alreadyDone : st === 'finished' ? t.finished : t.doneIt, icon: WIconDone, onClick: markDone, size: 34, quiet: true },
         s:
           st === 'running'
             ? { label: t.pause, icon: WIconPause, onClick: toggleTimer, size: 34 }

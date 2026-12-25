@@ -13,6 +13,8 @@ export type WheelButton = {
   pressed?: boolean;
   /** Draws the eye: the icon swells softly, e.g. the forward arrow once there is something to send. */
   attention?: boolean;
+  /** No big icon on press (e.g. Done, which has its own moment). */
+  quiet?: boolean;
 };
 
 /**
@@ -79,7 +81,7 @@ export default function Wheel({ n, w, e, s }: Props) {
         aria-label={b.label}
         aria-pressed={b.pressed}
         onClick={() => {
-          flash(b.icon);
+          if (!b.quiet) flash(b.icon);
           try {
             navigator.vibrate?.(8);
           } catch {}

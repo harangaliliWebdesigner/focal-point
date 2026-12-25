@@ -220,10 +220,7 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
           type="button"
           className="layer-btn"
           aria-label={t.backToFocus}
-          onClick={() => {
-            flash(WIconFocus);
-            onClose();
-          }}
+          onClick={onClose}
         >
           <WIconFocus />
         </button>

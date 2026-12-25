@@ -276,10 +276,7 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
           type="button"
           className="layer-btn"
           aria-label={t.laterClose}
-          onClick={() => {
-            flash(WIconBack);
-            onClose();
-          }}
+          onClick={onClose}
         >
           <WIconBack />
         </button>
