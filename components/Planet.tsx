@@ -123,6 +123,7 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
 
   return (
     <div ref={self} className={`planet is-${stage}${dialing ? ' is-dialing' : ''}`} style={style}>
+      <div className="planet-breath" aria-hidden>
       <div className="planet-halo" aria-hidden />
       <div className="planet-body" aria-hidden />
       <div className="planet-swell" aria-hidden>
@@ -134,8 +135,9 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
       <div className="planet-shimmer" aria-hidden />
       <div className="planet-light" aria-hidden />
       <div className="planet-grain" aria-hidden />
+      </div>
       <svg className="planet-ring" viewBox="0 0 520 520" aria-hidden>
-        <circle cx="260" cy="260" r={R} fill="none" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1.5" />
+        {ring !== null && <circle cx="260" cy="260" r={R} fill="none" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1.5" />}
         {ring !== null && (
           <g className={`ring-arc${ringDim ? ' is-dim' : ''}`}>
           <circle

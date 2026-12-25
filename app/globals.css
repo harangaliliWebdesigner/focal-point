@@ -212,7 +212,7 @@ button:disabled { cursor: default; }
 
 /* the core's own unevenness: deep-toned swells that push the dark core outward here and there,
    so its edge breathes irregularly. They only ever darken, so contrast behind text only improves. */
-.planet-swell { position: absolute; inset: 0; pointer-events: none; opacity: 0.55; animation: spin 150s linear infinite; }
+.planet-swell { position: absolute; inset: 0; pointer-events: none; opacity: 0.7; animation: spin 110s linear infinite; }
 .planet-swell span {
   position: absolute; left: 50%; top: 50%;
   border-radius: 50%;
@@ -223,7 +223,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.3); height: calc(var(--D) * 0.22);
   margin: calc(var(--D) * -0.110) 0 0 calc(var(--D) * -0.150);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p1)) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: swell1 27s ease-in-out -12.2s infinite alternate;
+  animation: swell1 17.6s ease-in-out -7.9s infinite alternate;
 }
 @keyframes swell1 {
   0% { transform: rotate(42deg) translateY(calc(var(--D) * -0.325)) scale(0.99); opacity: 0.68; }
@@ -235,7 +235,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.26); height: calc(var(--D) * 0.2);
   margin: calc(var(--D) * -0.100) 0 0 calc(var(--D) * -0.130);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p1)) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: swell2 34s ease-in-out -32.8s infinite alternate;
+  animation: swell2 22.1s ease-in-out -21.3s infinite alternate;
 }
 @keyframes swell2 {
   0% { transform: rotate(155deg) translateY(calc(var(--D) * -0.307)) scale(0.86); opacity: 0.41; }
@@ -247,7 +247,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.32); height: calc(var(--D) * 0.21);
   margin: calc(var(--D) * -0.105) 0 0 calc(var(--D) * -0.160);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p1)) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: swell3 22s ease-in-out -10.1s infinite alternate;
+  animation: swell3 14.3s ease-in-out -6.6s infinite alternate;
 }
 @keyframes swell3 {
   0% { transform: rotate(218deg) translateY(calc(var(--D) * -0.330)) scale(1.20); opacity: 0.86; }
@@ -259,7 +259,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.24); height: calc(var(--D) * 0.19);
   margin: calc(var(--D) * -0.095) 0 0 calc(var(--D) * -0.120);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p1)) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: swell4 41s ease-in-out -8.6s infinite alternate;
+  animation: swell4 26.7s ease-in-out -5.6s infinite alternate;
 }
 @keyframes swell4 {
   0% { transform: rotate(323deg) translateY(calc(var(--D) * -0.298)) scale(1.19); opacity: 0.62; }
@@ -276,8 +276,8 @@ button:disabled { cursor: default; }
   position: absolute; inset: -12%; pointer-events: none;
   -webkit-mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
   mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
-  opacity: 0.45; /* deeper tones drifting round the rim: the edge never settles into a perfect circle */
-  animation: spin 210s linear infinite reverse;
+  opacity: 0.72; /* deeper tones drifting round the rim: the edge never settles into a perfect circle */
+  animation: spin 140s linear infinite reverse;
 }
 .planet-flare span {
   position: absolute; left: 50%; top: 50%;
@@ -289,7 +289,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.44); height: calc(var(--D) * 0.3);
   margin: calc(var(--D) * -0.150) 0 0 calc(var(--D) * -0.220);
   background: radial-gradient(closest-side, var(--p3) 0%, color-mix(in srgb, var(--p3) 45%, transparent) 55%, transparent 100%);
-  animation: lobe1 23s ease-in-out -7.4s infinite alternate;
+  animation: lobe1 15.0s ease-in-out -4.8s infinite alternate;
 }
 @keyframes lobe1 {
   0% { transform: rotate(0deg) translateY(calc(var(--D) * -0.399)) scale(0.83); opacity: 0.64; }
@@ -302,7 +302,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.38); height: calc(var(--D) * 0.26);
   margin: calc(var(--D) * -0.130) 0 0 calc(var(--D) * -0.190);
   background: radial-gradient(closest-side, var(--p2) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: lobe2 29s ease-in-out -1.4s infinite alternate;
+  animation: lobe2 18.9s ease-in-out -0.9s infinite alternate;
 }
 @keyframes lobe2 {
   0% { transform: rotate(78deg) translateY(calc(var(--D) * -0.377)) scale(0.85); opacity: 0.41; }
@@ -315,7 +315,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.48); height: calc(var(--D) * 0.3);
   margin: calc(var(--D) * -0.150) 0 0 calc(var(--D) * -0.240);
   background: radial-gradient(closest-side, var(--p3) 0%, color-mix(in srgb, var(--p3) 45%, transparent) 55%, transparent 100%);
-  animation: lobe3 19s ease-in-out -15.1s infinite alternate;
+  animation: lobe3 12.3s ease-in-out -9.8s infinite alternate;
 }
 @keyframes lobe3 {
   0% { transform: rotate(136deg) translateY(calc(var(--D) * -0.375)) scale(1.02); opacity: 0.64; }
@@ -328,7 +328,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.4); height: calc(var(--D) * 0.28);
   margin: calc(var(--D) * -0.140) 0 0 calc(var(--D) * -0.200);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p3) 60%, var(--p2)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p3) 60%, var(--p2)) 45%, transparent) 55%, transparent 100%);
-  animation: lobe4 31s ease-in-out -18.4s infinite alternate;
+  animation: lobe4 20.2s ease-in-out -12.0s infinite alternate;
 }
 @keyframes lobe4 {
   0% { transform: rotate(194deg) translateY(calc(var(--D) * -0.387)) scale(1.12); opacity: 0.87; }
@@ -341,7 +341,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.46); height: calc(var(--D) * 0.27);
   margin: calc(var(--D) * -0.135) 0 0 calc(var(--D) * -0.230);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 50%, var(--p3)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p2) 50%, var(--p3)) 45%, transparent) 55%, transparent 100%);
-  animation: lobe5 26s ease-in-out -3.4s infinite alternate;
+  animation: lobe5 16.9s ease-in-out -2.2s infinite alternate;
 }
 @keyframes lobe5 {
   0% { transform: rotate(241deg) translateY(calc(var(--D) * -0.383)) scale(1.13); opacity: 0.39; }
@@ -354,7 +354,7 @@ button:disabled { cursor: default; }
   width: calc(var(--D) * 0.36); height: calc(var(--D) * 0.25);
   margin: calc(var(--D) * -0.125) 0 0 calc(var(--D) * -0.180);
   background: radial-gradient(closest-side, var(--p3) 0%, color-mix(in srgb, var(--p3) 45%, transparent) 55%, transparent 100%);
-  animation: lobe6 37s ease-in-out -9.7s infinite alternate;
+  animation: lobe6 24.1s ease-in-out -6.3s infinite alternate;
 }
 @keyframes lobe6 {
   0% { transform: rotate(292deg) translateY(calc(var(--D) * -0.385)) scale(0.94); opacity: 0.66; }
@@ -828,7 +828,7 @@ input, textarea, select { font-size: max(16px, 1em); }
 .menu-layer { display: flex; flex-direction: column; }
 .menu-layer .layer-head { padding-top: max(84px, calc(env(safe-area-inset-top) + 40px)); }
 .menu-list { list-style: none; margin: 26px auto 0; padding: 0 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; }
-.menu-list li + li { border-top: 1px solid rgba(38, 50, 127, 0.32); box-shadow: inset 0 1px 0 rgba(233, 237, 255, 0.45); }
+
 .menu-list button {
   width: 100%; min-height: 60px; padding: 0 18px; border: 0; background: transparent; color: var(--ink);
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -920,3 +920,15 @@ input, textarea, select { font-size: max(16px, 1em); }
 }
 @media (prefers-reduced-motion: reduce) { .done-big { animation: doneFadeStill 1.3s ease-out both; } }
 @keyframes doneFadeStill { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+
+/* the planet breathes: it grows and shrinks a little, slowly and unevenly, like something alive */
+.planet-breath { position: absolute; inset: 0; pointer-events: none; animation: breathe 11s ease-in-out infinite; }
+@keyframes breathe {
+  0%, 100% { scale: 1; }
+  23% { scale: 1.028; }
+  41% { scale: 1.012; }
+  64% { scale: 1.04; }
+  82% { scale: 0.992; }
+}
+.planet.is-fill .planet-breath { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .planet-breath { animation: none; } }
