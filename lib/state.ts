@@ -125,6 +125,7 @@ export type Act =
   | { type: 'timerResume' }
   | { type: 'timerFinish' }
   | { type: 'timerExtend' }
+  | { type: 'timerSet'; minutes: number }
   | { type: 'later' }
   | { type: 'complete' }
   | { type: 'stuck'; actions: Action[] }
@@ -177,6 +178,14 @@ export function reducer(s: AppData, a: Act): AppData {
       return { ...s, timer: { ...s.timer, status: 'running', endsAt: now + s.timer.remainingMs } };
     case 'timerFinish':
       return { ...s, timer: { ...s.timer, status: 'finished', endsAt: null, remainingMs: 0 } };
+    // the time left, changed by turning the point on the ring during a focus interval
+    case 'timerSet': {
+      const ms = Math.max(1, Math.min(90, Math.round(a.minutes))) * 60_000;
+      const t = s.timer;
+      if (t.status === 'running') return { ...s, timer: { ...t, durationMs: Math.max(t.durationMs, ms), endsAt: now + ms, remainingMs: ms } };
+      if (t.status === 'paused') return { ...s, timer: { ...t, durationMs: Math.max(t.durationMs, ms), remainingMs: ms } };
+      return s;
+    }
     case 'timerExtend': {
       const ms = s.prefs.minutes * 60_000;
       return { ...s, timer: { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } };

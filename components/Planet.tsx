@@ -21,7 +21,17 @@ type Props = {
   stage: PlanetStage;
   children?: ReactNode;
   /** Circular duration dial on the rim (only offered before a focus interval starts). */
-  dial?: { minutes: number; onChange: (minutes: number) => void; label: string; unit: string } | null;
+  dial?: {
+    minutes: number;
+    onChange: (minutes: number) => void;
+    label: string;
+    unit: string;
+    /** Values the dial snaps to (default: 3, 5, then every 5 to 90) and degrees of turn per value. */
+    steps?: number[];
+    degPerStep?: number;
+    /** During a focus interval: the dial is grabbed by the small point on the ring, not the whole rim. */
+    handle?: boolean;
+  } | null;
 };
 
 /**
@@ -59,6 +69,8 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
   const [dialing, setDialing] = useState<null | { step: number; angle: number }>(null);
   const drag = useRef<{ last: number; acc: number; base: number; step: number } | null>(null);
 
+  const STEPS = dial?.steps ?? DIAL_STEPS;
+  const DEG = dial?.degPerStep ?? DEG_PER_STEP;
   const angleAt = (e: React.PointerEvent) => {
     const box = (e.currentTarget as SVGElement).closest('.planet')!.getBoundingClientRect();
     return (Math.atan2(e.clientY - (box.top + box.height / 2), e.clientX - (box.left + box.width / 2)) * 180) / Math.PI;
@@ -67,7 +79,7 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
     if (!dial) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const a = angleAt(e);
-    const base = nearestStep(dial.minutes);
+    const base = nearestStep(dial.minutes, STEPS);
     drag.current = { last: a, acc: 0, base, step: base };
     setDialing({ step: base, angle: a });
   };
@@ -81,7 +93,7 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
     if (delta < -180) delta += 360;
     d.last = a;
     d.acc += delta; // clockwise on screen = positive = longer
-    const step = Math.max(0, Math.min(DIAL_STEPS.length - 1, d.base + Math.round(d.acc / DEG_PER_STEP)));
+    const step = Math.max(0, Math.min(STEPS.length - 1, d.base + Math.round(d.acc / DEG)));
     if (step !== d.step) {
       d.step = step;
       try {
@@ -94,17 +106,17 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
     const d = drag.current;
     drag.current = null;
     setDialing(null);
-    if (d && dial && DIAL_STEPS[d.step] !== dial.minutes) dial.onChange(DIAL_STEPS[d.step]);
+    if (d && dial && STEPS[d.step] !== dial.minutes) dial.onChange(STEPS[d.step]);
   };
   const onDialKey = (e: React.KeyboardEvent) => {
     if (!dial) return;
-    const i = nearestStep(dial.minutes);
+    const i = nearestStep(dial.minutes, STEPS);
     const up = e.key === 'ArrowUp' || e.key === 'ArrowRight';
     const down = e.key === 'ArrowDown' || e.key === 'ArrowLeft';
     if (!up && !down) return;
     e.preventDefault();
-    const next = Math.max(0, Math.min(DIAL_STEPS.length - 1, i + (up ? 1 : -1)));
-    dial.onChange(DIAL_STEPS[next]);
+    const next = Math.max(0, Math.min(STEPS.length - 1, i + (up ? 1 : -1)));
+    dial.onChange(STEPS[next]);
   };
   const DR = 214;
   const da = dialing ? (dialing.angle * Math.PI) / 180 : 0;
@@ -138,7 +150,7 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
             strokeDashoffset={C * (1 - f)}
             transform="rotate(-90 260 260)"
           />
-          {f > 0.002 && <circle className="ring-dot" cx={dot.x} cy={dot.y} r="5.5" />}
+          {f > 0.002 && <circle className="ring-dot" cx={dot.x} cy={dot.y} r={dial?.handle ? 7.5 : 5.5} />}
           </g>
         )}
       </svg>
@@ -146,7 +158,7 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
       {wheel && stage === 'full' && <Wheel {...wheel} />}
       {dialing && (
         <div className="dial-readout" aria-hidden key={dialing.step}>
-          <span className="dial-num">{DIAL_STEPS[dialing.step]}</span>
+          <span className="dial-num">{STEPS[dialing.step]}</span>
           <span className="dial-unit">{dial?.unit}</span>
         </div>
       )}
@@ -159,18 +171,18 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
             </>
           )}
           <circle
-            className="dial-hit"
-            cx="260"
-            cy="260"
-            r={DR}
-            fill="none"
+            className={`dial-hit${dial.handle ? ' is-handle' : ''}`}
+            cx={dial.handle ? dot.x : 260}
+            cy={dial.handle ? dot.y : 260}
+            r={dial.handle ? 26 : DR}
+            fill={dial.handle ? 'transparent' : 'none'}
             stroke="transparent"
-            strokeWidth="72"
+            strokeWidth={dial.handle ? 0 : 72}
             role="slider"
             tabIndex={0}
             aria-label={dial.label}
-            aria-valuemin={DIAL_STEPS[0]}
-            aria-valuemax={DIAL_STEPS[DIAL_STEPS.length - 1]}
+            aria-valuemin={STEPS[0]}
+            aria-valuemax={STEPS[STEPS.length - 1]}
             aria-valuenow={dial.minutes}
             aria-valuetext={`${dial.minutes} ${dial.unit}`}
             onPointerDown={onDialDown}

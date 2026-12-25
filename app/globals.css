@@ -658,6 +658,8 @@ button:disabled { cursor: default; }
 /* ───────── circular duration dial (rim of the planet, before a focus interval) ───────── */
 .planet-dial { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
 .planet-dial .dial-hit { pointer-events: stroke; cursor: grab; touch-action: none; outline: none; }
+.planet-dial .dial-hit.is-handle { pointer-events: fill; }
+.planet-dial .dial-hit.is-handle:focus-visible { fill: rgba(29, 26, 23, 0.12); }
 .planet-dial .dial-hit:focus-visible { stroke: rgba(29, 26, 23, 0.12); }
 .planet.is-dialing .planet-dial .dial-hit { cursor: grabbing; }
 .planet.is-dialing .planet-content { opacity: 0 !important; transition: opacity 0.2s ease; }
@@ -904,3 +906,17 @@ input, textarea, select { font-size: max(16px, 1em); }
 }
 .later-save:active { scale: 0.96; }
 .later-save:disabled { opacity: 0.4; }
+
+/* a finished step: a big pale check behind "Done.", fading out */
+.done-big {
+  position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; margin: -120px 0 0 -120px;
+  color: var(--flash); pointer-events: none; z-index: -1;
+  animation: doneFade 1.3s ease-out both;
+}
+@keyframes doneFade {
+  0% { opacity: 0; transform: scale(0.92); }
+  16% { opacity: 0.85; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) { .done-big { animation: doneFadeStill 1.3s ease-out both; } }
+@keyframes doneFadeStill { 0% { opacity: 0.85; } 100% { opacity: 0; } }

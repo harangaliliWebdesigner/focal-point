@@ -19,6 +19,7 @@ import {
 import Planet, { PlanetStage } from './Planet';
 import { WheelButton, useFlash } from './Wheel';
 import CaptureField from './CaptureField';
+import { DEG_PER_MINUTE, MINUTE_STEPS } from '@/lib/dial';
 import LaterLayer from './LaterLayer';
 import {
   WIconBack, WIconDone, WIconFocus, WIconLater, WIconMenu, WIconNext, WIconPause, WIconPlay, WIconSplit, WIconTasks, WIconVoice,
@@ -597,7 +598,8 @@ export default function FocalPointApp() {
         const left = seq!.actions.length - seq!.index - 1;
         return (
           <>
-            <span className="done-ring"><IconCheck size={34} /></span>
+            {/* the big pale check, like the wheel's icons, fading as the next step comes */}
+            <span className="done-big" aria-hidden><WIconDone size={240} stroke={1.7} /></span>
             <h1 className="title-lg">{t.done}</h1>
             <div className="kicker">{left === 0 ? t.sequenceComplete : t.stepsLeft(left)}</div>
           </>
@@ -739,8 +741,20 @@ export default function FocalPointApp() {
         palette={palette}
         stage={planetStage}
         dial={
-          panel === 'main' && current && phase === 'idle' && timer.status === 'idle' && !busy && !overlay
-            ? { minutes: data.prefs.minutes, onChange: (m) => dispatch({ type: 'setMinutes', minutes: m }), label: t.dialLabel, unit: t.minUnit }
+          panel === 'main' && current && phase === 'idle' && !busy && !overlay
+            ? timer.status === 'idle'
+              ? { minutes: data.prefs.minutes, onChange: (m) => dispatch({ type: 'setMinutes', minutes: m }), label: t.dialLabel, unit: t.minUnit }
+              : inFocus
+                ? {
+                    minutes: Math.max(1, Math.ceil(remainingMs / 60_000)),
+                    onChange: (m) => dispatch({ type: 'timerSet', minutes: m }),
+                    label: t.dialLeftLabel,
+                    unit: t.minUnit,
+                    steps: MINUTE_STEPS,
+                    degPerStep: DEG_PER_MINUTE,
+                    handle: true,
+                  }
+                : null
             : null
         }
         ring={panel === 'main' && current && phase === 'idle' && !overlay && !busy ? (timer.status === 'idle' ? 1 : timer.status === 'finished' ? 0 : fractionLeft) : null}
