@@ -652,7 +652,7 @@ export default function FocalPointApp() {
         s:
           st === 'running'
             ? { label: t.pause, icon: WIconPause, onClick: toggleTimer, size: 34 }
-            : { label: st === 'idle' ? t.start(min) : st === 'paused' ? t.resume : t.moreMin(min), icon: WIconPlay, onClick: toggleTimer, size: 34 },
+            : { label: st === 'idle' ? t.start(min) : st === 'paused' ? t.resume : t.moreMin(min), icon: WIconPlay, onClick: toggleTimer, size: 34, attention: true },
       };
     } else if (isCapture) {
       wheel = {
