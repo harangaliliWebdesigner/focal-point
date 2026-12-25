@@ -745,9 +745,9 @@ button.dots { border: 0; background: none; cursor: pointer; padding: 10px 14px; 
 input, textarea, select { font-size: max(16px, 1em); }
 
 /* ───────── capture: no box, just big centred words inside the planet ───────── */
-.capture-field { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.capture-label { font-size: 16px; line-height: 22px; font-weight: 500; }
-.capture-box { position: relative; width: calc(var(--D) * 0.39); max-width: 100%; height: 125px; }
+.capture-field { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.capture-label { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; font-size: 16px; line-height: 22px; font-weight: 500; }
+.capture-box { position: relative; width: calc(var(--D) * 0.39); max-width: 100%; height: 136px; }
 .capture-box textarea, .capture-example {
   position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box;
   margin: 0; padding: 0; border: 0; outline: none; background: transparent; resize: none;
@@ -761,7 +761,6 @@ input, textarea, select { font-size: max(16px, 1em); }
 .caret.is-resting { animation: caret 1.06s infinite; }
 @keyframes caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 .capture-box textarea:focus-visible { outline: none; }
-.capture-field:focus-within .capture-box { box-shadow: 0 2px 0 -1px rgba(38, 34, 29, 0.35); }
 
 /* ───────── layers on the filled planet: rows, round footer controls ───────── */
 .layer-foot {
@@ -826,3 +825,16 @@ input, textarea, select { font-size: max(16px, 1em); }
 }
 
 .center-wrap { margin: 0; width: 100%; font: inherit; }
+
+/* the small en / he picker on the first screen */
+.lang-pick {
+  position: absolute; inset-inline-end: 4px; top: 0; height: 44px;
+  display: flex; align-items: center; gap: 2px;
+}
+.lang-pick button {
+  min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; border-radius: 999px;
+  font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.05em; color: var(--muted);
+}
+.lang-pick button[lang='he'] { font-family: 'IBM Plex Sans Hebrew', var(--font); font-size: 14px; letter-spacing: 0; }
+.lang-pick button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+.lang-pick button:hover { color: var(--ink); }

@@ -253,5 +253,5 @@ export function initialLang(): Lang {
     const saved = localStorage.getItem(LANG_KEY);
     if (saved === 'en' || saved === 'he') return saved;
   } catch {}
-  return 'he'; // Hebrew is the default; English is one tap away in the menu
+  return 'en'; // English is the default; Hebrew is one tap away (first screen, or the menu)
 }

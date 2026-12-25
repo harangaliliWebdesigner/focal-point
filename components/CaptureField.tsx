@@ -32,14 +32,33 @@ export default function CaptureField({ id, label, value, onChange, onSubmit, exa
   const [typed, setTyped] = useState(examples[0] ?? '');
   const [resting, setResting] = useState(true);
 
+  // Picks the largest size that fits, then pads top and bottom equally so the words sit on the
+  // circle's centre and grow outward from it, up and down at once.
   const fit = (el: HTMLElement) => {
+    el.style.paddingTop = '0px';
+    el.style.paddingBottom = '0px';
+    const box = el.clientHeight;
+    // an element reports at least its own height, so measure its words with the box collapsed
+    const measure = () => {
+      el.style.height = '0px';
+      const h = el.scrollHeight;
+      el.style.height = '';
+      return h;
+    };
+    const empty = el instanceof HTMLTextAreaElement && !el.value;
     let s = 0;
+    let lines = 0;
     for (; s < SIZES.length; s++) {
       el.style.fontSize = SIZES[s][0] + 'px';
       el.style.lineHeight = SIZES[s][1] + 'px';
-      if (el.scrollHeight <= el.clientHeight + 1) return s;
+      lines = empty ? SIZES[s][1] : measure();
+      if (lines <= box - 4) break;
     }
-    return SIZES.length - 1;
+    s = Math.min(s, SIZES.length - 1);
+    const pad = Math.max(0, Math.floor((box - lines) / 2));
+    el.style.paddingTop = pad + 'px';
+    el.style.paddingBottom = pad + 'px';
+    return s;
   };
   const updateFade = () => {
     const el = input.current;
@@ -53,7 +72,8 @@ export default function CaptureField({ id, label, value, onChange, onSubmit, exa
     const el = input.current;
     if (!el) return;
     setSize(fit(el));
-    if (el.selectionEnd === el.value.length) el.scrollTop = el.scrollHeight;
+    if (el.scrollHeight > el.clientHeight + 2 && el.selectionEnd === el.value.length) el.scrollTop = el.scrollHeight;
+    else if (el.scrollHeight <= el.clientHeight + 2) el.scrollTop = 0;
     updateFade();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);

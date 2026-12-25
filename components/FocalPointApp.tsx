@@ -136,7 +136,7 @@ export default function FocalPointApp() {
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [plusReason, setPlusReason] = useState<null | 'limit' | 'trialEnded'>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [lang, setLang] = useState<Lang>('he');
+  const [lang, setLang] = useState<Lang>('en');
   const t = DICTS[lang];
 
   useEffect(() => {
@@ -146,8 +146,8 @@ export default function FocalPointApp() {
     document.documentElement.lang = lang;
     document.documentElement.dir = DICTS[lang].dir;
   }, [lang]);
-  const switchLang = () => {
-    const next: Lang = lang === 'en' ? 'he' : 'en';
+  const switchLang = (to?: Lang) => {
+    const next: Lang = to ?? (lang === 'en' ? 'he' : 'en');
     setLang(next);
     try {
       localStorage.setItem(LANG_KEY, next);
@@ -651,7 +651,7 @@ export default function FocalPointApp() {
           ? [t.clearAllQ, () => leave(() => { dispatch({ type: 'clearTasks' }); openPanel('main'); }), true]
           : [t.startOver, () => setConfirm('clear')],
       );
-    menuItems.push([t.switchLang, switchLang]);
+    menuItems.push([t.switchLang, () => switchLang()]);
   }
   const layerFlash = useFlash();
 
@@ -689,6 +689,13 @@ export default function FocalPointApp() {
           <span className="brand-dot" />
           focal point
         </button>
+        {/* the first screen: a small language picker */}
+        {(firstVisit || isCapture) && panel === 'main' && !overlay && (
+          <div className="lang-pick" role="group" aria-label="Language · שפה">
+            <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => switchLang('en')}>EN</button>
+            <button type="button" lang="he" aria-pressed={lang === 'he'} onClick={() => switchLang('he')}>עב</button>
+          </div>
+        )}
       </header>
 
 
