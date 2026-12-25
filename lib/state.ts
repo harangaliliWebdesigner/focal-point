@@ -135,6 +135,7 @@ export type Act =
   | { type: 'reorder'; ids: string[] }
   | { type: 'editAction'; id: string; title: string }
   | { type: 'deleteAction'; id: string }
+  | { type: 'insertAction'; title: string; at: number }
   | { type: 'clearTasks' }
   | { type: 'resetAll' };
 
@@ -268,6 +269,22 @@ export function reducer(s: AppData, a: Act): AppData {
       const title = a.title.trim();
       if (!seq || !title) return s;
       return { ...s, sequence: { ...seq, actions: seq.actions.map((x) => (x.id === a.id ? { ...x, title } : x)) } };
+    }
+
+    // A step the user adds by hand, placed at a position among the steps still ahead (0 = the current one).
+    case 'insertAction': {
+      const seq = s.sequence;
+      const title = a.title.trim();
+      if (!seq || !title) return s;
+      const at = seq.index + Math.max(0, Math.min(seq.actions.length - seq.index, a.at));
+      const step: Action = { id: uid(), title, minutes: 5, done: false };
+      const actions = [...seq.actions.slice(0, at), step, ...seq.actions.slice(at)];
+      const currentChanged = at === seq.index;
+      return {
+        ...s,
+        sequence: { ...seq, actions },
+        timer: currentChanged && s.timer.status !== 'idle' ? idleTimer(s.prefs.minutes) : s.timer,
+      };
     }
 
     case 'deleteAction': {

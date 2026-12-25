@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { Dict } from '@/lib/i18n';
 import { Sequence } from '@/lib/types';
-import { IconCheck, IconClose, IconGrip } from './Icons';
+import { IconCheck, IconClose, IconGrip, IconPlus } from './Icons';
 
 const MAX_VISIBLE = 7;
 
@@ -13,6 +13,8 @@ type Props = {
   onReorder: (ids: string[]) => void;
   onEdit: (id: string, title: string) => void;
   onDelete: (id: string) => void;
+  /** Adds a step among the ones ahead, at this position (0 = the current step). */
+  onInsert: (title: string, at: number) => void;
   onClose: () => void;
   /** True while the layer fades out before the planet shrinks back. */
   leaving?: boolean;
@@ -23,7 +25,7 @@ type Props = {
  * Only reachable outside a running focus interval, so it never competes with the task itself.
  * Steps ahead can be dragged into a new order, reworded (tap the text) or removed.
  */
-export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit, onDelete, onClose, leaving }: Props) {
+export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit, onDelete, onInsert, onClose, leaving }: Props) {
   const done = sequence.actions.slice(0, sequence.index);
   const aheadAll = sequence.actions.slice(sequence.index);
   const ahead = aheadAll.slice(0, MAX_VISIBLE);
@@ -78,6 +80,21 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
     return 0;
   };
 
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [fresh, setFresh] = useState<string | null>(null);
+  const addStep = () => {
+    const title = draft.trim();
+    if (title) {
+      onInsert(title, ahead.length);
+      setFresh(title);
+      setDraft('');
+      try {
+        navigator.vibrate?.(10);
+      } catch {}
+    } else setAdding(false);
+  };
+
   const commit = (id: string) => {
     if (text.trim()) onEdit(id, text);
     setEditing(null);
@@ -103,7 +120,7 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
           return (
             <li
               key={a.id}
-              className={`step${i === 0 ? ' is-current' : ''}${isDragging ? ' is-dragging' : ''}`}
+              className={`step${i === 0 ? ' is-current' : ''}${isDragging ? ' is-dragging' : ''}${fresh === a.title && i === ahead.length - 1 ? ' is-fresh' : ''}`}
               style={{ transform: `translateY(${isDragging ? drag!.dy : shiftFor(i)}px)` }}
             >
               <button
@@ -151,7 +168,41 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
             </li>
           );
         })}
+        <li className={`step step-add${adding ? ' is-open' : ''}`}>
+          {adding ? (
+            <>
+              <span className="step-mark"><IconPlus size={16} /></span>
+              <input
+                className="step-input"
+                dir="auto"
+                autoFocus
+                value={draft}
+                placeholder={t.newStep}
+                enterKeyHint="done"
+                onChange={(e) => setDraft(e.target.value)}
+                onBlur={() => {
+                  if (draft.trim()) addStep();
+                  setAdding(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') addStep();
+                  if (e.key === 'Escape') {
+                    setDraft('');
+                    setAdding(false);
+                  }
+                }}
+                aria-label={t.newStep}
+              />
+            </>
+          ) : (
+            <button type="button" className="step-add-btn" onClick={() => setAdding(true)}>
+              <span className="step-add-plus"><IconPlus size={16} /></span>
+              <span>{t.addStep}</span>
+            </button>
+          )}
+        </li>
       </ol>
+      {adding && <p className="layer-sub steps-more">{t.addStepHint}</p>}
       {hidden > 0 && <p className="layer-sub steps-more">{t.moreLater(hidden)}</p>}
 
       <div className="reveal-cta">

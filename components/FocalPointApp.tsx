@@ -39,7 +39,7 @@ function Pill({ label, icon, onClick, tint, disabled, type = 'button' }: {
   label: string; icon: React.ReactNode; onClick?: () => void; tint: string; disabled?: boolean; type?: 'button' | 'submit';
 }) {
   return (
-    <button type={type} className="pill" onClick={onClick} disabled={disabled}>
+    <button type={type} className="pill has-chip" onClick={onClick} disabled={disabled}>
       {label}
       <span className="pill-chip" style={{ background: rgba(tint, 0.35) }}>{icon}</span>
     </button>
@@ -786,6 +786,7 @@ export default function FocalPointApp() {
           onReorder={(ids) => dispatch({ type: 'reorder', ids })}
           onEdit={(id, title) => dispatch({ type: 'editAction', id, title })}
           onDelete={(id) => dispatch({ type: 'deleteAction', id })}
+          onInsert={(title, at) => dispatch({ type: 'insertAction', title, at })}
           onClose={() => leave(() => setStepsOpen(false))}
           leaving={leaving}
         />

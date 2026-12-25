@@ -123,14 +123,14 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
             cy="260"
             r={R}
             fill="none"
-            stroke="#fff"
-            strokeWidth="2.5"
+            stroke="currentColor"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeDasharray={C}
             strokeDashoffset={C * (1 - f)}
             transform="rotate(-90 260 260)"
           />
-          {f > 0.002 && <circle cx={dot.x} cy={dot.y} r="5" fill="#fff" />}
+          {f > 0.002 && <circle cx={dot.x} cy={dot.y} r="5" fill="currentColor" />}
         </svg>
       )}
       <div className="planet-content">{children}</div>
@@ -144,8 +144,8 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
         <svg className="planet-dial" viewBox="0 0 520 520">
           {dialing && (
             <>
-              <circle cx="260" cy="260" r={DR} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeDasharray="2 10" />
-              <circle cx={260 + DR * Math.cos(da)} cy={260 + DR * Math.sin(da)} r="7" fill="#fff" />
+              <circle cx="260" cy="260" r={DR} fill="none" stroke="rgba(29,26,23,0.35)" strokeWidth="1.5" strokeDasharray="2 10" />
+              <circle cx={260 + DR * Math.cos(da)} cy={260 + DR * Math.sin(da)} r="7" fill="#1D1A17" />
             </>
           )}
           <circle
