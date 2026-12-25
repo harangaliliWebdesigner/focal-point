@@ -116,15 +116,13 @@ button:disabled { cursor: default; }
 @property --bd { syntax: '<color>'; inherits: false; initial-value: #6D7DD0; }
 .top .brand-dot {
   background: radial-gradient(circle closest-side, color-mix(in srgb, var(--bd) 82%, #000) 0%, var(--bd) 60%, color-mix(in srgb, var(--bd) 15%, transparent) 100%);
-  animation: pointHue 72s ease-in-out infinite;
+  animation: pointHue 56s ease-in-out infinite;
 }
 @keyframes pointHue {
-  0%, 12% { --bd: #6D7DD0; }
-  18%, 30% { --bd: #8A70C2; }
-  36%, 46% { --bd: #C2675B; }
-  52%, 62% { --bd: #A88237; }
-  68%, 78% { --bd: #5B8C73; }
-  84%, 94% { --bd: #7E77C5; }
+  0%, 15% { --bd: #6D7DD0; }   /* blue */
+  25%, 40% { --bd: #5B8C73; }  /* green */
+  50%, 65% { --bd: #A88237; }  /* yellow */
+  75%, 90% { --bd: #8A70C2; }  /* purple */
   100% { --bd: #6D7DD0; }
 }
 @media (prefers-reduced-motion: reduce) { .top .brand-dot { animation: none; } }
