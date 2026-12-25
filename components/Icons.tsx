@@ -63,7 +63,7 @@ export const WIconTasks = ({ size = 30, stroke = 2.4 }: W) => (
   </svg>
 );
 export const WIconSplit = ({ size = 30, stroke = 2.4 }: W) => (
-  <svg {...wheel(size, stroke)}><circle cx="7" cy="12" r="4.6" /><circle cx="17" cy="12" r="4.6" /></svg>
+  <svg {...wheel(size, stroke)}><circle cx="6.2" cy="12" r="3.7" /><circle cx="17.8" cy="12" r="3.7" /></svg>
 );
 export const WIconDone = ({ size = 34, stroke = 2.3 }: W) => (
   <svg {...wheel(size, stroke, '0 0.3 26 26')}><path d="M5.5 13.8L10.6 18.8L20.5 7.8" /></svg>
