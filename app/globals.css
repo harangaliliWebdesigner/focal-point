@@ -949,10 +949,6 @@ input, textarea, select { font-size: max(16px, 1em); }
 .later-steps .later-list li + li { border-top: 0; box-shadow: none; }
 .later-layer .layer-foot { gap: 18px; }
 
-/* the forward arrow, once there is something written: it swells and glows a little, slowly */
-.wheel-btn.is-attn svg { animation: attn 1.6s ease-in-out infinite; transform-origin: center; }
-@keyframes attn {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  45% { transform: scale(1.22); opacity: 1; filter: drop-shadow(0 0 6px rgba(233, 237, 255, 0.9)); }
-}
-@media (prefers-reduced-motion: reduce) { .wheel-btn.is-attn svg { animation: none; transform: scale(1.12); } }
+/* the forward arrow, once there is something written: it grows a little and glows, and stays so */
+.wheel-btn svg { transition: transform 0.5s var(--ease-soft, ease), filter 0.5s ease; }
+.wheel-btn.is-attn svg { transform: scale(1.22); filter: drop-shadow(0 0 6px rgba(233, 237, 255, 0.9)); }
