@@ -17,6 +17,11 @@ import {
   IconArrow, IconBack, IconCheck, IconClose, IconMenu, IconMic, IconMoon, IconPause, IconPlay, IconRefresh, IconSteps, IconStuck,
 } from './Icons';
 import Planet, { PlanetStage } from './Planet';
+import { WheelButton, useFlash } from './Wheel';
+import CaptureField from './CaptureField';
+import {
+  WIconBack, WIconDone, WIconFocus, WIconLater, WIconMenu, WIconNext, WIconPause, WIconPlay, WIconSplit, WIconTasks, WIconVoice,
+} from './Icons';
 import StepsLayer from './StepsLayer';
 import InstallLayer from './InstallLayer';
 
@@ -147,7 +152,6 @@ export default function FocalPointApp() {
     try {
       localStorage.setItem(LANG_KEY, next);
     } catch {}
-    openPanel('main');
   };
 
   const say = useCallback((msg: string) => {
@@ -332,6 +336,14 @@ export default function FocalPointApp() {
     dispatch({ type: 'stuck', actions: toActions(res.actions) });
   };
 
+  const toggleTimer = () => {
+    const st = data.timer.status;
+    if (st === 'idle') dispatch({ type: 'timerStart' });
+    else if (st === 'running') dispatch({ type: 'timerPause' });
+    else if (st === 'paused') dispatch({ type: 'timerResume' });
+    else dispatch({ type: 'timerExtend' });
+  };
+
   const speech = useSpeech((txt) => setDraft((prev) => (prev.trim() ? `${prev.trim()} ${txt}` : txt)), t.speech);
 
   useEffect(() => {
@@ -350,16 +362,17 @@ export default function FocalPointApp() {
     else if (timer.status !== 'idle') palette = timerPalette(fractionLeft);
   } else if (panel === 'main' && !current && tomorrowReady) palette = PALETTES.amber;
   // Full-screen layers always sit on the blue planet: its core is what keeps their light text at AA.
-  if (data.lastReveal || collectionOpen || (stepsOpen && !!seq)) palette = PALETTES.blue;
+  if (data.lastReveal || collectionOpen || (stepsOpen && !!seq) || panel === 'menu') palette = PALETTES.blue;
   const tint = palette[2];
 
   const showReveal = !!data.lastReveal;
   const freePlan = !!billing && billing.enabled && billing.plan === 'free';
-  const filled = showReveal || collectionOpen || (stepsOpen && !!seq);
+  const menuOpen = panel === 'menu' && !busy;
+  const filled = showReveal || collectionOpen || (stepsOpen && !!seq) || menuOpen;
   const planetStage: PlanetStage =
     boot === 'dot' || boot === 'wipe' ? 'dot' : filled ? 'fill' : installOpen ? 'away' : 'full';
 
-  const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq);
+  const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) || menuOpen;
   const inFocus = timer.status === 'running' || timer.status === 'paused';
 
   // ───────── what lives inside the planet
@@ -384,36 +397,6 @@ export default function FocalPointApp() {
             {busy === 'stuck' ? t.smaller : t.breaking}
           </p>
         </>
-      );
-    }
-
-    if (panel === 'menu') {
-      const items: [string, () => void][] = [];
-      if (current) items.push([t.backToFocus, () => openPanel('main')]);
-      if (seq && !inFocus) items.push([t.todaysSteps, () => { setStepsOpen(true); openPanel('main'); }]);
-      items.push([t.addTasks, () => openPanel('add')]);
-      items.push([t.prepareTomorrow, () => openPanel('tomorrow')]);
-      items.push([t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }]);
-      items.push([t.yourPace, () => openPanel('settings')]);
-      // One item for account + plan, so the menu stays short enough to sit inside the planet.
-      if (auth.enabled) items.push([auth.email ? t.account : t.saveProgress, () => { setLinkSent(false); openPanel('account'); }]);
-      else if (billingUI) items.push([t.plusName, () => showPlus(null)]);
-      if (!installed) items.push([t.installApp, () => { setInstallOpen(true); openPanel('main'); }]);
-      if (current || data.backlog.length)
-        items.push(
-          confirm === 'clear'
-            ? [t.clearAllQ, () => { dispatch({ type: 'clearTasks' }); openPanel('main'); }]
-            : [t.startOver, () => setConfirm('clear')],
-        );
-      items.push([t.switchLang, switchLang]);
-      return (
-        <nav className="menu" aria-label={t.menu}>
-          {items.map(([label, fn], i) => (
-            <button key={label} onClick={fn} className={i === 0 ? 'is-first' : ''}>
-              {label}
-            </button>
-          ))}
-        </nav>
       );
     }
 
@@ -559,28 +542,15 @@ export default function FocalPointApp() {
             plan(isTomorrow ? 'tomorrow' : 'now');
           }}
         >
-          <label htmlFor="dump" className="title-md">{heading}</label>
-          <textarea
+          <CaptureField
+            key={`${panel}-${lang}`}
             id="dump"
+            label={heading}
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) plan(isTomorrow ? 'tomorrow' : 'now');
-            }}
-            placeholder={isTomorrow ? t.tomorrowPh : t.nowPh}
-            dir="auto"
+            onChange={setDraft}
+            onSubmit={() => plan(isTomorrow ? 'tomorrow' : 'now')}
+            examples={isTomorrow ? t.examplesTomorrow : t.examplesNow}
           />
-          <Pill
-            type="submit"
-            label={isTomorrow ? t.saveTomorrow : panel === 'add' ? t.add : t.toFirstStep}
-            icon={isTomorrow ? <IconMoon size={15} /> : <IconArrow />}
-            tint={tint}
-            disabled={!draft.trim()}
-          />
-          <div className="row">
-            {panel !== 'main' && <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />}
-            {speech.supported && <Ghost label={speech.listening ? t.listening : t.voice} icon={<IconMic />} onClick={speech.toggle} pressed={speech.listening} />}
-          </div>
         </form>
       );
     }
@@ -596,51 +566,21 @@ export default function FocalPointApp() {
           </>
         );
       }
+      // The task is the start / pause control: tap it, or the round button under it.
       const st = timer.status;
-      if (st === 'running' || st === 'paused') {
-        return (
-          <>
-            <div className="task-sm" dir="auto">{current.title}</div>
-            <div className={`clock${st === 'paused' ? ' is-paused' : ''}`}>{fmt(remainingMs)}</div>
-            <Pill label={t.doneIt} icon={<IconCheck />} tint={tint} onClick={markDone} />
-            <div className="row">
-              {st === 'running' ? (
-                <Ghost label={t.pause} icon={<IconPause />} onClick={() => dispatch({ type: 'timerPause' })} />
-              ) : (
-                <Ghost label={t.resume} icon={<IconPlay size={14} stroke={1.6} />} onClick={() => dispatch({ type: 'timerResume' })} />
-              )}
-              <Ghost label={t.stuck} icon={<IconStuck />} onClick={stuck} />
-            </div>
-          </>
-        );
-      }
-      if (st === 'finished') {
-        return (
-          <>
-            <div className="kicker is-solid">{t.timesUp}</div>
-            <h1 className="title" dir="auto">{current.title}</h1>
-            <Pill label={t.finished} icon={<IconCheck />} tint={tint} onClick={markDone} />
-            <div className="row">
-              <Ghost label={t.moreMin(data.prefs.minutes)} icon={<IconPlay size={14} stroke={1.6} />} onClick={() => dispatch({ type: 'timerExtend' })} />
-              <Ghost label={t.stuck} icon={<IconStuck />} onClick={stuck} />
-            </div>
-          </>
-        );
-      }
+      const clock = fmt(st === 'idle' ? data.prefs.minutes * 60_000 : remainingMs);
+      const label =
+        st === 'running' ? t.pauseTask(current.title) : st === 'paused' ? t.resumeTask(current.title) : st === 'finished' ? t.moreMin(data.prefs.minutes) : t.startTask(current.title);
       return (
-        <>
-          <div className="kicker">{t.justThis}</div>
-          <h1 className="title" dir="auto">{current.title}</h1>
-          <Pill label={t.start(data.prefs.minutes)} icon={<IconPlay />} tint={tint} onClick={() => dispatch({ type: 'timerStart' })} />
-          <div className="row">
-            <Ghost label={t.alreadyDone} icon={<IconCheck size={14} stroke={1.6} />} onClick={markDone} />
-            <Ghost label={t.stuck} icon={<IconStuck />} onClick={stuck} />
-          </div>
-          {/* today's steps: only before a focus interval starts, never while the timer runs */}
-          <div className="row row-steps">
-            <Ghost label={t.todaysSteps} icon={<IconSteps />} onClick={() => setStepsOpen(true)} />
-          </div>
-        </>
+        <h1 className="center-wrap">
+          <button type="button" className="center-btn" onClick={toggleTimer} aria-label={label}>
+            <span className={`kicker${st === 'idle' ? '' : st === 'finished' ? '' : ' is-hidden'}`} aria-hidden>
+              {st === 'finished' ? t.timesUp : t.justThis}
+            </span>
+            <span className="title" dir="auto">{current.title}</span>
+            <span className={`clock${st === 'paused' ? ' is-paused' : ''}`} aria-hidden>{clock}</span>
+          </button>
+        </h1>
       );
     }
 
@@ -649,10 +589,71 @@ export default function FocalPointApp() {
       <>
         <div className="kicker">{t.firstReady}</div>
         <h1 className="title" dir="auto">{data.tomorrow!.actions[0].title}</h1>
-        <Pill label={t.letsBegin} icon={<IconPlay />} tint={tint} onClick={() => dispatch({ type: 'activateTomorrow' })} />
       </>
     );
   };
+
+  // ───────── the wheel: the round controls of the current screen
+  const isCapture = !firstVisit && !busy && (panel === 'add' || (panel === 'tomorrow' && !tomorrowSaved) || (panel === 'main' && !current && !tomorrowReady));
+  const focusField = () => document.getElementById('dump')?.focus();
+  let wheel: { n?: WheelButton | null; w?: WheelButton | null; e?: WheelButton | null; s?: WheelButton | null } | null = null;
+  if (hydrated && !busy && !overlay && !firstVisit) {
+    const menuBtn: WheelButton = { label: t.menu, icon: WIconMenu, onClick: () => openPanel('menu') };
+    if (panel === 'main' && current && phase === 'idle') {
+      const st = timer.status;
+      const min = data.prefs.minutes;
+      wheel = {
+        n: { label: t.todaysSteps, icon: WIconTasks, onClick: () => setStepsOpen(true) },
+        w: { label: t.stuck, icon: WIconSplit, onClick: stuck },
+        e: { label: st === 'idle' ? t.alreadyDone : st === 'finished' ? t.finished : t.doneIt, icon: WIconDone, onClick: markDone, size: 34 },
+        s:
+          st === 'running'
+            ? { label: t.pause, icon: WIconPause, onClick: toggleTimer, size: 34 }
+            : { label: st === 'idle' ? t.start(min) : st === 'paused' ? t.resume : t.moreMin(min), icon: WIconPlay, onClick: toggleTimer, size: 34 },
+      };
+    } else if (isCapture) {
+      const isTomorrow = panel === 'tomorrow';
+      wheel = {
+        n: menuBtn,
+        w:
+          panel === 'main'
+            ? { label: t.prepareTomorrow, icon: WIconLater, onClick: () => openPanel('tomorrow') }
+            : { label: t.back, icon: WIconBack, onClick: () => openPanel('main') },
+        e: {
+          label: isTomorrow ? t.saveTomorrow : panel === 'add' ? t.add : t.toFirstStep,
+          icon: WIconNext,
+          onClick: () => (draft.trim() ? plan(isTomorrow ? 'tomorrow' : 'now') : focusField()),
+        },
+        s: speech.supported ? { label: speech.listening ? t.listening : t.voice, icon: WIconVoice, onClick: speech.toggle, pressed: speech.listening } : null,
+      };
+    } else if (panel === 'main' && !current && tomorrowReady) {
+      const begin = () => dispatch({ type: 'activateTomorrow' });
+      wheel = { n: menuBtn, e: { label: t.letsBegin, icon: WIconNext, onClick: begin }, s: { label: t.letsBegin, icon: WIconPlay, onClick: begin, size: 34 } };
+    }
+  }
+
+  // ───────── the menu (on the full-screen planet, like Today's steps)
+  const menuItems: [string, () => void, boolean?][] = [];
+  if (menuOpen) {
+    const go = (p: Panel) => leave(() => openPanel(p));
+    if (current) menuItems.push([t.backToFocus, () => leave(() => openPanel('main'))]);
+    if (seq) menuItems.push([t.todaysSteps, () => { setStepsOpen(true); openPanel('main'); }]);
+    menuItems.push([t.addTasks, () => go('add')]);
+    menuItems.push([t.prepareTomorrow, () => go('tomorrow')]);
+    menuItems.push([t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }]);
+    menuItems.push([t.yourPace, () => go('settings')]);
+    if (auth.enabled) menuItems.push([auth.email ? t.account : t.saveProgress, () => { setLinkSent(false); go('account'); }]);
+    else if (billingUI) menuItems.push([t.plusName, () => leave(() => showPlus(null))]);
+    if (!installed) menuItems.push([t.installApp, () => leave(() => { setInstallOpen(true); openPanel('main'); })]);
+    if (current || data.backlog.length)
+      menuItems.push(
+        confirm === 'clear'
+          ? [t.clearAllQ, () => leave(() => { dispatch({ type: 'clearTasks' }); openPanel('main'); }), true]
+          : [t.startOver, () => setConfirm('clear')],
+      );
+    menuItems.push([t.switchLang, switchLang]);
+  }
+  const layerFlash = useFlash();
 
   const contentKey = `${firstVisit}-${panel}-${busy ?? ''}-${current?.id ?? 'none'}-${phase}-${timer.status === 'idle' ? 'i' : timer.status === 'finished' ? 'f' : 'r'}-${tomorrowSaved}-${confirm}`;
   const ready = boot === 'done' && hydrated;
@@ -677,22 +678,16 @@ export default function FocalPointApp() {
       </div>
 
       <header className="top">
-        {!firstVisit ? (
-          <button className="brand logotype" onClick={() => openPanel('main')} aria-label={t.brandAria}>
-            <span className="brand-dot" />
-            focal point
-          </button>
-        ) : (
-          <span />
-        )}
+        {/* the wordmark also opens the menu, from any screen */}
         <button
-          className={`menu-btn${panel === 'menu' ? ' is-on' : ''}`}
-          aria-label={panel === 'menu' ? t.closeMenu : t.menu}
-          aria-expanded={panel === 'menu'}
-          onClick={() => openPanel(panel === 'menu' ? 'main' : 'menu')}
-          disabled={!!busy}
+          className="brand logotype"
+          onClick={() => (menuOpen ? leave(() => openPanel('main')) : openPanel('menu'))}
+          aria-label={menuOpen ? t.closeMenu : t.menuAria}
+          aria-expanded={menuOpen}
+          disabled={!!busy || firstVisit}
         >
-          {panel === 'menu' ? <IconClose /> : <IconMenu />}
+          <span className="brand-dot" />
+          focal point
         </button>
       </header>
 
@@ -705,7 +700,9 @@ export default function FocalPointApp() {
             ? { minutes: data.prefs.minutes, onChange: (m) => dispatch({ type: 'setMinutes', minutes: m }), label: t.dialLabel, unit: t.minUnit }
             : null
         }
-        ring={panel === 'main' && current && phase === 'idle' && (timer.status === 'running' || timer.status === 'paused') ? fractionLeft : null}>
+        ring={panel === 'main' && current && phase === 'idle' && !overlay && !busy ? (timer.status === 'idle' ? 1 : timer.status === 'finished' ? 0 : fractionLeft) : null}
+        ringDim={timer.status === 'idle'}
+        wheel={ready ? wheel : null}>
         {hydrated && (
           <div className="swap" key={contentKey}>
             {renderPlanet()}
@@ -740,10 +737,35 @@ export default function FocalPointApp() {
         </div>
       )}
 
-      {!firstVisit && !overlay && panel === 'main' && !busy && !current && !tomorrowReady && (
-        <div className="bottom-link">
-          <Ghost label={t.prepareTomorrow} icon={<IconMoon />} dark onClick={() => openPanel('tomorrow')} />
-        </div>
+      {menuOpen && (
+        <section className={`layer menu-layer on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="menu-title">
+          {layerFlash.node}
+          <div className="layer-head">
+            <h1 id="menu-title" className="layer-title">{t.menu}</h1>
+          </div>
+          <ul className="menu-list">
+            {menuItems.map(([label, fn, warn]) => (
+              <li key={label}>
+                <button type="button" className={warn ? 'is-warn' : ''} onClick={fn}>
+                  <span>{label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="layer-foot">
+            <button
+              type="button"
+              className="layer-btn"
+              aria-label={current ? t.backToFocus : t.closeMenu}
+              onClick={() => {
+                layerFlash.flash(WIconFocus);
+                leave(() => openPanel('main'));
+              }}
+            >
+              <WIconFocus />
+            </button>
+          </div>
+        </section>
       )}
 
       {data.lastReveal && (
@@ -810,6 +832,7 @@ export default function FocalPointApp() {
 
       {collectionOpen && (
         <section className={`layer collection on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="col-title">
+          {layerFlash.node}
           <div className="layer-head">
             <div className="eyebrow">{t.streaksDone(data.streaksDone ?? 0)}</div>
             <h1 id="col-title" className="layer-title">{t.collection}</h1>
@@ -840,8 +863,18 @@ export default function FocalPointApp() {
               </button>
             </p>
           )}
-          <div className="reveal-cta">
-            <Pill label={t.backToFocus} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => leave(() => setCollectionOpen(false))} />
+          <div className="layer-foot">
+            <button
+              type="button"
+              className="layer-btn"
+              aria-label={t.backToFocus}
+              onClick={() => {
+                layerFlash.flash(WIconFocus);
+                leave(() => setCollectionOpen(false));
+              }}
+            >
+              <WIconFocus />
+            </button>
           </div>
         </section>
       )}

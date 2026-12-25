@@ -2,7 +2,8 @@
 import { useRef, useState } from 'react';
 import { Dict } from '@/lib/i18n';
 import { Sequence } from '@/lib/types';
-import { IconCheck, IconClose, IconGrip, IconPlus } from './Icons';
+import { IconCheck, IconClose, IconGrip, IconPlus, WIconAdd, WIconFocus } from './Icons';
+import { useFlash } from './Wheel';
 
 const MAX_VISIBLE = 7;
 
@@ -80,6 +81,7 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
     return 0;
   };
 
+  const { flash, node: flashNode } = useFlash();
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
   const [fresh, setFresh] = useState<string | null>(null);
@@ -102,6 +104,7 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
 
   return (
     <section className={`layer steps on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="steps-title">
+      {flashNode}
       <div className="layer-head">
         <div className="eyebrow">{t.of(Math.min(sequence.index + 1, sequence.actions.length), sequence.actions.length)}</div>
         <h1 id="steps-title" className="layer-title">{t.stepsTitle}</h1>
@@ -111,7 +114,7 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
       <ol className="steps-list">
         {done.map((a) => (
           <li key={a.id} className="step is-done">
-            <span className="step-mark"><IconCheck size={14} /></span>
+            <span className="step-mark"><IconCheck size={20} stroke={2.4} /></span>
             <span className="step-title" dir="auto">{a.title}</span>
           </li>
         ))}
@@ -133,7 +136,7 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
                 onPointerCancel={onUp}
                 onKeyDown={onKey(i)}
               >
-                <IconGrip />
+                <IconGrip size={20} />
               </button>
               {editing === a.id ? (
                 <input
@@ -163,13 +166,13 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
                 </button>
               )}
               <button type="button" className="step-del" aria-label={t.removeStep(a.title)} onClick={() => onDelete(a.id)}>
-                <IconClose size={14} />
+                <IconClose size={18} />
               </button>
             </li>
           );
         })}
-        <li className={`step step-add${adding ? ' is-open' : ''}`}>
-          {adding ? (
+        {adding && (
+        <li className="step step-new">
             <>
               <span className="step-mark"><IconPlus size={16} /></span>
               <input
@@ -194,20 +197,35 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
                 aria-label={t.newStep}
               />
             </>
-          ) : (
-            <button type="button" className="step-add-btn" onClick={() => setAdding(true)}>
-              <span className="step-add-plus"><IconPlus size={16} /></span>
-              <span>{t.addStep}</span>
-            </button>
-          )}
         </li>
+        )}
       </ol>
       {adding && <p className="layer-sub steps-more">{t.addStepHint}</p>}
       {hidden > 0 && <p className="layer-sub steps-more">{t.moreLater(hidden)}</p>}
 
-      <div className="reveal-cta">
-        <button type="button" className="pill" onClick={onClose}>
-          {t.backToFocus}
+      <div className="layer-foot">
+        <button
+          type="button"
+          className="layer-btn"
+          aria-label={t.addStep}
+          aria-expanded={adding}
+          onClick={() => {
+            flash(WIconAdd);
+            setAdding(true);
+          }}
+        >
+          <WIconAdd />
+        </button>
+        <button
+          type="button"
+          className="layer-btn"
+          aria-label={t.backToFocus}
+          onClick={() => {
+            flash(WIconFocus);
+            onClose();
+          }}
+        >
+          <WIconFocus />
         </button>
       </div>
     </section>

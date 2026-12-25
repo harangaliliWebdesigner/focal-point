@@ -40,3 +40,60 @@ export const IconSteps = ({ size = 15 }: P) => (
     <circle cx="5" cy="17" r="1.1" fill="currentColor" stroke="none" />
   </svg>
 );
+
+/* ───────── wheel icons (the round controls around the planet) ─────────
+   Each takes its size and stroke, so the same drawing serves the 30 px button and the 240 px flash. */
+type W = { size?: number; stroke?: number };
+const wheel = (size: number, stroke: number, vb = '0 0 24 24') => ({
+  width: size,
+  height: size,
+  viewBox: vb,
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: stroke,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+  style: { overflow: 'visible' as const, flex: 'none' as const },
+});
+export const WIconTasks = ({ size = 30, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)}>
+    <path d="M9.1 5h12M9.1 12h12M9.1 19h12" />
+    <circle cx="3.1" cy="5" r="0.25" /><circle cx="3.1" cy="12" r="0.25" /><circle cx="3.1" cy="19" r="0.25" />
+  </svg>
+);
+export const WIconSplit = ({ size = 30, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)}><path d="M9.6 3.6A8.8 8.8 0 0 0 9.6 20.4Z" /><path d="M14.4 3.6A8.8 8.8 0 0 1 14.4 20.4Z" /></svg>
+);
+export const WIconDone = ({ size = 34, stroke = 2.3 }: W) => (
+  <svg {...wheel(size, stroke, '0 0.3 26 26')}><path d="M5.5 13.8L10.6 18.8L20.5 7.8" /></svg>
+);
+export const WIconPause = ({ size = 34, stroke = 2.3 }: W) => (
+  <svg {...wheel(size, stroke, '0 0 26 26')}><path d="M9.5 6.5V19.5M16.5 6.5V19.5" /></svg>
+);
+export const WIconPlay = ({ size = 34, stroke = 2.3 }: W) => (
+  <svg {...wheel(size, stroke, '0 0 26 26')}><path d="M8 5.4V20.6L20.6 13Z" fill="currentColor" /></svg>
+);
+export const WIconMenu = ({ size = 30, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)}><path d="M3 5H21M3 12H21M3 19H21" /></svg>
+);
+export const WIconLater = ({ size = 29, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)}><path d="M4 5.5H20V20.5H4Z" /><path d="M4 10.5H20" /><path d="M8.5 3V7M15.5 3V7" /><path d="M14 15.5H15.5" /></svg>
+);
+export const WIconNext = ({ size = 31, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)} className="dir-icon"><path d="M3.5 12H20.5" /><path d="M13.5 5L20.5 12L13.5 19" /></svg>
+);
+export const WIconBack = ({ size = 31, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)} className="dir-icon"><path d="M20.5 12H3.5" /><path d="M10.5 5L3.5 12L10.5 19" /></svg>
+);
+export const WIconVoice = ({ size = 30, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)}>
+    <path d="M12 2.5A3.2 3.2 0 0 0 8.8 5.7V11A3.2 3.2 0 0 0 15.2 11V5.7A3.2 3.2 0 0 0 12 2.5Z" /><path d="M5 11A7 7 0 0 0 19 11" /><path d="M12 18V21.5" />
+  </svg>
+);
+export const WIconAdd = ({ size = 31, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)}><path d="M12 3.5V20.5M3.5 12H20.5" /></svg>
+);
+export const WIconFocus = ({ size = 32, stroke = 2.3 }: W) => (
+  <svg {...wheel(size, stroke)}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" /></svg>
+);

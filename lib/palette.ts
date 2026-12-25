@@ -1,19 +1,18 @@
 /**
- * Planet palettes, "Soft field" (from the colour-field reference): [centre, body, neighbour].
- * Centre and body sit behind the text; the neighbour colour drifts as blurred fields round the rim.
- * Text on the planet is dark ink, so every centre/body colour (and any mix of them) keeps
- * luminance high enough for ≥ 4.5:1 (WCAG AA), checked on rendered frames.
+ * Planet palettes, "Wheel" design: [light centre, body, deep rim].
+ * The light centre sits behind the text (dark ink, ≥ 4.5:1 WCAG AA, measured on rendered frames);
+ * the body carries the pale wheel icons (≥ 3:1 for graphics).
  */
 export type Palette = [string, string, string];
 
 export const PALETTES = {
-  blue: ['#7DB1EA', '#4E96DD', '#ABA8DE'],   // calm sky, lavender beside it (default, the gallery)
-  teal: ['#B8B5E6', '#9F9CDA', '#7DB1EA'],   // lavender (thinking, settings)
-  rose: ['#F27C55', '#EE6440', '#F2C43A'],   // vermilion (last moments of an interval)
-  terra: ['#F48A5E', '#EF6E45', '#F5CB4E'],  // warm orange (interval ended)
-  sage: ['#F6D468', '#F2C43A', '#F08A4B'],   // sun yellow (done)
-  violet: ['#C3B3E2', '#A796D6', '#F2C43A'], // violet (plus, prepare tomorrow)
-  amber: ['#F7CC5C', '#F3B43E', '#EE6440'],  // amber (your first point is ready)
+  blue: ['#B4BDEB', '#6D7DD0', '#6979CD'],   // periwinkle: capture, focus, every full-screen layer
+  teal: ['#C2BFE7', '#7E77C5', '#7972C1'],   // lilac grey: thinking, settings, account
+  rose: ['#EDBDB6', '#C2675B', '#BE6256'],   // warm rose: the last moments of an interval
+  terra: ['#F0C6AE', '#BC6E4A', '#B86945'],  // terracotta: time's up
+  sage: ['#C3DACB', '#5B8C73', '#56876E'],   // sage: done
+  violet: ['#CBBDE7', '#8A70C2', '#856BBE'], // violet: prepare tomorrow, Plus
+  amber: ['#F1DAAE', '#A88237', '#A37D32'],  // amber: your first point is ready
 } satisfies Record<string, Palette>;
 
 export type PaletteName = keyof typeof PALETTES;

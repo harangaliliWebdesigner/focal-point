@@ -2,6 +2,7 @@
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { DEG_PER_STEP, DIAL_STEPS, nearestStep } from '@/lib/dial';
 import { Palette } from '@/lib/palette';
+import Wheel, { WheelButton } from './Wheel';
 
 export type PlanetStage = 'dot' | 'full' | 'away' | 'fill';
 
@@ -9,6 +10,10 @@ type Props = {
   palette: Palette;
   /** Fraction of the focus interval left (1 → 0), or null for no ring. */
   ring?: number | null;
+  /** Shows the progress arc faintly (a focus interval that has not started). */
+  ringDim?: boolean;
+  /** The round controls on the circle around the text. */
+  wheel?: { n?: WheelButton | null; w?: WheelButton | null; e?: WheelButton | null; s?: WheelButton | null } | null;
   /**
    * 'dot' = the tiny point on load, 'full' = in-app size, 'away' = faded out,
    * 'fill' = grown past the screen edges so its colour covers the whole screen (artwork, gallery, today's steps).
@@ -25,9 +30,9 @@ type Props = {
  * Like a real star its edge is uneven: soft lobes of light swell and fade around the rim,
  * each on its own slow rhythm, kept outside the text area so contrast holds.
  */
-export default function Planet({ palette, ring = null, stage, children, dial = null }: Props) {
+export default function Planet({ palette, ring = null, ringDim = false, stage, children, dial = null, wheel = null }: Props) {
   const style = { '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as CSSProperties;
-  const R = 150;
+  const R = 176; // the thin ring the wheel buttons sit inside (0.339 of the diameter)
   const C = 2 * Math.PI * R;
   const f = ring === null ? 0 : Math.max(0, Math.min(1, ring));
   const a = (-90 + 360 * f) * (Math.PI / 180);
@@ -44,7 +49,7 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
       const w = window.innerWidth, h = window.innerHeight;
       const cy = el.offsetTop || h / 2;
       const far = Math.hypot(w / 2, Math.max(cy, h - cy));
-      document.documentElement.style.setProperty('--fill-k', (far / (0.46 * (d / 2))).toFixed(3));
+      document.documentElement.style.setProperty('--fill-k', (far / (0.42 * (d / 2))).toFixed(3));
     };
     measure();
     window.addEventListener('resize', measure);
@@ -116,24 +121,28 @@ export default function Planet({ palette, ring = null, stage, children, dial = n
       </div>
       <div className="planet-shimmer" aria-hidden />
       <div className="planet-light" aria-hidden />
-      {ring !== null && (
-        <svg className="planet-ring" viewBox="0 0 520 520" aria-hidden>
+      <svg className="planet-ring" viewBox="0 0 520 520" aria-hidden>
+        <circle cx="260" cy="260" r={R} fill="none" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1.5" />
+        {ring !== null && (
+          <g className={`ring-arc${ringDim ? ' is-dim' : ''}`}>
           <circle
             cx="260"
             cy="260"
             r={R}
             fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
+            className="ring-line"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray={C}
             strokeDashoffset={C * (1 - f)}
             transform="rotate(-90 260 260)"
           />
-          {f > 0.002 && <circle cx={dot.x} cy={dot.y} r="5" fill="currentColor" />}
-        </svg>
-      )}
+          {f > 0.002 && <circle className="ring-dot" cx={dot.x} cy={dot.y} r="5.5" />}
+          </g>
+        )}
+      </svg>
       <div className="planet-content">{children}</div>
+      {wheel && stage === 'full' && <Wheel {...wheel} />}
       {dialing && (
         <div className="dial-readout" aria-hidden key={dialing.step}>
           <span className="dial-num">{DIAL_STEPS[dialing.step]}</span>

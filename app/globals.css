@@ -1,28 +1,33 @@
 /* ───────────────────────── Focal Point · Gradient zen ───────────────────────── */
 
 /* Registered properties so palettes and light can transition / animate smoothly. */
-@property --p1 { syntax: '<color>'; inherits: true; initial-value: #6FA8E6; }
-@property --p2 { syntax: '<color>'; inherits: true; initial-value: #4A93DC; }
-@property --p3 { syntax: '<color>'; inherits: true; initial-value: #ABA8DE; }
+@property --p1 { syntax: '<color>'; inherits: true; initial-value: #B4BDEB; }
+@property --p2 { syntax: '<color>'; inherits: true; initial-value: #6D7DD0; }
+@property --p3 { syntax: '<color>'; inherits: true; initial-value: #6979CD; }
 @property --s1 { syntax: '<percentage>'; inherits: false; initial-value: 56%; }
 @property --s2 { syntax: '<percentage>'; inherits: false; initial-value: 74%; }
 @property --hx { syntax: '<percentage>'; inherits: false; initial-value: 44%; }
 @property --hy { syntax: '<percentage>'; inherits: false; initial-value: 40%; }
 
 :root {
-  /* Soft field: warm paper, blurred colour fields, film grain, a technical mono for labels */
-  --bg: #F2EADA;
-  --ink: #1D1A17;
-  --ink-2: #3B352F;               /* secondary text: ≥ 4.5:1 on the paper and on every planet colour */
-  --muted: #5F574D;
-  --cream: #FBF7EF;
-  --line: rgba(29, 26, 23, 0.14);
+  /* Wheel: warm paper, a periwinkle planet, pale round icon controls, IBM Plex */
+  --bg: #F4ECDC;
+  --ink: #26221D;
+  --ink-2: #33365F;               /* secondary text on the planet (≥ 4.5:1) */
+  --muted: #655D51;               /* secondary text on the paper (≥ 5:1) */
+  --dot-off: #BDB5A8;
+  --cream: #FBF6EC;
+  --line: rgba(38, 34, 29, 0.14);
+  --pale: #E9EDFF;
+  --icon: color-mix(in srgb, #fff 70%, var(--p1));   /* wheel icons and the progress arc */
+  --flash: color-mix(in srgb, #fff 38%, var(--p1));  /* the big icon that blooms when a control is pressed */
   --font-logo: 'Satoshi-Variable', 'Satoshi', 'IBM Plex Sans', system-ui, sans-serif;
   --font: 'IBM Plex Sans', 'IBM Plex Sans Hebrew', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', 'IBM Plex Sans Hebrew', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --D: min(520px, 133.4vw);       /* planet diameter — 520 on a 390 wide phone, as in the design */
-  --cy: calc(50dvh - 16px);       /* planet centre: a touch above the middle */
+  --D: min(540px, 138.5vw);       /* planet diameter — 540 on a 390 wide phone, as in the design */
+  --cy: calc(50dvh - 17px);       /* planet centre: a touch above the middle */
+  --wr: calc(var(--D) * 0.2667);  /* radius of the circle the wheel buttons sit on */
   --ease-soft: cubic-bezier(0.45, 0, 0.15, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -41,7 +46,7 @@ body {
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 2px solid rgba(29, 26, 23, 0.6); outline-offset: 3px; border-radius: 999px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 999px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .app { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
@@ -57,14 +62,13 @@ button:disabled { cursor: default; }
 [dir='rtl'] body { font-family: 'IBM Plex Sans Hebrew', 'IBM Plex Sans', system-ui, sans-serif; }
 
 /* labels: technical mono caps, like coordinates on a drawing (Hebrew has no caps and keeps normal spacing) */
-.label, .kicker, .eyebrow, .ghost, .pill, .dots, .chip, .step-add-btn, .dial-unit, .toast {
-  font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; font-feature-settings: 'zero' 0;
+.label, .eyebrow, .dots-label {
+  font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.05em;
 }
-[dir='rtl'] .label, [dir='rtl'] .kicker, [dir='rtl'] .eyebrow, [dir='rtl'] .ghost, [dir='rtl'] .pill, [dir='rtl'] .dots,
-[dir='rtl'] .chip, [dir='rtl'] .step-add-btn, [dir='rtl'] .dial-unit, [dir='rtl'] .toast { letter-spacing: 0.01em; }
+[dir='rtl'] .label, [dir='rtl'] .eyebrow, [dir='rtl'] .dots-label { letter-spacing: 0.01em; }
 
 /* ───────── grain ───────── */
-.grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.8; z-index: 50; }
+.grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.45; z-index: 50; }
 
 /* ───────── load animation ───────── */
 .boot-name {
@@ -83,17 +87,18 @@ button:disabled { cursor: default; }
 /* ───────── header ───────── */
 .top {
   position: fixed; z-index: 10;
-  top: max(44px, calc(env(safe-area-inset-top) + 8px)); left: 24px; right: 16px; height: 44px;
-  display: flex; align-items: center; justify-content: space-between;
+  top: max(42px, calc(env(safe-area-inset-top) + 6px)); left: 16px; right: 16px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
 }
 .brand {
   display: flex; align-items: center; gap: 6px;
   border: 0; background: none; padding: 0;
-  font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink);
+  min-height: 44px; padding: 0 12px; border-radius: 999px; gap: 8px;
+  font-size: 16px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink);
 }
 .brand-dot {
   width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle closest-side, #EE5B32 0%, #F08A4B 50%, rgba(242, 196, 58, 0) 100%);
+  background: radial-gradient(circle closest-side, #5668C6 0%, #6D7DD0 60%, rgba(109, 125, 208, 0.15) 100%);
 }
 .menu-btn {
   width: 44px; height: 44px; border-radius: 50%; border: none;
@@ -151,11 +156,12 @@ button:disabled { cursor: default; }
 
 /* the light it gives off: a wide, faint corona that breathes */
 .planet-halo {
-  inset: -9%;
-  background: radial-gradient(circle closest-side,
-    color-mix(in srgb, var(--p2) 22%, transparent) 50%,
-    color-mix(in srgb, var(--p2) 8%, transparent) 75%,
-    transparent 100%);
+  inset: 0;
+  /* the warm under-glow: two soft paper-toned shadows that peek out from behind the rim */
+  background:
+    radial-gradient(circle at 78% 72%, rgba(206, 178, 132, 0.55) 0%, rgba(206, 178, 132, 0) 26%),
+    radial-gradient(circle at 50% 8%, rgba(176, 164, 148, 0.6) 0%, rgba(176, 164, 148, 0) 28%);
+  filter: blur(22px);
   animation: corona 13s ease-in-out infinite alternate;
 }
 @keyframes corona {
@@ -163,21 +169,21 @@ button:disabled { cursor: default; }
   100% { opacity: 0.75; transform: scale(1.04); }
 }
 
-/* the body: a blurred field of colour, like pigment soaked into paper. Light centre, deeper body,
-   feathered far into the paper with no hard edge. Every colour that can sit behind text keeps
-   dark ink at ≥ 4.5:1 (WCAG AA), so the stops can drift freely. */
+/* the body: light centre (behind the text, dark ink ≥ 4.5:1) → body (behind the pale wheel icons)
+   → deep rim, feathering softly into the paper. Stops drift a little. */
 .planet-body {
   inset: 0;
   background:
     radial-gradient(circle closest-side,
       var(--p1) 0%,
-      color-mix(in srgb, var(--p1) 45%, var(--p2)) calc(var(--s1) * 0.6),
-      var(--p2) var(--s1),
-      color-mix(in srgb, var(--p2) 80%, transparent) var(--s2),
-      color-mix(in srgb, var(--p2) 42%, transparent) calc(var(--s2) + (100% - var(--s2)) * 0.4),
-      color-mix(in srgb, var(--p2) 14%, transparent) calc(var(--s2) + (100% - var(--s2)) * 0.72),
+      color-mix(in srgb, var(--p1) 72%, var(--p2)) calc(var(--s1) * 0.43),
+      var(--p2) calc(var(--s1) * 0.82),
+      var(--p3) calc(var(--s2) * 0.94),
+      color-mix(in srgb, var(--p3) 86%, transparent) 75%,
+      color-mix(in srgb, var(--p3) 50%, transparent) 83%,
+      color-mix(in srgb, var(--p3) 17%, transparent) 91%,
+      color-mix(in srgb, var(--p3) 4%, transparent) 96%,
       transparent 100%);
-  filter: blur(calc(var(--D) * 0.022));
   animation: stops 9.5s ease-in-out infinite alternate;
 }
 @keyframes stops {
@@ -253,7 +259,7 @@ button:disabled { cursor: default; }
   position: absolute; inset: -12%; pointer-events: none;
   -webkit-mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
   mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
-  opacity: 0.85; /* neighbouring colour fields drifting round the rim */
+  opacity: 0.45; /* deeper tones drifting round the rim: the edge never settles into a perfect circle */
   animation: spin 210s linear infinite reverse;
 }
 .planet-flare span {
@@ -376,11 +382,45 @@ button:disabled { cursor: default; }
 
 .planet-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--ink); }
 .planet-ring circle { transition: stroke-dashoffset 0.3s linear; }
+.ring-line { stroke: var(--icon); }
+.ring-dot { fill: var(--icon); }
+.ring-arc { transition: opacity 0.6s ease; }
+.ring-arc.is-dim { opacity: 0.35; }
+.planet.is-fill .planet-ring, .planet.is-dialing .ring-arc { opacity: 0; }
+
+/* ───────── the wheel: four round icon controls on a circle around the text ───────── */
+.wheel { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.wheel-btn {
+  position: absolute; left: 50%; top: 50%;
+  width: 60px; height: 60px; margin: -30px 0 0 -30px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--icon);
+  display: grid; place-items: center; pointer-events: auto;
+  transition: scale 0.18s ease, opacity 0.6s ease, color 1.4s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.wheel-btn:hover { scale: 1.06; }
+.wheel-btn:active { scale: 0.92; }
+.wheel-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; }
+.wheel-btn.is-n { translate: 0 calc(var(--wr) * -1); }
+.wheel-btn.is-s { translate: 0 var(--wr); }
+.wheel-btn.is-w { translate: calc(var(--wr) * -1) 0; }
+.wheel-btn.is-e { translate: var(--wr) 0; }
+[dir='rtl'] .wheel-btn.is-w { translate: var(--wr) 0; }
+[dir='rtl'] .wheel-btn.is-e { translate: calc(var(--wr) * -1) 0; }
+.wheel-btn.is-pressed svg { animation: blink 1.2s ease-in-out infinite; }
+.planet.is-dialing .wheel { opacity: 0; transition: opacity 0.2s ease; }
+.app:not(.is-ready) .wheel { opacity: 0; }
+.wheel { transition: opacity 0.9s ease; }
+.flash {
+  position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; margin: -120px 0 0 -120px;
+  color: var(--flash); opacity: 0; pointer-events: none; z-index: 0;
+}
+.layer .flash { position: fixed; top: var(--cy); z-index: 0; }
 
 .planet-content {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  padding: 0 calc(var(--D) * 0.277);
+  padding: 0 calc(var(--D) * 0.31);
   text-align: center; color: var(--ink);
 }
 .swap {
@@ -392,13 +432,22 @@ button:disabled { cursor: default; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ───────── type inside the planet ───────── */
-.kicker { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+.kicker { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--ink); transition: opacity 0.5s ease; }
 .kicker.is-solid { color: var(--ink); }
-.title-lg { margin: 0; font-weight: 500; font-size: 26px; line-height: 1.18; letter-spacing: -0.02em; }
-.title { margin: 0; font-weight: 500; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
-.title-md { font-size: 21px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.22; }
-.task-sm { font-size: 17px; font-weight: 500; line-height: 1.25; max-width: 200px; text-wrap: balance; }
-.clock { direction: ltr; font-family: var(--mono); font-weight: 300; font-size: 52px; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.kicker.is-hidden { opacity: 0; }
+.title-lg { margin: 0; font-weight: 500; font-size: 28px; line-height: 34px; letter-spacing: -0.6px; text-wrap: balance; }
+.title { margin: 0; font-weight: 500; font-size: 28px; line-height: 34px; letter-spacing: -0.6px; text-wrap: balance; overflow-wrap: anywhere; }
+.title-md { font-size: 22px; font-weight: 500; letter-spacing: -0.4px; line-height: 28px; text-wrap: balance; }
+.task-sm { font-size: 28px; font-weight: 500; line-height: 34px; letter-spacing: -0.6px; text-wrap: balance; }
+.clock { direction: ltr; font-family: var(--mono); font-weight: 400; font-size: 24px; line-height: 28px; font-variant-numeric: tabular-nums; }
+/* the task itself is the start/pause control: tap anywhere on it */
+.center-btn {
+  width: 100%; padding: 8px 0; border: 0; background: transparent; color: inherit; border-radius: 28px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.center-btn:active { scale: 0.985; }
+.center-btn .title { max-height: 136px; overflow: hidden; }
 .clock.is-paused { animation: blink 1.8s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: 0.45; } }
 .body { margin: 0; font-size: 14px; line-height: 1.45; }
@@ -407,15 +456,16 @@ button:disabled { cursor: default; }
 /* ───────── controls ───────── */
 .pill {
   position: relative;
-  min-height: 48px; padding-block: 0; padding-inline: 28px;
+  min-height: 48px; padding-block: 0; padding-inline: 26px;
   border-radius: 999px; border: none;
-  background: var(--cream); color: var(--ink);
-  font-size: 13.5px; font-weight: 500; line-height: 1;
+  background: rgba(233, 237, 255, 0.62); color: var(--ink);
+  font-size: 15px; font-weight: 500; line-height: 1.2;
   display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap;
-  box-shadow: inset 0 0 0 1px var(--line), 0 6px 18px -10px rgba(40, 28, 16, 0.35);
+  box-shadow: inset 0 1px 0 rgba(38, 50, 127, 0.28), 0 1px 0 rgba(233, 237, 255, 0.5);
   transition: transform 0.2s ease, opacity 0.3s ease, box-shadow 0.3s ease;
 }
-.pill:hover { box-shadow: inset 0 0 0 1px var(--line), 0 10px 24px -12px rgba(40, 28, 16, 0.45); }
+.pill:hover { background: rgba(233, 237, 255, 0.8); }
+.below .pill, .reveal-cta .pill { background: var(--cream); box-shadow: inset 0 0 0 1px var(--line), 0 6px 18px -10px rgba(40, 28, 16, 0.35); }
 /* with an icon: the same space on both sides, so the label stays centred on the pill */
 .pill.has-chip { padding-inline: 54px; }
 .pill:active { transform: scale(0.97); }
@@ -431,7 +481,7 @@ button:disabled { cursor: default; }
 .ghost {
   min-height: 44px; padding: 0 10px;
   border: none; background: none; color: var(--ink);
-  font-size: 12px; font-weight: 500; white-space: nowrap; border-radius: 999px;
+  font-size: 15px; font-weight: 500; white-space: nowrap; border-radius: 999px;
   display: inline-flex; align-items: center; gap: 6px;
   transition: opacity 0.2s ease;
 }
@@ -440,17 +490,6 @@ button:disabled { cursor: default; }
 .ghost.is-live svg { animation: blink 1.2s ease-in-out infinite; }
 
 .capture { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
-.capture textarea {
-  width: calc(var(--D) * 0.4385); height: 92px;
-  padding: 12px 14px;
-  border: 1px solid rgba(29, 26, 23, 0.22); border-radius: 22px;
-  background: rgba(255, 250, 242, 0.32);
-  font-size: 16px; line-height: 1.45; color: var(--ink); text-align: start;
-  outline: none; resize: none;
-  transition: background 0.3s ease, border-color 0.3s ease;
-}
-.capture textarea::placeholder { color: var(--ink-2); }
-.capture textarea:focus { background: rgba(255, 250, 242, 0.5); border-color: rgba(29, 26, 23, 0.5); }
 
 .menu { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .menu button {
@@ -499,15 +538,15 @@ button:disabled { cursor: default; }
 /* ───────── below the planet ───────── */
 .dots {
   position: fixed; z-index: 2; left: 0; right: 0;
-  top: calc(var(--cy) + var(--D) * 0.45);
+  top: calc(var(--cy) + var(--D) * 0.528);
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: 12px; font-weight: 500; color: var(--muted);
+  font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); gap: 13px;
 }
-.dots-label { margin-inline-end: 4px; }
-.dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(29, 26, 23, 0.2); transition: background 0.6s ease; }
+.dots-label { margin-inline-end: 5px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dot-off); margin: 0 -2.5px; transition: background 0.6s ease; }
 .dot.is-on { background: var(--ink); }
 
-.below { position: fixed; z-index: 2; left: 0; right: 0; top: calc(var(--cy) + var(--D) * 0.469); display: flex; justify-content: center; }
+.below { position: fixed; z-index: 2; left: 0; right: 0; top: calc(var(--cy) + var(--D) * 0.52); display: flex; justify-content: center; }
 .bottom-link {
   position: fixed; z-index: 2; left: 0; right: 0;
   top: min(calc(var(--cy) + var(--D) * 0.68), calc(100dvh - 84px));
@@ -704,3 +743,86 @@ button.dots { border: 0; background: none; cursor: pointer; padding: 10px 14px; 
 /* Phones (iOS Safari) zoom into any field whose text is under 16px. Every field stays at 16px or more,
    so typing never zooms the page; pinch-zoom stays available for anyone who needs it. */
 input, textarea, select { font-size: max(16px, 1em); }
+
+/* ───────── capture: no box, just big centred words inside the planet ───────── */
+.capture-field { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.capture-label { font-size: 16px; line-height: 22px; font-weight: 500; }
+.capture-box { position: relative; width: calc(var(--D) * 0.39); max-width: 100%; height: 125px; }
+.capture-box textarea, .capture-example {
+  position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box;
+  margin: 0; padding: 0; border: 0; outline: none; background: transparent; resize: none;
+  text-align: center; color: var(--ink); caret-color: var(--ink);
+  font-weight: 500; letter-spacing: -0.02em; overflow-x: hidden;
+}
+.capture-box textarea { overflow-y: auto; scrollbar-width: none; }
+.capture-box textarea::-webkit-scrollbar { display: none; }
+.capture-example { overflow: hidden; white-space: pre-wrap; pointer-events: none; color: var(--ink-2); inset-inline: -10px; width: auto; }
+.caret { border-inline-start: 2px solid var(--ink); margin-inline-start: 1px; }
+.caret.is-resting { animation: caret 1.06s infinite; }
+@keyframes caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.capture-box textarea:focus-visible { outline: none; }
+.capture-field:focus-within .capture-box { box-shadow: 0 2px 0 -1px rgba(38, 34, 29, 0.35); }
+
+/* ───────── layers on the filled planet: rows, round footer controls ───────── */
+.layer-foot {
+  position: fixed; left: 0; right: 0; z-index: 6;
+  bottom: max(0px, calc(100dvh - var(--cy) - var(--D) * 0.528 - 60px));
+  display: flex; justify-content: center; gap: 60px;
+  padding: 0 0 env(safe-area-inset-bottom);
+}
+.steps, .menu-layer, .collection { padding-bottom: 200px; }
+.layer-btn {
+  position: relative; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--pale); display: grid; place-items: center;
+  transition: scale 0.18s ease; -webkit-tap-highlight-color: transparent;
+}
+.layer-btn:hover { scale: 1.06; }
+.layer-btn:active { scale: 0.92; }
+.layer-btn.is-ink { color: var(--ink); }
+
+/* today's steps, wheel style */
+.steps .layer-head { padding-top: max(84px, calc(env(safe-area-inset-top) + 40px)); gap: 6px; }
+.steps .eyebrow { color: var(--ink); font-size: 12px; font-weight: 500; }
+.steps-list { gap: 0; padding: 0 20px; max-width: 420px; margin-top: 26px; }
+.steps-list .step { min-height: 60px; padding: 0; border-radius: 30px; background: transparent; gap: 0; position: relative; }
+.steps-list .step + .step::before {
+  content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px;
+  background: rgba(38, 50, 127, 0.32); box-shadow: 0 1px 0 rgba(233, 237, 255, 0.55);
+}
+.steps-list .step.is-current::before, .steps-list .step.is-current + .step::before,
+.steps-list .step.is-done + .step::before, .steps-list .step.is-dragging::before { display: none; }
+.on-fill .steps-list .step { background: transparent; color: var(--ink); }
+.on-fill .steps-list .step.is-current {
+  background: rgba(233, 237, 255, 0.62);
+  box-shadow: inset 0 1px 0 rgba(38, 50, 127, 0.28), 0 1px 0 rgba(233, 237, 255, 0.5);
+}
+.on-fill .steps-list .step.is-current .step-title { font-weight: 500; }
+.on-fill .steps-list .step.is-dragging { background: rgba(233, 237, 255, 0.8); box-shadow: 0 14px 30px -14px rgba(38, 50, 127, 0.6); }
+.on-fill .steps-list .step.is-done { color: var(--ink-2); }
+.steps-list .step-mark, .steps-list .step-grip, .steps-list .step-del { width: 44px; height: 44px; color: var(--ink); opacity: 1; }
+.steps-list .step-title { font-size: 16px; line-height: 22px; padding: 8px 2px; color: inherit; }
+.steps-list .step.is-done .step-title { text-decoration-color: rgba(51, 54, 95, 0.6); }
+.steps-list .step-input { border-bottom-color: rgba(38, 34, 29, 0.45); margin-inline-end: 12px; }
+.on-fill .steps-list .step.step-new { background: rgba(233, 237, 255, 0.62); }
+.steps .layer-sub { color: var(--ink); font-size: 15px; line-height: 21px; max-width: 300px; text-wrap: balance; }
+
+/* the menu, on the filled planet */
+.menu-layer { display: flex; flex-direction: column; }
+.menu-layer .layer-head { padding-top: max(84px, calc(env(safe-area-inset-top) + 40px)); }
+.menu-list { list-style: none; margin: 26px auto 0; padding: 0 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; }
+.menu-list li + li { border-top: 1px solid rgba(38, 50, 127, 0.32); box-shadow: inset 0 1px 0 rgba(233, 237, 255, 0.45); }
+.menu-list button {
+  width: 100%; min-height: 60px; padding: 0 18px; border: 0; background: transparent; color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -0.3px; text-align: start; border-radius: 30px;
+}
+.menu-list button:hover { background: rgba(233, 237, 255, 0.4); }
+.menu-list button.is-warn { color: #5A2318; }
+.menu-list .menu-ic { color: var(--ink); opacity: 0.85; display: grid; place-items: center; }
+.menu-layer .layer-foot { margin-top: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .caret.is-resting { animation: none; }
+}
+
+.center-wrap { margin: 0; width: 100%; font: inherit; }
