@@ -112,6 +112,22 @@ button:disabled { cursor: default; }
   width: 14px; height: 14px; border-radius: 50%;
   background: radial-gradient(circle closest-side, #5668C6 0%, #6D7DD0 60%, rgba(109, 125, 208, 0.15) 100%);
 }
+/* the header's point drifts slowly through the planet's colours, resting on each for a while */
+@property --bd { syntax: '<color>'; inherits: false; initial-value: #6D7DD0; }
+.top .brand-dot {
+  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--bd) 82%, #000) 0%, var(--bd) 60%, color-mix(in srgb, var(--bd) 15%, transparent) 100%);
+  animation: pointHue 72s ease-in-out infinite;
+}
+@keyframes pointHue {
+  0%, 12% { --bd: #6D7DD0; }
+  18%, 30% { --bd: #8A70C2; }
+  36%, 46% { --bd: #C2675B; }
+  52%, 62% { --bd: #A88237; }
+  68%, 78% { --bd: #5B8C73; }
+  84%, 94% { --bd: #7E77C5; }
+  100% { --bd: #6D7DD0; }
+}
+@media (prefers-reduced-motion: reduce) { .top .brand-dot { animation: none; } }
 .menu-btn {
   width: 44px; height: 44px; border-radius: 50%; border: none;
   background: rgba(251, 247, 239, 0.7); color: var(--ink);
