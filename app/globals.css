@@ -25,13 +25,15 @@
   --font: 'IBM Plex Sans', 'IBM Plex Sans Hebrew', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', 'IBM Plex Sans Hebrew', ui-monospace, 'SF Mono', Menlo, monospace;
 
+  --boot-shift: 51px;               /* half the width of name + point, so the pair is centred */
   --D: min(540px, 138.5vw);       /* planet diameter — 540 on a 390 wide phone, as in the design */
   --cy: calc(50dvh - 17px);       /* planet centre: a touch above the middle */
   --wr: calc(var(--D) * 0.2667);  /* radius of the circle the wheel buttons sit on */
   --ease-soft: cubic-bezier(0.45, 0, 0.15, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
-@media (min-width: 700px) { :root { --D: 560px; } }
+/* tablet and desktop: the planet grows with the window, kept inside its height */
+@media (min-width: 700px) { :root { --D: clamp(600px, min(78dvh, 82vw), 880px); } }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -68,12 +70,22 @@ button:disabled { cursor: default; }
 [dir='rtl'] .label, [dir='rtl'] .eyebrow, [dir='rtl'] .dots-label { letter-spacing: 0.01em; }
 
 /* ───────── grain ───────── */
-.grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.45; z-index: 50; }
+.grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.45; z-index: 0; }
+/* the planet carries its own grain, under its words, so text always sits on top, crisp */
+.planet-grain {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0.45; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+}
+.planet.is-fill .planet-grain { background-size: calc(220px / var(--fill-k, 3.4)) calc(220px / var(--fill-k, 3.4)); }
+.planet-content { z-index: 4; pointer-events: none; }
+.planet-content > * { pointer-events: auto; }
 
 /* ───────── load animation ───────── */
 .boot-name {
   position: fixed; z-index: 3;
-  top: 50dvh; right: calc(50% + 16px);
+  top: var(--cy); right: calc(50% - var(--boot-shift) + 22px);
   transform: translateY(-50%);
   font-size: 18px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap;
   clip-path: inset(0 0 0 0);
@@ -130,7 +142,9 @@ button:disabled { cursor: default; }
   transition: --p1 1.4s ease, --p2 1.4s ease, --p3 1.4s ease, transform 1.75s var(--ease-soft), opacity 0.8s ease;
   will-change: transform;
 }
-.planet.is-dot { transform: translate(-50%, calc(-50% + 16px)) scale(0.045); }
+/* load: the point and the name sit as one centred pair on the planet's centre line; as the planet
+   grows, the point glides into the middle */
+.planet.is-dot { transform: translate(calc(-50% + var(--boot-shift)), -50%) scale(0.045); }
 .planet.is-away { transform: translate(-50%, -50%) scale(0.86); opacity: 0; pointer-events: none; }
 
 /* fill: the planet grows past the screen edges until its colour covers everything, then a layer
@@ -145,6 +159,9 @@ button:disabled { cursor: default; }
 .planet.is-fill .planet-flare,
 .planet.is-fill .planet-swell { opacity: 0 !important; transition: opacity 0.35s ease; }
 .app.is-filled .top, .app.is-filled .caption, .app.is-filled .dots, .app.is-filled .bottom-link { opacity: 0 !important; pointer-events: none; transition: opacity 0.35s ease; }
+/* wider screens, coming back: the colour fades to paper, then a small point grows into the planet */
+.app.is-fading .planet { opacity: 0; transition: opacity 0.5s ease; }
+.planet.is-seed { transform: translate(-50%, -50%) scale(0.04); opacity: 0; transition: none; }
 /* coming back: nothing but the planet until it is at its normal size (shrink = 1.25 s) */
 .app.is-settling .top, .app.is-settling .caption, .app.is-settling .dots, .app.is-settling .bottom-link,
 .app.is-settling .planet-content { opacity: 0 !important; pointer-events: none; transition: none; }
@@ -838,3 +855,52 @@ input, textarea, select { font-size: max(16px, 1em); }
 .lang-pick button[lang='he'] { font-family: 'IBM Plex Sans Hebrew', var(--font); font-size: 14px; letter-spacing: 0; }
 .lang-pick button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
 .lang-pick button:hover { color: var(--ink); }
+
+/* first screen: Begin sits inside the planet, under the words */
+.intro-cta { margin-top: 18px; }
+.intro-cta .pill { background: var(--cream); box-shadow: 0 6px 18px -10px rgba(40, 28, 16, 0.35); }
+
+/* ───────── schedule for later (full-screen planet) ───────── */
+.later-layer { padding-bottom: 200px; }
+.later-layer .layer-head { padding-top: max(84px, calc(env(safe-area-inset-top) + 40px)); }
+.later-body { width: 100%; max-width: 440px; margin: 26px auto 0; padding: 0 22px; display: flex; flex-direction: column; gap: 22px; }
+.later-label { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-2); }
+.later-when { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; min-width: 0; }
+.later-when legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.later-pick { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.later-pick input {
+  appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; height: 52px; padding: 0 16px;
+  border: 0; border-radius: 26px; background: rgba(233, 237, 255, 0.62); color: var(--ink);
+  font: inherit; font-size: 18px; font-variant-numeric: tabular-nums;
+}
+.later-pick input::-webkit-date-and-time-value { text-align: start; }
+.later-pick input::-webkit-calendar-picker-indicator { opacity: 0.7; cursor: pointer; }
+.later-pick input:focus-visible, .later-row:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.later-input { display: flex; flex-direction: column; gap: 6px; }
+.later-row { display: flex; align-items: flex-end; gap: 2px; padding: 4px 4px 4px 18px; border-radius: 28px; background: rgba(233, 237, 255, 0.62); }
+[dir='rtl'] .later-row { padding: 4px 18px 4px 4px; }
+.later-row textarea {
+  flex: 1; min-width: 0; min-height: 44px; max-height: 148px; padding: 11px 0; border: 0; outline: 0; resize: none;
+  background: transparent; color: var(--ink); font: inherit; font-size: 18px; line-height: 24px;
+}
+.later-icon { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); display: grid; place-items: center; transition: background 0.2s ease, scale 0.18s ease; }
+.later-icon:active { scale: 0.92; }
+.later-icon.is-on { background: var(--ink); color: var(--pale); }
+.later-icon:disabled { opacity: 0.4; }
+.later-steps ol { list-style: none; margin: 0; padding: 0; }
+.later-steps li { display: flex; align-items: center; min-height: 54px; animation: fadeUp 0.5s ease both; }
+.later-steps li + li { border-top: 1px solid rgba(38, 50, 127, 0.32); box-shadow: inset 0 1px 0 rgba(233, 237, 255, 0.45); }
+.later-n { flex: none; width: 30px; font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+.later-step { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; padding: 8px 0; color: var(--ink); }
+.later-del { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; border-radius: 50%; }
+.later-empty { margin: 0; padding: 22px 16px; text-align: center; font-size: 15px; color: var(--ink-2); border: 1px dashed rgba(38, 50, 127, 0.45); border-radius: 22px; }
+.later-thinking { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 34px 0 10px; font-size: 15px; color: var(--ink); }
+.later-note { margin: 12px 0 0; text-align: center; font-size: 15px; color: var(--ink); }
+.later-layer .layer-foot { align-items: center; gap: 28px; }
+.later-save {
+  height: 56px; min-width: 132px; padding: 0 34px; border: 0; border-radius: 28px;
+  background: var(--ink); color: var(--pale); font: inherit; font-size: 17px; font-weight: 500;
+  transition: opacity 0.3s ease, scale 0.18s ease;
+}
+.later-save:active { scale: 0.96; }
+.later-save:disabled { opacity: 0.4; }

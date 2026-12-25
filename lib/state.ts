@@ -130,7 +130,7 @@ export type Act =
   | { type: 'stuck'; actions: Action[] }
   | { type: 'clearReveal' }
   | { type: 'setMinutes'; minutes: number }
-  | { type: 'saveTomorrow'; forDate: string; actions: Action[] }
+  | { type: 'saveTomorrow'; forDate: string; at?: string; actions: Action[] }
   | { type: 'activateTomorrow' }
   | { type: 'reorder'; ids: string[] }
   | { type: 'editAction'; id: string; title: string }
@@ -196,7 +196,9 @@ export function reducer(s: AppData, a: Act): AppData {
       const actions = seq.actions.map((x, i) => (i === seq.index ? { ...x, done: true } : x));
       const index = seq.index + 1;
       if (index < actions.length) {
-        return { ...s, sequence: { ...seq, actions, index }, timer: idleTimer(s.prefs.minutes) };
+        // the next step starts right away: no second decision between steps of one streak
+        const ms = s.prefs.minutes * 60_000;
+        return { ...s, sequence: { ...seq, actions, index }, timer: { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } };
       }
       // Sequence complete -> reveal a meaningful part of the artwork.
       const count = Math.min(8, Math.max(3, Math.round(actions.length * 1.2)));
@@ -237,8 +239,11 @@ export function reducer(s: AppData, a: Act): AppData {
     }
 
     case 'saveTomorrow': {
-      const existing = s.tomorrow && s.tomorrow.forDate === a.forDate ? s.tomorrow.actions : [];
-      return { ...s, tomorrow: { forDate: a.forDate, actions: [...existing, ...a.actions] } };
+      const same = s.tomorrow && s.tomorrow.forDate === a.forDate;
+      const existing = same ? s.tomorrow!.actions : [];
+      // two plans for one day: the earlier time wins, so nothing waits longer than it was meant to
+      const at = same && s.tomorrow!.at && a.at ? (s.tomorrow!.at < a.at ? s.tomorrow!.at : a.at) : a.at;
+      return { ...s, tomorrow: { forDate: a.forDate, at, actions: [...existing, ...a.actions] } };
     }
 
     case 'activateTomorrow': {

@@ -4,7 +4,7 @@ import { DEG_PER_STEP, DIAL_STEPS, nearestStep } from '@/lib/dial';
 import { Palette } from '@/lib/palette';
 import Wheel, { WheelButton } from './Wheel';
 
-export type PlanetStage = 'dot' | 'full' | 'away' | 'fill';
+export type PlanetStage = 'dot' | 'seed' | 'full' | 'away' | 'fill';
 
 type Props = {
   palette: Palette;
@@ -121,6 +121,7 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
       </div>
       <div className="planet-shimmer" aria-hidden />
       <div className="planet-light" aria-hidden />
+      <div className="planet-grain" aria-hidden />
       <svg className="planet-ring" viewBox="0 0 520 520" aria-hidden>
         <circle cx="260" cy="260" r={R} fill="none" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1.5" />
         {ring !== null && (

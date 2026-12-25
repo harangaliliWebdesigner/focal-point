@@ -19,6 +19,7 @@ import {
 import Planet, { PlanetStage } from './Planet';
 import { WheelButton, useFlash } from './Wheel';
 import CaptureField from './CaptureField';
+import LaterLayer from './LaterLayer';
 import {
   WIconBack, WIconDone, WIconFocus, WIconLater, WIconMenu, WIconNext, WIconPause, WIconPlay, WIconSplit, WIconTasks, WIconVoice,
 } from './Icons';
@@ -91,9 +92,25 @@ export default function FocalPointApp() {
   const [leaving, setLeaving] = useState(false);
   // While the planet shrinks back, texts and menus stay hidden; they appear once it is at its normal size.
   const [settling, setSettling] = useState(false);
+  // On wider screens the full-screen colour fades away to the paper instead, and the planet
+  // grows back from a small point in its place (shrinking a planet that big looks heavy there).
+  const [regrow, setRegrow] = useState<null | 'out' | 'seed'>(null);
   const leave = (after: () => void) => {
     if (leaving) return;
     setLeaving(true);
+    const wide = window.matchMedia('(min-width: 700px)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (wide) {
+      setRegrow('out');
+      setTimeout(() => {
+        after();
+        setLeaving(false);
+        setRegrow('seed');
+        setSettling(true);
+        requestAnimationFrame(() => requestAnimationFrame(() => setRegrow(null)));
+        setTimeout(() => setSettling(false), 1850);
+      }, 520);
+      return;
+    }
     setTimeout(() => {
       after();
       setLeaving(false);
@@ -251,6 +268,8 @@ export default function FocalPointApp() {
   const { timer } = data;
   const running = timer.status === 'running';
   const now = useNow(running);
+  // a plan scheduled for a time today wakes up on its own: check the clock every half minute
+  const clockNow = new Date(useNow(!!data.tomorrow, 30_000));
   const remainingMs =
     timer.status === 'running' && timer.endsAt ? Math.max(0, timer.endsAt - now) : timer.status === 'finished' ? 0 : timer.remainingMs;
 
@@ -270,7 +289,11 @@ export default function FocalPointApp() {
   // ───────── derived
   const seq = data.sequence;
   const current = seq ? seq.actions[seq.index] : null;
-  const tomorrowReady = !!data.tomorrow && data.tomorrow.forDate <= localDate() && data.tomorrow.actions.length > 0;
+  const tomorrowReady =
+    !!data.tomorrow &&
+    data.tomorrow.actions.length > 0 &&
+    (data.tomorrow.forDate < localDate() ||
+      (data.tomorrow.forDate === localDate() && (!data.tomorrow.at || data.tomorrow.at <= `${String(clockNow.getHours()).padStart(2, '0')}:${String(clockNow.getMinutes()).padStart(2, '0')}`)));
   const fractionLeft = timer.durationMs ? remainingMs / timer.durationMs : 1;
   const firstVisit = hydrated && !data.introSeen;
 
@@ -299,6 +322,25 @@ export default function FocalPointApp() {
       dispatch({ type: 'saveTomorrow', forDate: tomorrowDate(), actions });
       setTomorrowSaved(true);
     }
+  };
+
+  // Schedule for later: the layer shows the steps itself, so this only returns them.
+  const breakLater = async (text: string): Promise<string[] | null> => {
+    const res = await decompose(text, 'plan', undefined, whoRef.current);
+    if (!res.ok && res.reason === 'limit') {
+      leave(() => showPlus('limit'));
+      return null;
+    }
+    if (!res.ok || !res.actions.length) {
+      say(t.nothingFound);
+      return null;
+    }
+    return res.actions.map((a) => a.title);
+  };
+  const whenLabel = (forDate: string, at: string) => {
+    const d = new Date(`${forDate}T${at}`);
+    const loc = lang === 'he' ? 'he-IL' : 'en-US';
+    return `${d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })}, ${d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })}`;
   };
 
   const showPlus = (reason: null | 'limit' | 'trialEnded' = null) => {
@@ -336,6 +378,8 @@ export default function FocalPointApp() {
     dispatch({ type: 'stuck', actions: toActions(res.actions) });
   };
 
+  // the big pale icon on the planet, also when the task itself is tapped
+  const centerFlash = useFlash();
   const toggleTimer = () => {
     const st = data.timer.status;
     if (st === 'idle') dispatch({ type: 'timerStart' });
@@ -362,17 +406,18 @@ export default function FocalPointApp() {
     else if (timer.status !== 'idle') palette = timerPalette(fractionLeft);
   } else if (panel === 'main' && !current && tomorrowReady) palette = PALETTES.amber;
   // Full-screen layers always sit on the blue planet: its core is what keeps their light text at AA.
-  if (data.lastReveal || collectionOpen || (stepsOpen && !!seq) || panel === 'menu') palette = PALETTES.blue;
+  if (data.lastReveal || collectionOpen || (stepsOpen && !!seq) || panel === 'menu' || panel === 'tomorrow') palette = PALETTES.blue;
   const tint = palette[2];
 
   const showReveal = !!data.lastReveal;
   const freePlan = !!billing && billing.enabled && billing.plan === 'free';
   const menuOpen = panel === 'menu' && !busy;
-  const filled = showReveal || collectionOpen || (stepsOpen && !!seq) || menuOpen;
+  const laterOpen = panel === 'tomorrow';
+  const filled = showReveal || collectionOpen || (stepsOpen && !!seq) || menuOpen || laterOpen;
   const planetStage: PlanetStage =
-    boot === 'dot' || boot === 'wipe' ? 'dot' : filled ? 'fill' : installOpen ? 'away' : 'full';
+    boot === 'dot' || boot === 'wipe' ? 'dot' : regrow === 'seed' ? 'seed' : filled ? 'fill' : installOpen ? 'away' : 'full';
 
-  const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) || menuOpen;
+  const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) || menuOpen || laterOpen;
   const inFocus = timer.status === 'running' || timer.status === 'paused';
 
   // ───────── what lives inside the planet
@@ -380,9 +425,11 @@ export default function FocalPointApp() {
     if (firstVisit && panel === 'main') {
       return (
         <>
-          <div className="kicker logotype">focal point</div>
           <h1 className="title-lg">{t.introTitle}</h1>
           <p className="body">{t.introBody}</p>
+          <div className="row intro-cta">
+            <Pill label={t.begin} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => dispatch({ type: 'introSeen' })} />
+          </div>
         </>
       );
     }
@@ -519,27 +566,17 @@ export default function FocalPointApp() {
       );
     }
 
-    if (panel === 'tomorrow' && tomorrowSaved) {
-      return (
-        <>
-          <h1 className="title">{t.tomorrowReadyTitle}</h1>
-          <p className="body">{t.tomorrowReadyBody}</p>
-          <div className="row">
-            <Ghost label={t.back} icon={<IconBack />} onClick={() => openPanel('main')} />
-          </div>
-        </>
-      );
-    }
+    // schedule for later lives on its own full-screen layer
+    if (panel === 'tomorrow') return null;
 
-    if (panel === 'add' || panel === 'tomorrow' || (!current && !tomorrowReady)) {
-      const isTomorrow = panel === 'tomorrow';
-      const heading = isTomorrow ? t.whatTomorrow : panel === 'add' ? t.whatElse : t.whatNeeds;
+    if (panel === 'add' || (!current && !tomorrowReady)) {
+      const heading = panel === 'add' ? t.whatElse : t.whatNeeds;
       return (
         <form
           className="capture"
           onSubmit={(e) => {
             e.preventDefault();
-            plan(isTomorrow ? 'tomorrow' : 'now');
+            plan('now');
           }}
         >
           <CaptureField
@@ -548,8 +585,8 @@ export default function FocalPointApp() {
             label={heading}
             value={draft}
             onChange={setDraft}
-            onSubmit={() => plan(isTomorrow ? 'tomorrow' : 'now')}
-            examples={isTomorrow ? t.examplesTomorrow : t.examplesNow}
+            onSubmit={() => plan('now')}
+            examples={t.examplesNow}
           />
         </form>
       );
@@ -573,7 +610,7 @@ export default function FocalPointApp() {
         st === 'running' ? t.pauseTask(current.title) : st === 'paused' ? t.resumeTask(current.title) : st === 'finished' ? t.moreMin(data.prefs.minutes) : t.startTask(current.title);
       return (
         <h1 className="center-wrap">
-          <button type="button" className="center-btn" onClick={toggleTimer} aria-label={label}>
+          <button type="button" className="center-btn" onClick={() => { centerFlash.flash(st === 'running' ? WIconPause : WIconPlay); try { navigator.vibrate?.(10); } catch {} toggleTimer(); }} aria-label={label}>
             <span className={`kicker${st === 'idle' ? '' : st === 'finished' ? '' : ' is-hidden'}`} aria-hidden>
               {st === 'finished' ? t.timesUp : t.justThis}
             </span>
@@ -594,7 +631,7 @@ export default function FocalPointApp() {
   };
 
   // ───────── the wheel: the round controls of the current screen
-  const isCapture = !firstVisit && !busy && (panel === 'add' || (panel === 'tomorrow' && !tomorrowSaved) || (panel === 'main' && !current && !tomorrowReady));
+  const isCapture = !firstVisit && !busy && (panel === 'add' || (panel === 'main' && !current && !tomorrowReady));
   const focusField = () => document.getElementById('dump')?.focus();
   let wheel: { n?: WheelButton | null; w?: WheelButton | null; e?: WheelButton | null; s?: WheelButton | null } | null = null;
   if (hydrated && !busy && !overlay && !firstVisit) {
@@ -612,17 +649,16 @@ export default function FocalPointApp() {
             : { label: st === 'idle' ? t.start(min) : st === 'paused' ? t.resume : t.moreMin(min), icon: WIconPlay, onClick: toggleTimer, size: 34 },
       };
     } else if (isCapture) {
-      const isTomorrow = panel === 'tomorrow';
       wheel = {
         n: menuBtn,
         w:
           panel === 'main'
-            ? { label: t.prepareTomorrow, icon: WIconLater, onClick: () => openPanel('tomorrow') }
+            ? { label: t.scheduleLater, icon: WIconLater, onClick: () => openPanel('tomorrow') }
             : { label: t.back, icon: WIconBack, onClick: () => openPanel('main') },
         e: {
-          label: isTomorrow ? t.saveTomorrow : panel === 'add' ? t.add : t.toFirstStep,
+          label: panel === 'add' ? t.add : t.toFirstStep,
           icon: WIconNext,
-          onClick: () => (draft.trim() ? plan(isTomorrow ? 'tomorrow' : 'now') : focusField()),
+          onClick: () => (draft.trim() ? plan('now') : focusField()),
         },
         s: speech.supported ? { label: speech.listening ? t.listening : t.voice, icon: WIconVoice, onClick: speech.toggle, pressed: speech.listening } : null,
       };
@@ -639,7 +675,7 @@ export default function FocalPointApp() {
     if (current) menuItems.push([t.backToFocus, () => leave(() => openPanel('main'))]);
     if (seq) menuItems.push([t.todaysSteps, () => { setStepsOpen(true); openPanel('main'); }]);
     menuItems.push([t.addTasks, () => go('add')]);
-    menuItems.push([t.prepareTomorrow, () => go('tomorrow')]);
+    menuItems.push([t.scheduleLater, () => go('tomorrow')]);
     menuItems.push([t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }]);
     menuItems.push([t.yourPace, () => go('settings')]);
     if (auth.enabled) menuItems.push([auth.email ? t.account : t.saveProgress, () => { setLinkSent(false); go('account'); }]);
@@ -661,7 +697,7 @@ export default function FocalPointApp() {
 
   return (
     <div
-      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}`}
+      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}${regrow === 'out' ? ' is-fading' : ''}`}
       style={{ '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as React.CSSProperties}
     >
       <svg className="grain" aria-hidden>
@@ -710,6 +746,7 @@ export default function FocalPointApp() {
         ring={panel === 'main' && current && phase === 'idle' && !overlay && !busy ? (timer.status === 'idle' ? 1 : timer.status === 'finished' ? 0 : fractionLeft) : null}
         ringDim={timer.status === 'idle'}
         wheel={ready ? wheel : null}>
+        {centerFlash.node}
         {hydrated && (
           <div className="swap" key={contentKey}>
             {renderPlanet()}
@@ -738,11 +775,6 @@ export default function FocalPointApp() {
         })()
       )}
 
-      {firstVisit && panel === 'main' && (
-        <div className="below">
-          <Pill label={t.begin} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => dispatch({ type: 'introSeen' })} />
-        </div>
-      )}
 
       {menuOpen && (
         <section className={`layer menu-layer on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="menu-title">
@@ -834,6 +866,25 @@ export default function FocalPointApp() {
             setCanPrompt(false);
           }}
           onClose={() => setInstallOpen(false)}
+        />
+      )}
+
+      {laterOpen && (
+        <LaterLayer
+          t={t}
+          lang={lang}
+          value={draft}
+          onChange={setDraft}
+          speech={speech}
+          breakdown={breakLater}
+          onSave={(forDate, at, steps) => {
+            dispatch({ type: 'saveTomorrow', forDate, at, actions: toActions(steps.map((title) => ({ title, minutes: 5 }))) });
+            setDraft('');
+            leave(() => openPanel('main'));
+            setTimeout(() => say(t.laterSaved(whenLabel(forDate, at))), 1900);
+          }}
+          onClose={() => leave(() => openPanel('main'))}
+          leaving={leaving}
         />
       )}
 

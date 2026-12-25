@@ -32,6 +32,8 @@ export type TimerState = {
 
 export type TomorrowPlan = {
   forDate: string; // YYYY-MM-DD
+  /** HH:MM, local. The plan is ready from this time on that day. Missing = from the start of the day. */
+  at?: string;
   actions: Action[];
 };
 
