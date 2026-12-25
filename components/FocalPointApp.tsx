@@ -426,8 +426,15 @@ export default function FocalPointApp() {
     if (firstVisit && panel === 'main') {
       return (
         <>
-          <h1 className="title-lg">{t.introTitle}</h1>
+          <h1 className="title-lg intro-title">
+            <span className="intro-name" dir="ltr">{t.introName}</span>
+            {t.introTitle}
+          </h1>
           <p className="body">{t.introBody}</p>
+          <p className="body">
+            <bdi>Focal Point</bdi>
+            {t.introBody2.replace('Focal Point', '')}
+          </p>
           <div className="row intro-cta">
             <Pill label={t.begin} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => dispatch({ type: 'introSeen' })} />
           </div>

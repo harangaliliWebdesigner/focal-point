@@ -827,6 +827,11 @@ input, textarea, select { font-size: max(16px, 1em); }
 /* the menu, on the filled planet */
 .menu-layer { display: flex; flex-direction: column; }
 .menu-layer .layer-head { padding-top: max(84px, calc(env(safe-area-inset-top) + 40px)); }
+/* menu items: centred both ways in the space between the title and the round button */
+.menu-layer { padding-bottom: 150px; }
+.menu-layer .menu-list { margin: auto; padding: 0 20px; align-items: center; }
+.menu-layer .menu-list li { width: 100%; }
+.menu-layer .menu-list button { justify-content: center; text-align: center; }
 .menu-list { list-style: none; margin: 26px auto 0; padding: 0 20px; width: 100%; max-width: 420px; display: flex; flex-direction: column; }
 
 .menu-list button {
@@ -932,3 +937,6 @@ input, textarea, select { font-size: max(16px, 1em); }
 }
 .planet.is-fill .planet-breath { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .planet-breath { animation: none; } }
+
+.intro-title { display: flex; flex-direction: column; align-items: center; }
+.intro-name { font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-bottom: 6px; }
