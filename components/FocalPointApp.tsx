@@ -667,6 +667,7 @@ export default function FocalPointApp() {
           label: panel === 'add' ? t.add : t.toFirstStep,
           icon: WIconNext,
           onClick: () => (draft.trim() ? plan('now') : focusField()),
+          attention: !!draft.trim(),
         },
         s: speech.supported ? { label: speech.listening ? t.listening : t.voice, icon: WIconVoice, onClick: speech.toggle, pressed: speech.listening } : null,
       };

@@ -11,6 +11,8 @@ export type WheelButton = {
   /** Size of the icon in the button (the drawings differ a little in weight). */
   size?: number;
   pressed?: boolean;
+  /** Draws the eye: the icon swells softly, e.g. the forward arrow once there is something to send. */
+  attention?: boolean;
 };
 
 /**
@@ -73,7 +75,7 @@ export default function Wheel({ n, w, e, s }: Props) {
       <button
         key={pos}
         type="button"
-        className={`wheel-btn is-${pos}${b.pressed ? ' is-pressed' : ''}`}
+        className={`wheel-btn is-${pos}${b.pressed ? ' is-pressed' : ''}${b.attention ? ' is-attn' : ''}`}
         aria-label={b.label}
         aria-pressed={b.pressed}
         onClick={() => {
