@@ -715,7 +715,7 @@ button:disabled { cursor: default; }
   flex: 1; min-width: 0; text-align: start; border: 0; background: none; padding: 8px 4px;
   font-size: 15px; line-height: 1.35; overflow-wrap: anywhere;
 }
-.step-input { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid rgba(29, 26, 23, 0.3); background: none; padding: 8px 4px; font-size: 16px; outline: none; }
+.step-input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font-family: inherit; padding: 8px 4px; font-size: 16px; outline: none; }
 .step-del { width: 36px; height: 40px; flex: none; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 12px; opacity: 0.7; }
 .step-del:hover { opacity: 1; }
 .steps-more { text-align: center; margin-top: 14px; padding: 0 24px; }
@@ -822,7 +822,9 @@ input, textarea, select { font-size: max(16px, 1em); }
 .steps-list .step-mark, .steps-list .step-grip, .steps-list .step-del { width: 44px; height: 44px; color: var(--ink); opacity: 1; }
 .steps-list .step-title { font-size: 16px; line-height: 22px; padding: 8px 2px; color: inherit; }
 .steps-list .step.is-done .step-title { text-decoration-color: rgba(51, 54, 95, 0.6); }
-.steps-list .step-input { border-bottom-color: rgba(38, 34, 29, 0.45); margin-inline-end: 12px; }
+.steps-list .step-input { margin-inline-end: 12px; }
+/* a step being reworded: the row itself lights up instead of an underline */
+.on-fill .steps-list .step:has(.step-input) { background: rgba(233, 237, 255, 0.62); }
 .on-fill .steps-list .step.step-new { background: rgba(233, 237, 255, 0.62); }
 .steps .layer-sub { color: var(--ink); font-size: 15px; line-height: 21px; max-width: 300px; text-wrap: balance; }
 
