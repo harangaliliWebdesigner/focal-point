@@ -1003,3 +1003,41 @@ input, textarea, select { font-size: max(16px, 1em); }
 /* the whole planet turns like a click wheel (time before and during a focus interval) */
 .planet.can-turn { touch-action: none; }
 .planet-dial .dial-hit, .planet-dial .dial-hit.is-handle { pointer-events: none; }
+
+/* full-screen layers: once the planet has filled the screen, its colour lifts to a lighter tone;
+   on the way back it dims first, then the planet shrinks */
+.planet-bright {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.3) 55%, rgba(255, 255, 255, 0) 100%);
+  transition: opacity 0.4s ease;
+}
+.app.is-filled .planet-bright { opacity: 1; transition: opacity 0.9s ease 1.05s; }
+.app.is-filled.is-leaving .planet-bright { opacity: 0; transition: none; animation: brightOut 0.4s ease both; }
+@keyframes brightOut { from { opacity: 1; } to { opacity: 0; } }
+/* on the lighter colour the round controls are drawn in ink */
+.layer.on-fill .layer-btn { color: var(--ink); }
+
+/* menu rows: a small geometric icon before each label */
+.menu-layer .menu-list button { justify-content: flex-start; gap: 16px; width: 280px; min-height: 52px; padding: 0 22px; font-size: 19px; }
+.menu-layer .menu-list li { display: flex; justify-content: center; }
+.menu-list .menu-ic { width: 24px; height: 24px; opacity: 1; }
+
+/* the link from Schedule for later to Coming up */
+.later-coming { font-size: 15px; line-height: 20px; color: var(--ink); min-height: 44px; }
+
+/* coming up: scheduled streaks */
+.coming-layer { padding-bottom: 200px; }
+.coming-layer .layer-head { padding-top: max(84px, calc(env(safe-area-inset-top) + 40px)); }
+.coming-layer .layer-sub { color: var(--ink); max-width: 300px; text-wrap: balance; }
+.coming-list { list-style: none; margin: 26px auto 0; padding: 0 20px; max-width: 440px; display: flex; flex-direction: column; gap: 10px; }
+.coming-item { display: flex; align-items: center; gap: 4px; padding: 12px 6px 12px 18px; border-radius: 24px; background: rgba(233, 237, 255, 0.55); animation: fadeUp 0.5s ease both; }
+[dir='rtl'] .coming-item { padding: 12px 18px 12px 6px; }
+.coming-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.coming-when { font-family: var(--mono); font-size: 12px; line-height: 16px; letter-spacing: 0.03em; color: var(--ink-2); }
+[dir='rtl'] .coming-when { font-family: var(--font); font-size: 13px; letter-spacing: 0; }
+.coming-first { font-size: 17px; line-height: 23px; font-weight: 500; color: var(--ink); }
+.coming-count { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.coming-btn { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); display: grid; place-items: center; }
+.coming-btn:active { scale: 0.92; }
+.coming-empty { margin: 40px auto 0; text-align: center; font-size: 16px; color: var(--ink); }
+.coming-new { display: inline-flex; align-items: center; gap: 10px; }

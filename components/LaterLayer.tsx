@@ -17,6 +17,9 @@ type Props = {
   onSave: (forDate: string, at: string, steps: string[]) => void;
   onClose: () => void;
   leaving?: boolean;
+  /** Link to the list of scheduled streaks. */
+  comingUpLabel: string;
+  onComingUp: () => void;
 };
 
 const z = (n: number) => String(n).padStart(2, '0');
@@ -26,7 +29,7 @@ const dateOf = (d: Date) => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.get
  * Schedule for later, on the full-screen planet: pick when, say or write what,
  * see the steps it becomes, and save. At that time the first step waits on the planet.
  */
-export default function LaterLayer({ t, lang, value, onChange, speech, breakdown, onSave, onClose, leaving }: Props) {
+export default function LaterLayer({ t, lang, value, onChange, speech, breakdown, onSave, onClose, leaving, comingUpLabel, onComingUp }: Props) {
   const [date, setDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 1);
@@ -112,6 +115,9 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
       {node}
       <div className="layer-head">
         <h1 id="later-title" className="layer-title">{t.laterTitle}</h1>
+        <button type="button" className="text-link later-coming" onClick={onComingUp}>
+          {comingUpLabel}
+        </button>
       </div>
 
       <div className="later-body">

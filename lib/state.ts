@@ -39,6 +39,7 @@ export const freshData = (introSeen = false): AppData => ({
   artworkCount: 1,
   collection: [],
   tomorrow: null,
+  plans: [],
   prefs: { minutes: 5 },
   timer: idleTimer(5),
   lastReveal: null,
@@ -50,7 +51,14 @@ export function loadData(): AppData {
     if (!raw) return freshData();
     const parsed = JSON.parse(raw) as AppData;
     if (parsed?.version !== 1) return freshData();
-    return withPainting({ ...freshData(), ...parsed });
+    const d = withPainting({ ...freshData(), ...parsed });
+    // one saved plan (older versions) → the list of scheduled streaks
+    if (d.tomorrow) {
+      d.plans = [...(d.plans ?? []), { ...d.tomorrow, id: d.tomorrow.id ?? uid() }];
+      d.tomorrow = null;
+    }
+    d.plans = d.plans ?? [];
+    return d;
   } catch {
     return freshData();
   }
@@ -132,7 +140,8 @@ export type Act =
   | { type: 'clearReveal' }
   | { type: 'setMinutes'; minutes: number }
   | { type: 'saveTomorrow'; forDate: string; at?: string; actions: Action[] }
-  | { type: 'activateTomorrow' }
+  | { type: 'deletePlan'; id: string }
+  | { type: 'activateTomorrow'; id?: string }
   | { type: 'reorder'; ids: string[] }
   | { type: 'editAction'; id: string; title: string }
   | { type: 'deleteAction'; id: string }
@@ -248,17 +257,20 @@ export function reducer(s: AppData, a: Act): AppData {
     }
 
     case 'saveTomorrow': {
-      const same = s.tomorrow && s.tomorrow.forDate === a.forDate;
-      const existing = same ? s.tomorrow!.actions : [];
-      // two plans for one day: the earlier time wins, so nothing waits longer than it was meant to
-      const at = same && s.tomorrow!.at && a.at ? (s.tomorrow!.at < a.at ? s.tomorrow!.at : a.at) : a.at;
-      return { ...s, tomorrow: { forDate: a.forDate, at, actions: [...existing, ...a.actions] } };
+      const plan = { id: uid(), forDate: a.forDate, at: a.at, actions: a.actions };
+      const plans = [...(s.plans ?? []), plan].sort((x, y) => planKey(x).localeCompare(planKey(y)));
+      return { ...s, tomorrow: null, plans };
     }
 
+    case 'deletePlan':
+      return { ...s, plans: (s.plans ?? []).filter((p) => p.id !== a.id) };
+
+    // a scheduled streak becomes today's: by id (Coming up → Start now), or the first one that is due
     case 'activateTomorrow': {
-      if (!s.tomorrow) return s;
-      const next = reducer({ ...s, tomorrow: null }, { type: 'addActions', actions: s.tomorrow.actions });
-      return next;
+      const plans = s.plans ?? [];
+      const plan = a.id ? plans.find((p) => p.id === a.id) : plans.find((p) => planDue(p));
+      if (!plan) return s;
+      return reducer({ ...s, tomorrow: null, plans: plans.filter((p) => p !== plan) }, { type: 'addActions', actions: plan.actions });
     }
 
     // Streak screen: the user reorders, rewords or removes the steps that are still ahead.
@@ -337,4 +349,12 @@ export const tomorrowDate = () => {
   const d = new Date();
   d.setDate(d.getDate() + 1);
   return localDate(d);
+};
+
+/** Sort key and due check for scheduled streaks (local date + HH:MM). */
+export const planKey = (p: { forDate: string; at?: string }) => `${p.forDate}T${p.at ?? '00:00'}`;
+export const planDue = (p: { forDate: string; at?: string; actions: unknown[] }, now = new Date()) => {
+  if (!p.actions.length) return false;
+  const z = (n: number) => String(n).padStart(2, '0');
+  return planKey(p) <= `${localDate(now)}T${z(now.getHours())}:${z(now.getMinutes())}`;
 };

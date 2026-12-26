@@ -31,6 +31,7 @@ export type TimerState = {
 };
 
 export type TomorrowPlan = {
+  id?: string;
   forDate: string; // YYYY-MM-DD
   /** HH:MM, local. The plan is ready from this time on that day. Missing = from the start of the day. */
   at?: string;
@@ -51,7 +52,10 @@ export type AppData = {
   artwork: Artwork;
   artworkCount: number;
   collection: Artwork[];
+  /** Old single plan (kept so older saved data loads; moved into `plans` on load). */
   tomorrow: TomorrowPlan | null;
+  /** Scheduled streaks, each waiting for its day and time. */
+  plans?: TomorrowPlan[];
   prefs: { minutes: number };
   timer: TimerState;
   lastReveal: RevealEvent | null;

@@ -5,7 +5,7 @@ import { decompose } from '@/lib/decompose';
 import { useNow, useSpeech, useWakeLock } from '@/lib/hooks';
 import { DICTS, LANG_KEY, Lang, initialLang } from '@/lib/i18n';
 import { PALETTES, Palette, rgba, timerPalette } from '@/lib/palette';
-import { freshData, loadData, localDate, rootReducer, saveData, toActions, tomorrowDate } from '@/lib/state';
+import { freshData, loadData, planDue, rootReducer, saveData, toActions, tomorrowDate } from '@/lib/state';
 import { Who, beacon, getCode, pull, push } from '@/lib/sync';
 import { useAuth } from '@/lib/auth';
 import { BillingStatus, billingUI, fetchStatus, linkAccount, openCheckout } from '@/lib/billing';
@@ -23,11 +23,13 @@ import { DEG_PER_MINUTE, MINUTE_STEPS } from '@/lib/dial';
 import LaterLayer from './LaterLayer';
 import {
   WIconBack, WIconDone, WIconFocus, WIconLater, WIconMenu, WIconNext, WIconPause, WIconPlay, WIconSplit, WIconTasks, WIconVoice,
+  BIconAccount, BIconAdd, BIconClear, BIconComing, BIconFocus, BIconGallery, BIconInstall, BIconLang, BIconLater, BIconPace, BIconSplit, BIconSteps,
 } from './Icons';
+import ComingUpLayer from './ComingUpLayer';
 import StepsLayer from './StepsLayer';
 import InstallLayer from './InstallLayer';
 
-type Panel = 'main' | 'menu' | 'add' | 'tomorrow' | 'settings' | 'account' | 'plus';
+type Panel = 'main' | 'menu' | 'add' | 'tomorrow' | 'planned' | 'settings' | 'account' | 'plus';
 type Busy = null | 'plan' | 'stuck' | 'tomorrow';
 type Boot = 'dot' | 'wipe' | 'grow' | 'done';
 
@@ -101,7 +103,8 @@ export default function FocalPointApp() {
     setLeaving(true);
     const wide = window.matchMedia('(min-width: 700px)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (wide) {
-      setRegrow('out');
+      // the layer fades and the colour dims back first, then the planet fades to paper
+      setTimeout(() => setRegrow('out'), 400);
       setTimeout(() => {
         after();
         setLeaving(false);
@@ -111,7 +114,7 @@ export default function FocalPointApp() {
         requestAnimationFrame(() => requestAnimationFrame(() => setRegrow('point')));
         setTimeout(() => setRegrow(null), 900);
         setTimeout(() => setSettling(false), 900 + 1800);
-      }, 520);
+      }, 400 + 520);
       return;
     }
     setTimeout(() => {
@@ -272,7 +275,7 @@ export default function FocalPointApp() {
   const running = timer.status === 'running';
   const now = useNow(running);
   // a plan scheduled for a time today wakes up on its own: check the clock every half minute
-  const clockNow = new Date(useNow(!!data.tomorrow, 30_000));
+  const clockNow = new Date(useNow(!!data.plans?.length, 30_000));
   const remainingMs =
     timer.status === 'running' && timer.endsAt ? Math.max(0, timer.endsAt - now) : timer.status === 'finished' ? 0 : timer.remainingMs;
 
@@ -292,11 +295,9 @@ export default function FocalPointApp() {
   // ───────── derived
   const seq = data.sequence;
   const current = seq ? seq.actions[seq.index] : null;
-  const tomorrowReady =
-    !!data.tomorrow &&
-    data.tomorrow.actions.length > 0 &&
-    (data.tomorrow.forDate < localDate() ||
-      (data.tomorrow.forDate === localDate() && (!data.tomorrow.at || data.tomorrow.at <= `${String(clockNow.getHours()).padStart(2, '0')}:${String(clockNow.getMinutes()).padStart(2, '0')}`)));
+  // the first scheduled streak whose time has come waits on the planet
+  const duePlan = (data.plans ?? []).find((p) => planDue(p, clockNow)) ?? null;
+  const tomorrowReady = !!duePlan;
   const fractionLeft = timer.durationMs ? remainingMs / timer.durationMs : 1;
   const firstVisit = hydrated && !data.introSeen;
 
@@ -409,18 +410,19 @@ export default function FocalPointApp() {
     else if (timer.status !== 'idle') palette = timerPalette(fractionLeft);
   } else if (panel === 'main' && !current && tomorrowReady) palette = PALETTES.amber;
   // Full-screen layers always sit on the blue planet: its core is what keeps their light text at AA.
-  if (data.lastReveal || collectionOpen || (stepsOpen && !!seq) || panel === 'menu' || panel === 'tomorrow') palette = PALETTES.blue;
+  if (data.lastReveal || collectionOpen || (stepsOpen && !!seq) || panel === 'menu' || panel === 'tomorrow' || panel === 'planned') palette = PALETTES.blue;
   const tint = palette[2];
 
   const showReveal = !!data.lastReveal;
   const freePlan = !!billing && billing.enabled && billing.plan === 'free';
   const menuOpen = panel === 'menu' && !busy;
   const laterOpen = panel === 'tomorrow';
-  const filled = showReveal || collectionOpen || (stepsOpen && !!seq) || menuOpen || laterOpen;
+  const plannedOpen = panel === 'planned';
+  const filled = showReveal || collectionOpen || (stepsOpen && !!seq) || menuOpen || laterOpen || plannedOpen;
   const planetStage: PlanetStage =
     boot === 'dot' || boot === 'wipe' ? 'dot' : regrow === 'seed' ? 'seed' : regrow === 'point' ? 'point' : filled ? 'fill' : installOpen ? 'away' : 'full';
 
-  const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) || menuOpen || laterOpen;
+  const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) || menuOpen || laterOpen || plannedOpen;
   const inFocus = timer.status === 'running' || timer.status === 'paused';
 
   // ───────── what lives inside the planet
@@ -574,7 +576,7 @@ export default function FocalPointApp() {
     }
 
     // schedule for later lives on its own full-screen layer
-    if (panel === 'tomorrow') return null;
+    if (panel === 'tomorrow' || panel === 'planned') return null;
 
     if (panel === 'add' || (!current && !tomorrowReady)) {
       const heading = panel === 'add' ? t.whatElse : t.whatNeeds;
@@ -631,7 +633,7 @@ export default function FocalPointApp() {
     return (
       <>
         <div className="kicker">{t.firstReady}</div>
-        <h1 className="title" dir="auto">{data.tomorrow!.actions[0].title}</h1>
+        <h1 className="title" dir="auto">{duePlan!.actions[0].title}</h1>
       </>
     );
   };
@@ -676,25 +678,27 @@ export default function FocalPointApp() {
   }
 
   // ───────── the menu (on the full-screen planet, like Today's steps)
-  const menuItems: [string, () => void, boolean?][] = [];
+  type MenuItem = [string, () => void, boolean, (p: { size?: number }) => React.JSX.Element];
+  const menuItems: MenuItem[] = [];
   if (menuOpen) {
     const go = (p: Panel) => leave(() => openPanel(p));
-    if (current) menuItems.push([t.backToFocus, () => leave(() => openPanel('main'))]);
-    if (seq) menuItems.push([t.todaysSteps, () => { setStepsOpen(true); openPanel('main'); }]);
-    menuItems.push([t.addTasks, () => go('add')]);
-    menuItems.push([t.scheduleLater, () => go('tomorrow')]);
-    menuItems.push([t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }]);
-    menuItems.push([t.yourPace, () => go('settings')]);
-    if (auth.enabled) menuItems.push([auth.email ? t.account : t.saveProgress, () => { setLinkSent(false); go('account'); }]);
-    else if (billingUI) menuItems.push([t.plusName, () => leave(() => showPlus(null))]);
-    if (!installed) menuItems.push([t.installApp, () => leave(() => { setInstallOpen(true); openPanel('main'); })]);
+    const add = (label: string, fn: () => void, icon: MenuItem[3], warn = false) => menuItems.push([label, fn, warn, icon]);
+    if (current) add(t.backToFocus, () => leave(() => openPanel('main')), BIconFocus);
+    if (seq) add(t.todaysSteps, () => { setStepsOpen(true); openPanel('main'); }, BIconSteps);
+    if (current) add(t.splitSmaller, () => leave(() => { openPanel('main'); stuck(); }), BIconSplit);
+    add(t.addTasks, () => go('add'), BIconAdd);
+    add(t.scheduleLater, () => openPanel('tomorrow'), BIconLater);
+    add(t.comingUp, () => openPanel('planned'), BIconComing);
+    add(t.artworkCollection, () => { setCollectionOpen(true); openPanel('main'); }, BIconGallery);
+    add(t.yourPace, () => go('settings'), BIconPace);
+    if (auth.enabled) add(auth.email ? t.account : t.saveProgress, () => { setLinkSent(false); go('account'); }, BIconAccount);
+    else if (billingUI) add(t.plusName, () => leave(() => showPlus(null)), BIconAccount);
+    if (!installed) add(t.installApp, () => leave(() => { setInstallOpen(true); openPanel('main'); }), BIconInstall);
     if (current || data.backlog.length)
-      menuItems.push(
-        confirm === 'clear'
-          ? [t.clearAllQ, () => leave(() => { dispatch({ type: 'clearTasks' }); openPanel('main'); }), true]
-          : [t.startOver, () => setConfirm('clear')],
-      );
-    menuItems.push([t.switchLang, () => switchLang()]);
+      confirm === 'clear'
+        ? add(t.clearAllQ, () => leave(() => { dispatch({ type: 'clearTasks' }); openPanel('main'); }), BIconClear, true)
+        : add(t.startOver, () => setConfirm('clear'), BIconClear);
+    add(t.switchLang, () => switchLang(), BIconLang);
   }
   const layerFlash = useFlash();
   // the × beside the progress dots asks once, then ends the streak; it forgets the question after a few seconds
@@ -712,7 +716,7 @@ export default function FocalPointApp() {
 
   return (
     <div
-      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}${regrow === 'out' ? ' is-fading' : ''}`}
+      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}${regrow === 'out' ? ' is-fading' : ''}${leaving ? ' is-leaving' : ''}`}
       style={{ '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as React.CSSProperties}
     >
       <svg className="grain" aria-hidden>
@@ -854,9 +858,10 @@ export default function FocalPointApp() {
             <h1 id="menu-title" className="layer-title">{t.menu}</h1>
           </div>
           <ul className="menu-list">
-            {menuItems.map(([label, fn, warn]) => (
+            {menuItems.map(([label, fn, warn, Icon]) => (
               <li key={label}>
                 <button type="button" className={warn ? 'is-warn' : ''} onClick={fn}>
+                  <span className="menu-ic"><Icon size={22} /></span>
                   <span>{label}</span>
                 </button>
               </li>
@@ -940,6 +945,8 @@ export default function FocalPointApp() {
       {laterOpen && (
         <LaterLayer
           t={t}
+          comingUpLabel={t.comingUpLink(data.plans?.length ?? 0)}
+          onComingUp={() => openPanel('planned')}
           lang={lang}
           value={draft}
           onChange={setDraft}
@@ -951,6 +958,19 @@ export default function FocalPointApp() {
             leave(() => openPanel('main'));
             setTimeout(() => say(t.laterSaved(whenLabel(forDate, at))), 1900);
           }}
+          onClose={() => leave(() => openPanel('main'))}
+          leaving={leaving}
+        />
+      )}
+
+      {plannedOpen && (
+        <ComingUpLayer
+          t={t}
+          lang={lang}
+          plans={data.plans ?? []}
+          onStart={(id) => leave(() => { dispatch({ type: 'activateTomorrow', id }); openPanel('main'); })}
+          onRemove={(id) => dispatch({ type: 'deletePlan', id })}
+          onSchedule={() => openPanel('tomorrow')}
           onClose={() => leave(() => openPanel('main'))}
           leaving={leaving}
         />

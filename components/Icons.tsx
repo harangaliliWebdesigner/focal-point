@@ -97,3 +97,51 @@ export const WIconAdd = ({ size = 31, stroke = 2.4 }: W) => (
 export const WIconFocus = ({ size = 32, stroke = 2.3 }: W) => (
   <svg {...wheel(size, stroke)}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" /></svg>
 );
+
+/* ───────── menu icons: Bauhaus-like geometry — circle, square, triangle, half-circle ───────── */
+type B = { size?: number };
+const bh = (size = 24) => ({
+  width: size,
+  height: size,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.6,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+  style: { flex: 'none' as const },
+});
+/** back to focus: a point inside a circle */
+export const BIconFocus = ({ size }: B) => <svg {...bh(size)}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" /></svg>;
+/** today's steps: three points, one filled */
+export const BIconSteps = ({ size }: B) => (
+  <svg {...bh(size)}><circle cx="12" cy="5" r="2.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="2.6" /><circle cx="12" cy="19" r="2.6" /></svg>
+);
+/** add tasks: a square with a cross */
+export const BIconAdd = ({ size }: B) => <svg {...bh(size)}><rect x="4" y="4" width="16" height="16" /><path d="M12 8v8M8 12h8" /></svg>;
+/** schedule for later: a half-sun rising over a line */
+export const BIconLater = ({ size }: B) => <svg {...bh(size)}><path d="M5 16a7 7 0 0 1 14 0Z" fill="currentColor" stroke="none" /><path d="M3 19.5h18" /></svg>;
+/** coming up: a quarter circle and a square, side by side */
+export const BIconComing = ({ size }: B) => (
+  <svg {...bh(size)}><path d="M3.5 20V10a8 8 0 0 1 8 8v2Z" fill="currentColor" stroke="none" /><rect x="13.5" y="12" width="7" height="8" /></svg>
+);
+/** split into smaller steps: one circle and two small ones */
+export const BIconSplit = ({ size }: B) => (
+  <svg {...bh(size)}><circle cx="8" cy="12" r="5" /><circle cx="17" cy="8" r="2.4" fill="currentColor" stroke="none" /><circle cx="17" cy="16" r="2.4" fill="currentColor" stroke="none" /></svg>
+);
+/** gallery: a frame holding a circle and a triangle */
+export const BIconGallery = ({ size }: B) => (
+  <svg {...bh(size)}><rect x="3.5" y="4.5" width="17" height="15" /><circle cx="9" cy="10" r="2.2" fill="currentColor" stroke="none" /><path d="M7 19.5l6-7 7.5 7" /></svg>
+);
+/** your pace: a triangle */
+export const BIconPace = ({ size }: B) => <svg {...bh(size)}><path d="M12 4l8.5 15h-17Z" /><path d="M12 11.5l3.6 6.3H8.4Z" fill="currentColor" stroke="none" /></svg>;
+/** account: a circle over a half-circle */
+export const BIconAccount = ({ size }: B) => <svg {...bh(size)}><circle cx="12" cy="8" r="3.6" fill="currentColor" stroke="none" /><path d="M5 20a7 7 0 0 1 14 0Z" /></svg>;
+/** install: a tall rectangle with a point */
+export const BIconInstall = ({ size }: B) => <svg {...bh(size)}><rect x="7" y="3" width="10" height="18" rx="1" /><circle cx="12" cy="17" r="1.5" fill="currentColor" stroke="none" /></svg>;
+/** language: two half-circles facing each other */
+export const BIconLang = ({ size }: B) => (
+  <svg {...bh(size)}><path d="M11 4a8 8 0 0 0 0 16Z" fill="currentColor" stroke="none" /><path d="M13 4a8 8 0 0 1 0 16Z" /></svg>
+);
+/** start over: a square turned on its corner, crossed */
+export const BIconClear = ({ size }: B) => <svg {...bh(size)}><path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12Z" /><path d="M9.5 9.5l5 5M14.5 9.5l-5 5" /></svg>;
