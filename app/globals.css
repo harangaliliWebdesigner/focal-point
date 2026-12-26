@@ -991,3 +991,11 @@ input, textarea, select { font-size: max(16px, 1em); }
 .dots-end:hover { color: var(--ink); }
 .dots-end.is-asking { background: var(--cream); color: var(--ink); box-shadow: 0 4px 14px -8px rgba(40, 28, 16, 0.4); }
 .dots-end-q { white-space: nowrap; }
+
+/* start of a streak: the play button shimmers softly until it is pressed */
+.wheel-btn.is-hint svg { animation: playHint 2.6s ease-in-out infinite; }
+@keyframes playHint {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(233, 237, 255, 0.9)); }
+  50% { opacity: 0.55; filter: drop-shadow(0 0 2px rgba(233, 237, 255, 0.4)); }
+}
+@media (prefers-reduced-motion: reduce) { .wheel-btn.is-hint svg { animation: none; } }

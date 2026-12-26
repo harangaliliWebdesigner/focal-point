@@ -15,6 +15,8 @@ export type WheelButton = {
   attention?: boolean;
   /** No big icon on press (e.g. Done, which has its own moment). */
   quiet?: boolean;
+  /** A soft, slow shimmer that says "tap here to begin" (the play button at the start of a streak). */
+  hint?: boolean;
 };
 
 /**
@@ -77,7 +79,7 @@ export default function Wheel({ n, w, e, s }: Props) {
       <button
         key={pos}
         type="button"
-        className={`wheel-btn is-${pos}${b.pressed ? ' is-pressed' : ''}${b.attention ? ' is-attn' : ''}`}
+        className={`wheel-btn is-${pos}${b.pressed ? ' is-pressed' : ''}${b.attention ? ' is-attn' : ''}${b.hint ? ' is-hint' : ''}`}
         aria-label={b.label}
         aria-pressed={b.pressed}
         onClick={() => {
