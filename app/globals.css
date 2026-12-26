@@ -870,16 +870,26 @@ input, textarea, select { font-size: max(16px, 1em); }
 
 /* the small en / he picker on the first screen */
 .lang-pick {
-  position: absolute; inset-inline-end: 4px; top: 0; height: 44px;
-  display: flex; align-items: center; gap: 2px;
+  position: fixed; z-index: 10; left: 50%; translate: -50% 0;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px));
+  display: flex; align-items: center; direction: ltr;
+  opacity: 0; transition: opacity 0.9s ease;
 }
+.app.is-ready .lang-pick { opacity: 1; }
 .lang-pick button {
-  min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; border-radius: 999px;
-  font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.05em; color: var(--muted);
+  height: 44px; padding: 0 12px; border: 0; background: none; border-radius: 22px; color: var(--muted);
+  font-family: var(--font); font-size: 14px; font-weight: 500; white-space: nowrap;
 }
-.lang-pick button[lang='he'] { font-family: 'IBM Plex Sans Hebrew', var(--font); font-size: 14px; letter-spacing: 0; }
-.lang-pick button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
 .lang-pick button:hover { color: var(--ink); }
+.lang-pick .lang-current { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); min-width: 44px; justify-content: center; }
+.lang-pick .lang-current[lang='en'] { font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; }
+.lang-pick button[lang='he'] { font-family: 'IBM Plex Sans Hebrew', var(--font); }
+.lang-chev { transition: transform 0.35s ease; }
+.lang-pick.is-open .lang-chev { transform: rotate(180deg); }
+/* the other language slides out to the side */
+.lang-more { display: flex; overflow: hidden; max-width: 0; opacity: 0; transition: max-width 0.4s var(--ease-soft, ease), opacity 0.3s ease; }
+.lang-pick.is-open .lang-more { max-width: 160px; opacity: 1; }
+.lang-pick.is-open { background: var(--cream); border-radius: 22px; box-shadow: 0 6px 18px -10px rgba(40, 28, 16, 0.35); }
 
 /* first screen: Begin sits inside the planet, under the words */
 .intro-cta { margin-top: 18px; }

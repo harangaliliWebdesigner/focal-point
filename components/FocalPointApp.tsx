@@ -699,6 +699,7 @@ export default function FocalPointApp() {
   const layerFlash = useFlash();
   // the × beside the progress dots asks once, then ends the streak; it forgets the question after a few seconds
   const [endAsk, setEndAsk] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   useEffect(() => {
     if (!endAsk) return;
     const id = setTimeout(() => setEndAsk(false), 3500);
@@ -739,14 +740,33 @@ export default function FocalPointApp() {
           <span className="brand-dot" />
           focal point
         </button>
-        {/* the first screen: a small language picker */}
-        {(firstVisit || isCapture) && panel === 'main' && !overlay && (
-          <div className="lang-pick" role="group" aria-label="Language · שפה">
-            <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => switchLang('en')}>EN</button>
-            <button type="button" lang="he" aria-pressed={lang === 'he'} onClick={() => switchLang('he')}>עב</button>
-          </div>
-        )}
       </header>
+
+      {/* the first screens: a small language picker at the bottom centre; it opens sideways */}
+      {(firstVisit || isCapture) && panel === 'main' && !overlay && (
+        <div className={`lang-pick${langOpen ? ' is-open' : ''}`} role="group" aria-label="Language · שפה">
+          <button type="button" className="lang-current" lang={lang} aria-expanded={langOpen} onClick={() => setLangOpen(!langOpen)}>
+            {lang === 'en' ? 'EN' : 'עב'}
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="lang-chev"><path d="M3.5 2L6.5 5L3.5 8" /></svg>
+          </button>
+          <div className="lang-more" aria-hidden={!langOpen}>
+            {(['en', 'he'] as const).filter((l) => l !== lang).map((l) => (
+              <button
+                key={l}
+                type="button"
+                lang={l}
+                tabIndex={langOpen ? 0 : -1}
+                onClick={() => {
+                  setLangOpen(false);
+                  switchLang(l);
+                }}
+              >
+                {l === 'en' ? 'English' : 'עברית'}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
 
       <Planet
