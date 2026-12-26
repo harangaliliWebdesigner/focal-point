@@ -71,28 +71,38 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
 
   const STEPS = dial?.steps ?? DIAL_STEPS;
   const DEG = dial?.degPerStep ?? DEG_PER_STEP;
-  const angleAt = (e: React.PointerEvent) => {
-    const box = (e.currentTarget as SVGElement).closest('.planet')!.getBoundingClientRect();
-    return (Math.atan2(e.clientY - (box.top + box.height / 2), e.clientX - (box.left + box.width / 2)) * 180) / Math.PI;
+  // Turning: like a click wheel, a circular swipe anywhere on the planet changes the time.
+  // A press only becomes a turn once the finger has moved a little, so taps on the buttons and
+  // on the task still work; the click that ends a turn is swallowed.
+  const angleAt = (x: number, y: number) => {
+    const box = self.current!.getBoundingClientRect();
+    return (Math.atan2(y - (box.top + box.height / 2), x - (box.left + box.width / 2)) * 180) / Math.PI;
   };
-  const onDialDown = (e: React.PointerEvent<SVGCircleElement>) => {
-    if (!dial) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const a = angleAt(e);
-    const base = nearestStep(dial.minutes, STEPS);
-    drag.current = { last: a, acc: 0, base, step: base };
-    setDialing({ step: base, angle: a });
+  const press = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swallow = useRef(false);
+  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dial || stage !== 'full' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    press.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
-  const onDialMove = (e: React.PointerEvent<SVGCircleElement>) => {
-    const d = drag.current;
-    if (!d || !dial) return;
-    const a = angleAt(e);
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = press.current;
+    if (!dial || !p || p.id !== e.pointerId) return;
+    const a = angleAt(e.clientX, e.clientY);
+    let d = drag.current;
+    if (!d) {
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12) return;
+      try {
+        self.current?.setPointerCapture(e.pointerId);
+      } catch {}
+      const base = nearestStep(dial.minutes, STEPS);
+      d = drag.current = { last: angleAt(p.x, p.y), acc: 0, base, step: base };
+    }
     let delta = a - d.last;
     // Crossing the ±180° seam must not make the value jump.
     if (delta > 180) delta -= 360;
     if (delta < -180) delta += 360;
     d.last = a;
-    d.acc += delta; // clockwise on screen = positive = longer
+    d.acc += delta; // clockwise on screen = positive = longer, in both languages
     const step = Math.max(0, Math.min(STEPS.length - 1, d.base + Math.round(d.acc / DEG)));
     if (step !== d.step) {
       d.step = step;
@@ -102,11 +112,16 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
     }
     setDialing({ step, angle: a });
   };
-  const onDialUp = () => {
+  const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (press.current?.id !== e.pointerId) return;
+    press.current = null;
     const d = drag.current;
     drag.current = null;
+    if (!d) return;
+    swallow.current = true;
+    setTimeout(() => (swallow.current = false), 0);
     setDialing(null);
-    if (d && dial && STEPS[d.step] !== dial.minutes) dial.onChange(STEPS[d.step]);
+    if (dial && STEPS[d.step] !== dial.minutes) dial.onChange(STEPS[d.step]);
   };
   const onDialKey = (e: React.KeyboardEvent) => {
     if (!dial) return;
@@ -122,7 +137,21 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
   const da = dialing ? (dialing.angle * Math.PI) / 180 : 0;
 
   return (
-    <div ref={self} className={`planet is-${stage}${dialing ? ' is-dialing' : ''}`} style={style}>
+    <div
+      ref={self}
+      className={`planet is-${stage}${dialing ? ' is-dialing' : ''}${dial && stage === 'full' ? ' can-turn' : ''}`}
+      style={style}
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={onUp}
+      onClickCapture={(e) => {
+        if (swallow.current) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      }}
+    >
       <div className="planet-breath" aria-hidden>
       <div className="planet-halo" aria-hidden />
       <div className="planet-body" aria-hidden />
@@ -187,10 +216,6 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
             aria-valuemax={STEPS[STEPS.length - 1]}
             aria-valuenow={dial.minutes}
             aria-valuetext={`${dial.minutes} ${dial.unit}`}
-            onPointerDown={onDialDown}
-            onPointerMove={onDialMove}
-            onPointerUp={onDialUp}
-            onPointerCancel={onDialUp}
             onKeyDown={onDialKey}
           />
         </svg>
