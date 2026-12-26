@@ -969,3 +969,15 @@ input, textarea, select { font-size: max(16px, 1em); }
 /* `scale`, not `transform`, so the Hebrew mirroring of direction icons (transform: scaleX(-1)) stays */
 .wheel-btn svg { transition: scale 0.5s var(--ease-soft, ease), filter 0.5s ease; }
 .wheel-btn.is-attn svg { scale: 1.22; filter: drop-shadow(0 0 6px rgba(233, 237, 255, 0.9)); }
+
+/* progress dots + the small × that ends the streak */
+.dots { margin-top: -14px; }
+.dots-in { display: flex; align-items: center; gap: 13px; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+.dots-end {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 44px; height: 44px; margin-inline-start: -6px; padding: 0 12px;
+  border: 0; border-radius: 22px; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+  transition: background 0.25s ease, color 0.25s ease; justify-content: center;
+}
+.dots-end:hover { color: var(--ink); }
+.dots-end.is-asking { background: var(--cream); color: var(--ink); box-shadow: 0 4px 14px -8px rgba(40, 28, 16, 0.4); }
+.dots-end-q { white-space: nowrap; }

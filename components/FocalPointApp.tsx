@@ -697,6 +697,13 @@ export default function FocalPointApp() {
     menuItems.push([t.switchLang, () => switchLang()]);
   }
   const layerFlash = useFlash();
+  // the × beside the progress dots asks once, then ends the streak; it forgets the question after a few seconds
+  const [endAsk, setEndAsk] = useState(false);
+  useEffect(() => {
+    if (!endAsk) return;
+    const id = setTimeout(() => setEndAsk(false), 3500);
+    return () => clearTimeout(id);
+  }, [endAsk]);
 
   const contentKey = `${firstVisit}-${panel}-${busy ?? ''}-${current?.id ?? 'none'}-${phase}-${timer.status === 'idle' ? 'i' : timer.status === 'finished' ? 'f' : 'r'}-${tomorrowSaved}-${confirm}`;
   const ready = boot === 'done' && hydrated;
@@ -784,12 +791,37 @@ export default function FocalPointApp() {
             </>
           );
           // Outside a focus interval the progress dots open today's steps; during focus they are just a cue.
-          return inFocus || phase === 'done' ? (
-            <div className="dots" aria-label={t.stepOf(seq!.index + 1, seq!.actions.length)}>{inner}</div>
-          ) : (
-            <button type="button" className="dots" aria-label={`${t.stepOf(seq!.index + 1, seq!.actions.length)} · ${t.todaysSteps}`} onClick={() => setStepsOpen(true)}>
-              {inner}
-            </button>
+          const dots =
+            inFocus || phase === 'done' ? (
+              <div className="dots-in" aria-label={t.stepOf(seq!.index + 1, seq!.actions.length)}>{inner}</div>
+            ) : (
+              <button type="button" className="dots-in" aria-label={`${t.stepOf(seq!.index + 1, seq!.actions.length)} · ${t.todaysSteps}`} onClick={() => setStepsOpen(true)}>
+                {inner}
+              </button>
+            );
+          // A small × beside them ends the streak and leaves it entirely. Two taps, so it never happens by accident.
+          return (
+            <div className="dots">
+              {dots}
+              {phase !== 'done' && (
+                <button
+                  type="button"
+                  className={`dots-end${endAsk ? ' is-asking' : ''}`}
+                  aria-label={endAsk ? t.endStreakQ : t.endStreak}
+                  onClick={() => {
+                    if (!endAsk) {
+                      setEndAsk(true);
+                      return;
+                    }
+                    setEndAsk(false);
+                    dispatch({ type: 'clearTasks' });
+                  }}
+                >
+                  {endAsk && <span className="dots-end-q">{t.endStreakQ}</span>}
+                  <IconClose size={14} />
+                </button>
+              )}
+            </div>
           );
         })()
       )}
