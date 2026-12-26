@@ -13,8 +13,8 @@ const base = (size = 15, stroke = 1.6) => ({
 });
 
 export const IconMenu = ({ size = 18 }: P) => <svg {...base(size, 1.5)}><path d="M5 9h14M5 15h14" /></svg>;
-export const IconArrow = ({ size = 15 }: P) => <svg {...base(size, 1.8)} className="dir-icon"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-export const IconBack = ({ size = 14 }: P) => <svg {...base(size)} className="dir-icon"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>;
+export const IconArrow = ({ size = 15 }: P) => <svg {...base(size, 1.8)} className="dir-icon"><path d="M9 5.5l6.5 6.5L9 18.5" /></svg>;
+export const IconBack = ({ size = 14 }: P) => <svg {...base(size)} className="dir-icon"><path d="M15 5.5L8.5 12l6.5 6.5" /></svg>;
 export const IconPlay = ({ size = 15, stroke = 1.8 }: P) => <svg {...base(size, stroke)}><path d="M8 5.5v13l10-6.5z" /></svg>;
 export const IconCheck = ({ size = 15, stroke = 1.8 }: P) => <svg {...base(size, stroke)}><path d="M4 12.5l5 5L20 6.5" /></svg>;
 export const IconPause = ({ size = 14 }: P) => <svg {...base(size)}><path d="M9 5v14M15 5v14" /></svg>;
@@ -81,10 +81,10 @@ export const WIconLater = ({ size = 29, stroke = 2.4 }: W) => (
   <svg {...wheel(size, stroke)}><path d="M4 5.5H20V20.5H4Z" /><path d="M4 10.5H20" /><path d="M8.5 3V7M15.5 3V7" /><path d="M14 15.5H15.5" /></svg>
 );
 export const WIconNext = ({ size = 31, stroke = 2.4 }: W) => (
-  <svg {...wheel(size, stroke)} className="dir-icon"><path d="M3.5 12H20.5" /><path d="M13.5 5L20.5 12L13.5 19" /></svg>
+  <svg {...wheel(size, stroke)} className="dir-icon"><path d="M8.5 4.5L16 12L8.5 19.5" /></svg>
 );
 export const WIconBack = ({ size = 31, stroke = 2.4 }: W) => (
-  <svg {...wheel(size, stroke)} className="dir-icon"><path d="M20.5 12H3.5" /><path d="M10.5 5L3.5 12L10.5 19" /></svg>
+  <svg {...wheel(size, stroke)} className="dir-icon"><path d="M15.5 4.5L8 12L15.5 19.5" /></svg>
 );
 export const WIconVoice = ({ size = 30, stroke = 2.4 }: W) => (
   <svg {...wheel(size, stroke)}>

@@ -781,11 +781,11 @@ input, textarea, select { font-size: max(16px, 1em); }
 
 /* ───────── capture: no box, just big centred words inside the planet ───────── */
 .capture-field { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
-.capture-label { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; font-size: 16px; line-height: 22px; font-weight: 500; }
+.capture-label { position: absolute; bottom: calc(100% + 14px); left: 0; right: 0; font-size: 16px; line-height: 22px; font-weight: 500; }
 .capture-box { position: relative; width: calc(var(--D) * 0.39); max-width: 100%; height: 136px; }
 .capture-box textarea, .capture-example {
   position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box;
-  margin: 0; padding: 0; border: 0; outline: none; background: transparent; resize: none;
+  margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; resize: none;
   text-align: center; color: var(--ink); caret-color: var(--ink);
   font-weight: 500; letter-spacing: -0.02em; overflow-x: hidden;
 }
@@ -966,5 +966,6 @@ input, textarea, select { font-size: max(16px, 1em); }
 .later-layer .layer-foot { gap: 18px; }
 
 /* the forward arrow, once there is something written: it grows a little and glows, and stays so */
-.wheel-btn svg { transition: transform 0.5s var(--ease-soft, ease), filter 0.5s ease; }
-.wheel-btn.is-attn svg { transform: scale(1.22); filter: drop-shadow(0 0 6px rgba(233, 237, 255, 0.9)); }
+/* `scale`, not `transform`, so the Hebrew mirroring of direction icons (transform: scaleX(-1)) stays */
+.wheel-btn svg { transition: scale 0.5s var(--ease-soft, ease), filter 0.5s ease; }
+.wheel-btn.is-attn svg { scale: 1.22; filter: drop-shadow(0 0 6px rgba(233, 237, 255, 0.9)); }

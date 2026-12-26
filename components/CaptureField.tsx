@@ -28,6 +28,7 @@ export default function CaptureField({ id, label, value, onChange, onSubmit, exa
   const [size, setSize] = useState(0);
   const [exSize, setExSize] = useState(0);
   const [fade, setFade] = useState<[boolean, boolean]>([false, false]);
+  const prevLen = useRef(0);
   const [writing, setWriting] = useState(false);
   const [typed, setTyped] = useState(examples[0] ?? '');
   const [resting, setResting] = useState(true);
@@ -72,8 +73,14 @@ export default function CaptureField({ id, label, value, onChange, onSubmit, exa
     const el = input.current;
     if (!el) return;
     setSize(fit(el));
-    if (el.scrollHeight > el.clientHeight + 2 && el.selectionEnd === el.value.length) el.scrollTop = el.scrollHeight;
-    else if (el.scrollHeight <= el.clientHeight + 2) el.scrollTop = 0;
+    // Text added at the end (typing, or voice while the field is not focused) is followed:
+    // the size steps down first, then the box scrolls so the newest words stay in view.
+    const grew = value.length > prevLen.current;
+    prevLen.current = value.length;
+    const atEnd = document.activeElement !== el || el.selectionEnd === el.value.length;
+    if (el.scrollHeight > el.clientHeight + 2) {
+      if (grew && atEnd) el.scrollTop = el.scrollHeight;
+    } else el.scrollTop = 0;
     updateFade();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
@@ -113,10 +120,6 @@ export default function CaptureField({ id, label, value, onChange, onSubmit, exa
     return () => clearTimeout(timer);
   }, [showExamples, examples]);
 
-  const mask =
-    fade[0] || fade[1]
-      ? `linear-gradient(to bottom, ${fade[0] ? 'transparent' : '#000'} 0, #000 26px, #000 calc(100% - 26px), ${fade[1] ? 'transparent' : '#000'} 100%)`
-      : 'none';
 
   return (
     <div className="capture-field">
@@ -147,7 +150,7 @@ export default function CaptureField({ id, label, value, onChange, onSubmit, exa
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onSubmit();
           }}
-          style={{ fontSize: SIZES[size][0], lineHeight: `${SIZES[size][1]}px`, WebkitMaskImage: mask, maskImage: mask }}
+          style={{ fontSize: SIZES[size][0], lineHeight: `${SIZES[size][1]}px` }}
         />
       </div>
     </div>
