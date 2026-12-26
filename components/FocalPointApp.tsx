@@ -131,6 +131,25 @@ export default function FocalPointApp() {
   // Home-screen app: register the service worker (production only) and catch the browser's install offer.
   useEffect(() => {
     setInstalled(window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true);
+    // Installed app on a computer: open as a phone-sized window, placed at about 4 o'clock on the screen.
+    if (
+      window.matchMedia('(display-mode: standalone)').matches &&
+      window.matchMedia('(pointer: fine)').matches &&
+      screen.availWidth >= 900 &&
+      !sessionStorage.getItem('focal-point:placed')
+    ) {
+      sessionStorage.setItem('focal-point:placed', '1');
+      const h = Math.min(880, Math.round(screen.availHeight * 0.86));
+      const w = Math.round(h * (390 / 844));
+      const left = (screen as any).availLeft ?? 0;
+      const top = (screen as any).availTop ?? 0;
+      const x = left + Math.round(screen.availWidth * 0.5 + screen.availWidth * 0.43 * Math.cos(Math.PI / 6) - w / 2);
+      const y = top + Math.round(screen.availHeight * 0.5 + screen.availHeight * 0.43 * Math.sin(Math.PI / 6) - h / 2);
+      try {
+        window.resizeTo(w, h);
+        window.moveTo(Math.min(x, left + screen.availWidth - w - 16), Math.max(top + 16, Math.min(y, top + screen.availHeight - h - 16)));
+      } catch {}
+    }
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
     const onPrompt = (e: Event) => {
       e.preventDefault();
