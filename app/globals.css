@@ -25,7 +25,7 @@
   --font: 'IBM Plex Sans', 'IBM Plex Sans Hebrew', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', 'IBM Plex Sans Hebrew', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --boot-shift: 51px;               /* half the width of name + point, so the pair is centred */
+  --boot-shift: 0px;                /* the point sits at the screen centre; the name stands to its left */
   --D: min(540px, 138.5vw);       /* planet diameter — 540 on a 390 wide phone, as in the design */
   --cy: calc(50dvh - 17px);       /* planet centre: a touch above the middle */
   --wr: calc(var(--D) * 0.2667);  /* radius of the circle the wheel buttons sit on */
@@ -166,13 +166,14 @@ button:disabled { cursor: default; }
 .planet.is-fill {
   transform: translate(-50%, -50%) scale(var(--fill-k, 3.4));
   pointer-events: none;
-  transition: --p1 1.4s ease, --p2 1.4s ease, --p3 1.4s ease, transform 1.25s var(--ease-soft), opacity 0.8s ease;
+  /* the texts fade away first, then the planet grows */
+  transition: --p1 1.4s ease, --p2 1.4s ease, --p3 1.4s ease, transform 1.25s var(--ease-soft) 0.3s, opacity 0.8s ease;
 }
 .planet.is-fill .planet-content,
 .planet.is-fill .planet-ring,
 .planet.is-fill .planet-flare,
-.planet.is-fill .planet-swell { opacity: 0 !important; transition: opacity 0.35s ease; }
-.app.is-filled .top, .app.is-filled .caption, .app.is-filled .dots, .app.is-filled .bottom-link { opacity: 0 !important; pointer-events: none; transition: opacity 0.35s ease; }
+.planet.is-fill .planet-swell { opacity: 0 !important; transition: opacity 0.25s ease; }
+.app.is-filled .top, .app.is-filled .caption, .app.is-filled .dots, .app.is-filled .bottom-link, .app.is-filled .wheel, .app.is-filled .lang-pick { opacity: 0 !important; pointer-events: none; transition: opacity 0.25s ease; }
 /* wider screens, coming back: the colour fades to paper, then a small point grows into the planet */
 .app.is-fading .planet { opacity: 0; transition: opacity 0.5s ease; }
 .planet.is-seed { transform: translate(-50%, -50%) scale(0.04); opacity: 0; transition: none; }
@@ -593,7 +594,7 @@ button:disabled { cursor: default; }
   animation: fadeUp 0.8s 0.25s ease both;
 }
 /* layers that sit on the filled planet: they wait for it to grow; dark ink reads on every planet colour */
-.layer.on-fill { animation: fadeUp 0.8s 0.9s ease both; color: var(--ink); }
+.layer.on-fill { animation: fadeUp 0.8s 1.2s ease both; color: var(--ink); }
 .layer.on-fill .layer-sub, .layer.on-fill .eyebrow { color: var(--ink-2); }
 .layer.is-leaving { animation: fadeOut 0.4s ease both; pointer-events: none; }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateY(6px); } }
@@ -1008,17 +1009,17 @@ input, textarea, select { font-size: max(16px, 1em); }
    on the way back it dims first, then the planet shrinks */
 .planet-bright {
   position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.3) 55%, rgba(255, 255, 255, 0) 100%);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.5) 60%, rgba(255, 255, 255, 0) 100%);
   transition: opacity 0.4s ease;
 }
-.app.is-filled .planet-bright { opacity: 1; transition: opacity 0.9s ease 1.05s; }
+.app.is-filled .planet-bright { opacity: 1; transition: opacity 0.7s ease 0.95s; }
 .app.is-filled.is-leaving .planet-bright { opacity: 0; transition: none; animation: brightOut 0.4s ease both; }
 @keyframes brightOut { from { opacity: 1; } to { opacity: 0; } }
 /* on the lighter colour the round controls are drawn in ink */
 .layer.on-fill .layer-btn { color: var(--ink); }
 
 /* menu rows: a small geometric icon before each label */
-.menu-layer .menu-list button { justify-content: flex-start; gap: 16px; width: 280px; min-height: 52px; padding: 0 22px; font-size: 19px; }
+.menu-layer .menu-list button { justify-content: center; gap: 14px; width: auto; min-height: 52px; padding: 0 22px; font-size: 19px; }
 .menu-layer .menu-list li { display: flex; justify-content: center; }
 .menu-list .menu-ic { width: 24px; height: 24px; opacity: 1; }
 

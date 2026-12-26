@@ -120,7 +120,8 @@ export const BIconSteps = ({ size }: B) => (
 /** add tasks: a square with a cross */
 export const BIconAdd = ({ size }: B) => <svg {...bh(size)}><rect x="4" y="4" width="16" height="16" /><path d="M12 8v8M8 12h8" /></svg>;
 /** schedule for later: a half-sun rising over a line */
-export const BIconLater = ({ size }: B) => <svg {...bh(size)}><path d="M5 16a7 7 0 0 1 14 0Z" fill="currentColor" stroke="none" /><path d="M3 19.5h18" /></svg>;
+/** Same calendar as the wheel's Schedule for later button, drawn at the menu's stroke. */
+export const BIconLater = ({ size }: B) => <svg {...bh(size)}><path d="M4 5.5H20V20.5H4Z" /><path d="M4 10.5H20" /><path d="M8.5 3V7M15.5 3V7" /><path d="M14 15.5H15.5" /></svg>;
 /** coming up: a quarter circle and a square, side by side */
 export const BIconComing = ({ size }: B) => (
   <svg {...bh(size)}><path d="M3.5 20V10a8 8 0 0 1 8 8v2Z" fill="currentColor" stroke="none" /><rect x="13.5" y="12" width="7" height="8" /></svg>
