@@ -660,12 +660,13 @@ button:disabled { cursor: default; }
 .col-empty { text-align: center; margin-top: 20px; }
 
 .toast {
-  position: fixed; z-index: 60; left: 50%; bottom: max(28px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  max-width: min(90vw, 440px);
+  /* centred, just above the language toggle; `translate` so the fade-in animation can't push it aside */
+  position: fixed; z-index: 60; left: 50%; bottom: calc(max(24px, calc(env(safe-area-inset-bottom) + 12px)) + 58px);
+  translate: -50% 0;
+  width: max-content; max-width: min(86vw, 360px);
   padding: 14px 22px; border-radius: 999px;
   background: var(--cream); color: var(--ink);
-  font-size: 12.5px; font-weight: 500; line-height: 1.35; text-align: center;
+  font-size: 14px; font-weight: 500; line-height: 1.4; text-align: center; text-wrap: balance;
   box-shadow: 0 10px 26px -14px rgba(20, 20, 30, 0.45);
   animation: fadeUp 0.4s ease both;
 }
@@ -1042,3 +1043,14 @@ input, textarea, select { font-size: max(16px, 1em); }
 .coming-btn:active { scale: 0.92; }
 .coming-empty { margin: 40px auto 0; text-align: center; font-size: 16px; color: var(--ink); }
 .coming-new { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Schedule for later and Coming up: the buttons stay at the bottom of the screen, the list scrolls under a soft veil */
+.later-layer, .coming-layer { display: flex; flex-direction: column; }
+.later-layer > *, .coming-layer > * { flex: none; }
+.later-layer .layer-foot, .coming-layer .layer-foot {
+  position: sticky; bottom: 0; margin-top: auto; align-items: center;
+  padding: 34px 0 max(22px, calc(env(safe-area-inset-bottom) + 12px));
+  background: linear-gradient(to top, rgba(204, 210, 240, 0.96) 0%, rgba(204, 210, 240, 0.9) 55%, rgba(204, 210, 240, 0) 100%);
+}
+.later-layer, .coming-layer { padding-bottom: 0; }
+.later-body, .coming-list, .coming-empty { margin-bottom: 28px; }
