@@ -1,4 +1,5 @@
 'use client';
+import type { TomorrowPlan } from '@/lib/types';
 import { useEffect, useRef, useState } from 'react';
 import { Dict, Lang } from '@/lib/i18n';
 import { IconClose, IconGrip, IconPlus, WIconAdd, WIconBack, WIconDone, WIconNext, WIconVoice } from './Icons';
@@ -20,6 +21,8 @@ type Props = {
   /** Link to the list of scheduled streaks. */
   comingUpLabel: string;
   onComingUp: () => void;
+  /** A saved streak to edit: its date, time and steps fill the screen. */
+  initial?: TomorrowPlan;
 };
 
 const z = (n: number) => String(n).padStart(2, '0');
@@ -29,15 +32,16 @@ const dateOf = (d: Date) => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.get
  * Schedule for later, on the full-screen planet: pick when, say or write what,
  * see the steps it becomes, and save. At that time the first step waits on the planet.
  */
-export default function LaterLayer({ t, lang, value, onChange, speech, breakdown, onSave, onClose, leaving, comingUpLabel, onComingUp }: Props) {
+export default function LaterLayer({ t, lang, value, onChange, speech, breakdown, onSave, onClose, leaving, comingUpLabel, onComingUp, initial }: Props) {
   const [date, setDate] = useState(() => {
+    if (initial) return initial.forDate;
     const d = new Date();
     d.setDate(d.getDate() + 1);
     return dateOf(d);
   });
-  const [time, setTime] = useState('09:00');
-  const [steps, setSteps] = useState<{ id: number; title: string }[]>([]);
-  const nextId = useRef(1);
+  const [time, setTime] = useState(initial?.at ?? '09:00');
+  const [steps, setSteps] = useState<{ id: number; title: string }[]>(() => (initial?.actions ?? []).map((x, i) => ({ id: i + 1, title: x.title })));
+  const nextId = useRef((initial?.actions.length ?? 0) + 1);
   const make = (title: string) => ({ id: nextId.current++, title });
   // reorder by dragging the grip, as in Today's steps
   const [drag, setDrag] = useState<null | { from: number; dy: number; h: number }>(null);
@@ -114,7 +118,7 @@ export default function LaterLayer({ t, lang, value, onChange, speech, breakdown
     <section className={`layer later-layer on-fill${leaving ? ' is-leaving' : ''}`} aria-labelledby="later-title">
       {node}
       <div className="layer-head">
-        <h1 id="later-title" className="layer-title">{t.laterTitle}</h1>
+        <h1 id="later-title" className="layer-title">{initial ? t.editStreak : t.laterTitle}</h1>
         <button type="button" className="text-link later-coming" onClick={onComingUp}>
           {comingUpLabel}
         </button>

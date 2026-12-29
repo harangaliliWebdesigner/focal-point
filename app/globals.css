@@ -1082,3 +1082,5 @@ input, textarea, select { font-size: max(16px, 1em); }
 }
 .help-btn:hover { opacity: 1; }
 .help-btn:active { scale: 0.92; }
+/* on a full-screen layer the toast sits above the layer's buttons */
+.app.is-filled .toast { bottom: calc(max(22px, calc(env(safe-area-inset-bottom) + 12px)) + 80px); }

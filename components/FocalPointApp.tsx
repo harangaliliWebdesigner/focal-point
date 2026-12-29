@@ -91,6 +91,7 @@ export default function FocalPointApp() {
   const [phase, setPhase] = useState<'idle' | 'done'>('idle');
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [editPlanId, setEditPlanId] = useState<string | null>(null);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
   // A full-screen layer fades out first; only then does the planet shrink back to its normal size.
@@ -325,6 +326,7 @@ export default function FocalPointApp() {
   // ───────── handlers
   const openPanel = (p: Panel) => {
     setConfirm(null);
+    setEditPlanId(null);
     setTomorrowSaved(false);
     setPanel(p);
   };
@@ -961,6 +963,8 @@ export default function FocalPointApp() {
 
       {laterOpen && (
         <LaterLayer
+          key={editPlanId ?? 'new'}
+          initial={editPlanId ? data.plans?.find((x) => x.id === editPlanId) : undefined}
           t={t}
           comingUpLabel={t.comingUpLink(data.plans?.length ?? 0)}
           onComingUp={() => openPanel('planned')}
@@ -970,12 +974,17 @@ export default function FocalPointApp() {
           speech={speech}
           breakdown={breakLater}
           onSave={(forDate, at, steps) => {
-            dispatch({ type: 'saveTomorrow', forDate, at, actions: toActions(steps.map((title) => ({ title, minutes: 5 }))) });
+            dispatch({ type: 'saveTomorrow', forDate, at, actions: toActions(steps.map((title) => ({ title, minutes: 5 }))), id: editPlanId ?? undefined });
             setDraft('');
+            if (editPlanId) {
+              openPanel('planned'); // an edited streak goes back to the list
+              say(t.laterSaved(whenLabel(forDate, at)));
+              return;
+            }
             leave(() => openPanel('main'));
             setTimeout(() => say(t.laterSaved(whenLabel(forDate, at))), 1900);
           }}
-          onClose={() => leave(() => openPanel('main'))}
+          onClose={() => (editPlanId ? openPanel('planned') : leave(() => openPanel('main')))}
           leaving={leaving}
         />
       )}
@@ -996,6 +1005,7 @@ export default function FocalPointApp() {
           plans={data.plans ?? []}
           onStart={(id) => leave(() => { dispatch({ type: 'activateTomorrow', id }); openPanel('main'); })}
           onRemove={(id) => dispatch({ type: 'deletePlan', id })}
+          onEdit={(id) => { openPanel('tomorrow'); setEditPlanId(id); }}
           onSchedule={() => openPanel('tomorrow')}
           onClose={() => leave(() => openPanel('main'))}
           leaving={leaving}

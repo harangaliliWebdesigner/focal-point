@@ -139,7 +139,7 @@ export type Act =
   | { type: 'stuck'; actions: Action[] }
   | { type: 'clearReveal' }
   | { type: 'setMinutes'; minutes: number }
-  | { type: 'saveTomorrow'; forDate: string; at?: string; actions: Action[] }
+  | { type: 'saveTomorrow'; forDate: string; at?: string; actions: Action[]; id?: string }
   | { type: 'deletePlan'; id: string }
   | { type: 'activateTomorrow'; id?: string }
   | { type: 'reorder'; ids: string[] }
@@ -257,8 +257,9 @@ export function reducer(s: AppData, a: Act): AppData {
     }
 
     case 'saveTomorrow': {
-      const plan = { id: uid(), forDate: a.forDate, at: a.at, actions: a.actions };
-      const plans = [...(s.plans ?? []), plan].sort((x, y) => planKey(x).localeCompare(planKey(y)));
+      // with an id: an edited streak replaces the saved one
+      const plan = { id: a.id ?? uid(), forDate: a.forDate, at: a.at, actions: a.actions };
+      const plans = [...(s.plans ?? []).filter((p) => p.id !== plan.id), plan].sort((x, y) => planKey(x).localeCompare(planKey(y)));
       return { ...s, tomorrow: null, plans };
     }
 

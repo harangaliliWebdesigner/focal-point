@@ -5,6 +5,8 @@ export const LANG_KEY = 'focal-point:lang';
 const en = {
   dir: 'ltr' as 'ltr' | 'rtl',
   speech: 'en-US',
+  editStreak: 'Edit streak',
+  editPlan: 'Edit',
   welcomeTitlePre: 'Welcome to ',
   welcomeL1: 'Say or write everything on your mind.',
   welcomeL2: ' turns it into small steps and shows you only one at a time.',
@@ -163,6 +165,8 @@ export type Dict = typeof en;
 const he: Dict = {
   dir: 'rtl',
   speech: 'he-IL',
+  editStreak: 'עריכת רצף',
+  editPlan: 'לערוך',
   welcomeTitlePre: 'ברוכים הבאים ל־',
   welcomeL1: 'תגידו או תכתבו את כל מה שיש לכם בראש.',
   welcomeL2: ' מפרק את זה לצעדים קטנים ומראה לכם רק אחד בכל פעם.',
