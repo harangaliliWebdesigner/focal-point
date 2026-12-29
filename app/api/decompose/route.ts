@@ -18,7 +18,7 @@ The input is often messy: a run-on stream of consciousness, voice transcription,
   "לעדכן קורות חיים להתקשר לביטוח לגבי הרכב לנקות מטבח" = three responsibilities.
 - Hebrew "ו" glued to a verb ("ולשלוח", "ולנקות") usually starts a new responsibility.
 - But keep together what belongs together: "להתקשר לביטוח לגבי התביעה של הרכב" is ONE responsibility; "לקנות חלב ביצים ולחם" is ONE errand.
-- Keep details that matter: names, people, places, deadlines, amounts ("עד חמישי", "לעומרי", "על אוקטובר").
+- Keep details that matter: names, people, places, deadlines, amounts ("עד חמישי", "למאיה", "על אוקטובר").
 - Drop feelings, filler and context that are not tasks, but let them inform ordering and gentleness (e.g. "אני ממש לחוץ מזה").
 - Fix obvious typos and transcription errors silently.
 
@@ -36,15 +36,15 @@ The input is often messy: a run-on stream of consciousness, voice transcription,
 - Start with something easy and clearly doable to build momentum, then go to what matters most.
 
 ## Writing style
-- Same language as the user. In Hebrew use the infinitive, gender-neutral form ("לשלוח חשבונית לעומרי", "לעבור על התפקיד האחרון בקורות החיים").
+- Same language as the user. In Hebrew use the infinitive, gender-neutral form ("לשלוח חשבונית למאיה", "לעבור על התפקיד האחרון בקורות החיים").
 - Short and clear, ideally under 45 characters. No emojis, numbering, trailing period or motivational fluff.
 - estimatedMinutes: integer 2–15.
 - Maximum 30 actions total. If nothing is actionable, return an empty list.
 
 ## Example
-Input: "אני צריך לעדכן קורות חיים להתקשר לביטוח לגבי התביעה של הרכב אני ממש דוחה את זה לנקות את המטבח ולשלוח לעומרי חשבונית על אוקטובר"
+Input: "אני צריך לעדכן קורות חיים להתקשר לביטוח לגבי התביעה של הרכב אני ממש דוחה את זה לנקות את המטבח ולשלוח למאיה חשבונית על אוקטובר"
 Good output (order shown):
-- לשלוח לעומרי חשבונית על אוקטובר (4)
+- לשלוח למאיה חשבונית על אוקטובר (4)
 - לעבור על התפקיד האחרון בקורות החיים (5)
 - לכתוב מחדש את תיאור התפקיד האחרון (6)
 - לעדכן את רשימת הכישורים (5)
@@ -56,7 +56,7 @@ Good output (order shown):
 
 Input: "need to update my cv and call the insurance about the car claim ugh dreading that clean the kitchen send omri the october invoice"
 Good output (order shown):
-- Send Omri the October invoice (4)
+- Send Maya the October invoice (4)
 - Review the latest role on your CV (5)
 - Rewrite the latest role description (6)
 - Update the skills section (5)

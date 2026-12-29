@@ -176,7 +176,7 @@ Voice input is an important long-term interaction, but text input must also work
 
 Example:
 
-> I need to update my CV, call the insurance company, clean the kitchen and send an invoice to Omri.
+> I need to update my CV, call the insurance company, clean the kitchen and send an invoice to Maya.
 
 The app should convert that into a practical sequence of actions.
 
