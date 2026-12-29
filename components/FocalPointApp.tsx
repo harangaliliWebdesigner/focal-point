@@ -26,6 +26,7 @@ import {
   BIconAccount, BIconAdd, BIconClear, BIconComing, BIconFocus, BIconGallery, BIconInstall, BIconLang, BIconLater, BIconPace, BIconSplit, BIconSteps,
 } from './Icons';
 import ComingUpLayer from './ComingUpLayer';
+import WelcomeLayer from './WelcomeLayer';
 import StepsLayer from './StepsLayer';
 import InstallLayer from './InstallLayer';
 
@@ -89,6 +90,7 @@ export default function FocalPointApp() {
   const [busy, setBusy] = useState<Busy>(null);
   const [phase, setPhase] = useState<'idle' | 'done'>('idle');
   const [collectionOpen, setCollectionOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
   // A full-screen layer fades out first; only then does the planet shrink back to its normal size.
@@ -437,30 +439,17 @@ export default function FocalPointApp() {
   const menuOpen = panel === 'menu' && !busy;
   const laterOpen = panel === 'tomorrow';
   const plannedOpen = panel === 'planned';
-  const filled = showReveal || collectionOpen || (stepsOpen && !!seq) || menuOpen || laterOpen || plannedOpen;
+  const welcomeOpen = boot === 'done' && ((firstVisit && panel === 'main') || helpOpen);
+  const filled = welcomeOpen || showReveal || collectionOpen || (stepsOpen && !!seq) || menuOpen || laterOpen || plannedOpen;
   const planetStage: PlanetStage =
     boot === 'dot' || boot === 'wipe' ? 'dot' : regrow === 'seed' ? 'seed' : regrow === 'point' ? 'point' : filled ? 'fill' : installOpen ? 'away' : 'full';
 
-  const overlay = showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) || menuOpen || laterOpen || plannedOpen;
+  const overlay = welcomeOpen || showReveal || collectionOpen || installOpen || (stepsOpen && !!seq) || menuOpen || laterOpen || plannedOpen;
   const inFocus = timer.status === 'running' || timer.status === 'paused';
 
   // ───────── what lives inside the planet
   const renderPlanet = () => {
-    if (firstVisit && panel === 'main') {
-      return (
-        <>
-          <h1 className="title-lg">{t.introTitle}</h1>
-          <p className="body">{t.introBody}</p>
-          <p className="body">
-            <bdi>Focal Point</bdi>
-            {t.introBody2.replace('Focal Point', '')}
-          </p>
-          <div className="row intro-cta">
-            <Pill label={t.begin} icon={<IconArrow />} tint={PALETTES.blue[2]} onClick={() => dispatch({ type: 'introSeen' })} />
-          </div>
-        </>
-      );
-    }
+    if (firstVisit && panel === 'main') return null; // the welcome layer explains the app
 
     if (busy) {
       return (
@@ -735,7 +724,7 @@ export default function FocalPointApp() {
 
   return (
     <div
-      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}${regrow === 'out' ? ' is-fading' : ''}${leaving ? ' is-leaving' : ''}`}
+      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}${regrow === 'out' ? ' is-fading' : ''}${leaving ? ' is-leaving' : ''}${welcomeOpen ? ' is-welcome' : ''}`}
       style={{ '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as React.CSSProperties}
     >
       <svg className="grain" aria-hidden>
@@ -763,10 +752,19 @@ export default function FocalPointApp() {
           <span className="brand-dot" />
           focal point
         </button>
+        {!welcomeOpen && !firstVisit && (
+          <button type="button" className="help-btn" aria-label={t.howItWorks} onClick={() => { setStepsOpen(false); openPanel('main'); setHelpOpen(true); }} disabled={!!busy}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+              <circle cx="12" cy="12" r="9.2" />
+              <path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6" />
+              <circle cx="12" cy="16.9" r="0.9" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+        )}
       </header>
 
       {/* the first screens: a small language picker at the bottom centre; it opens sideways */}
-      {(firstVisit || isCapture) && panel === 'main' && !overlay && (
+      {(welcomeOpen || ((firstVisit || isCapture) && panel === 'main' && !overlay)) && (
         <div className={`lang-pick${langOpen ? ' is-open' : ''}`} role="group" aria-label="Language · שפה">
           <button type="button" className="lang-current" lang={lang} aria-expanded={langOpen} onClick={() => setLangOpen(!langOpen)}>
             {lang === 'en' ? 'EN' : 'עב'}
@@ -979,6 +977,15 @@ export default function FocalPointApp() {
           }}
           onClose={() => leave(() => openPanel('main'))}
           leaving={leaving}
+        />
+      )}
+
+      {welcomeOpen && (
+        <WelcomeLayer
+          t={t}
+          lang={lang}
+          leaving={leaving}
+          onStart={() => leave(() => { if (firstVisit) dispatch({ type: 'introSeen' }); setHelpOpen(false); })}
         />
       )}
 
