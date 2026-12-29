@@ -170,7 +170,9 @@ export function reducer(s: AppData, a: Act): AppData {
       if (!a.actions.length) return s;
       if (!s.sequence) {
         const [seq, rest] = takeSequence([...s.backlog, ...a.actions]);
-        return { ...s, sequence: seq, backlog: rest, timer: idleTimer(s.prefs.minutes) };
+        // a new streak starts right away: the first step's timer is already running
+        const ms = s.prefs.minutes * 60_000;
+        return { ...s, sequence: seq, backlog: rest, timer: { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } };
       }
       return { ...s, backlog: [...s.backlog, ...a.actions] };
     }
@@ -247,8 +249,14 @@ export function reducer(s: AppData, a: Act): AppData {
       return { ...s, sequence: { ...seq, actions }, timer: idleTimer(s.prefs.minutes) };
     }
 
-    case 'clearReveal':
+    case 'clearReveal': {
+      // closing the reveal: if the next streak is waiting, its first step starts right away
+      if (s.sequence && s.timer.status === 'idle') {
+        const ms = s.prefs.minutes * 60_000;
+        return { ...s, lastReveal: null, timer: { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } };
+      }
       return { ...s, lastReveal: null };
+    }
 
     case 'setMinutes': {
       const minutes = Math.min(90, Math.max(1, Math.round(a.minutes)));
