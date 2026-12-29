@@ -1084,3 +1084,14 @@ input, textarea, select { font-size: max(16px, 1em); }
 .help-btn:active { scale: 0.92; }
 /* on a full-screen layer the toast sits above the layer's buttons */
 .app.is-filled .toast { bottom: calc(max(22px, calc(env(safe-area-inset-bottom) + 12px)) + 80px); }
+
+/* the forward button once there is text: a rounded play shape, 1.1x the glowing size, with a quick smooth hop now and then */
+.wheel-btn.is-attn.is-bounce svg { scale: 1.34; animation: goHop 3.6s cubic-bezier(0.33, 0, 0.2, 1) 0.8s infinite; }
+@keyframes goHop {
+  0%, 78%, 100% { translate: 0 0; }
+  83% { translate: 0 -7px; }
+  88% { translate: 0 0; }
+  92% { translate: 0 -2.5px; }
+  96% { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .wheel-btn.is-bounce svg { animation: none; } }

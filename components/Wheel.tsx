@@ -17,6 +17,8 @@ export type WheelButton = {
   quiet?: boolean;
   /** A soft, slow shimmer that says "tap here to begin" (the play button at the start of a streak). */
   hint?: boolean;
+  /** A quick, smooth hop now and then (the forward button once there is text). */
+  bounce?: boolean;
 };
 
 /**
@@ -79,7 +81,7 @@ export default function Wheel({ n, w, e, s }: Props) {
       <button
         key={pos}
         type="button"
-        className={`wheel-btn is-${pos}${b.pressed ? ' is-pressed' : ''}${b.attention ? ' is-attn' : ''}${b.hint ? ' is-hint' : ''}`}
+        className={`wheel-btn is-${pos}${b.pressed ? ' is-pressed' : ''}${b.attention ? ' is-attn' : ''}${b.hint ? ' is-hint' : ''}${b.bounce ? ' is-bounce' : ''}`}
         aria-label={b.label}
         aria-pressed={b.pressed}
         onClick={() => {

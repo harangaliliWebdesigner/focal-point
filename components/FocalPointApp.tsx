@@ -22,7 +22,7 @@ import CaptureField from './CaptureField';
 import { DEG_PER_MINUTE, MINUTE_STEPS } from '@/lib/dial';
 import LaterLayer from './LaterLayer';
 import {
-  WIconBack, WIconDone, WIconFocus, WIconLater, WIconMenu, WIconNext, WIconPause, WIconPlay, WIconSplit, WIconTasks, WIconVoice,
+  WIconBack, WIconDone, WIconFocus, WIconGo, WIconLater, WIconMenu, WIconNext, WIconPause, WIconPlay, WIconSplit, WIconTasks, WIconVoice,
   BIconAccount, BIconAdd, BIconClear, BIconComing, BIconFocus, BIconGallery, BIconInstall, BIconLang, BIconLater, BIconPace, BIconSplit, BIconSteps,
 } from './Icons';
 import ComingUpLayer from './ComingUpLayer';
@@ -675,7 +675,8 @@ export default function FocalPointApp() {
             : { label: t.back, icon: WIconBack, onClick: () => openPanel('main') },
         e: {
           label: panel === 'add' ? t.add : t.toFirstStep,
-          icon: WIconNext,
+          icon: draft.trim() ? WIconGo : WIconNext,
+          bounce: !!draft.trim(),
           onClick: () => (draft.trim() ? plan('now') : focusField()),
           attention: !!draft.trim(),
         },

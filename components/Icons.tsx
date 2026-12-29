@@ -74,6 +74,10 @@ export const WIconPause = ({ size = 34, stroke = 2.3 }: W) => (
 export const WIconPlay = ({ size = 34, stroke = 2.3 }: W) => (
   <svg {...wheel(size, stroke, '0 0 26 26')}><path d="M8 5.4V20.6L20.6 13Z" fill="currentColor" /></svg>
 );
+/** Forward on the input screen once there is text: a play shape with round corners (mirrored in Hebrew). */
+export const WIconGo = ({ size = 31, stroke = 3.6 }: W) => (
+  <svg {...wheel(size, stroke, '0 0 26 26')} className="dir-icon"><path d="M9 7V19L18.8 13Z" fill="currentColor" /></svg>
+);
 export const WIconMenu = ({ size = 30, stroke = 2.4 }: W) => (
   <svg {...wheel(size, stroke)}><path d="M3 5H21M3 12H21M3 19H21" /></svg>
 );
