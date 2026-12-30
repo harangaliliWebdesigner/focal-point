@@ -154,8 +154,10 @@ button:disabled { cursor: default; }
   border-radius: 50%;
   transform: translate(-50%, -50%) scale(1);
   transition: --p1 1.4s ease, --p2 1.4s ease, --p3 1.4s ease, transform 1.75s var(--ease-soft), opacity 0.8s ease;
-  will-change: transform;
+  /* no permanent will-change: kept on, Chrome holds the planet's tiles at the scale of the full-screen stage
+     (3–4×) after coming back, runs short of memory and drops the body's colour on some frames (flicker) */
 }
+.planet.is-fill, .planet.is-seed, .planet.is-point { will-change: transform; }
 /* load: the point and the name sit as one centred pair on the planet's centre line; as the planet
    grows, the point glides into the middle */
 .planet.is-dot { transform: translate(calc(-50% + var(--boot-shift)), -50%) scale(0.045); }
@@ -176,8 +178,9 @@ button:disabled { cursor: default; }
 .app.is-filled .top, .app.is-filled .caption, .app.is-filled .dots, .app.is-filled .bottom-link, .app.is-filled .wheel, .app.is-filled .lang-pick { opacity: 0 !important; pointer-events: none; transition: opacity 0.25s ease; }
 /* wider screens, coming back: the colour fades to paper, then a small point grows into the planet */
 .app.is-fading .planet { opacity: 0; transition: opacity 0.5s ease; }
-.planet.is-seed { transform: translate(-50%, -50%) scale(0.04); opacity: 0; transition: none; }
-.planet.is-point { transform: translate(-50%, -50%) scale(0.04); opacity: 1; transition: opacity 0.35s ease; }
+.planet.is-seed { transform: translate(-50%, -50%) scale(1); opacity: 0; transition: none; }
+.planet.is-point { transform: translate(-50%, -50%) scale(1); opacity: 1; transition: none; animation: dissolveIn 0.9s ease both; }
+@keyframes dissolveIn { from { opacity: 0; } to { opacity: 1; } }
 .app.is-settling .wheel, .app.is-settling .lang-pick, .app.is-settling .planet-ring { opacity: 0 !important; pointer-events: none; transition: none; }
 /* coming back: nothing but the planet until it is at its normal size (shrink = 1.25 s) */
 .app.is-settling .top, .app.is-settling .caption, .app.is-settling .dots, .app.is-settling .bottom-link,
@@ -1087,12 +1090,13 @@ input, textarea, select { font-size: max(16px, 1em); }
 
 /* the forward button once there is text: a rounded play shape, 1.1x the glowing size, with a quick smooth hop now and then */
 .wheel-btn.is-attn.is-bounce svg { scale: 1.34; animation: goHop 3.6s cubic-bezier(0.33, 0, 0.2, 1) 0.8s infinite; }
+/* it hops toward the viewer: a quick swell and settle in place */
 @keyframes goHop {
-  0%, 78%, 100% { translate: 0 0; }
-  83% { translate: 0 -7px; }
-  88% { translate: 0 0; }
-  92% { translate: 0 -2.5px; }
-  96% { translate: 0 0; }
+  0%, 78%, 100% { scale: 1.34; }
+  83% { scale: 1.62; }
+  89% { scale: 1.3; }
+  94% { scale: 1.42; }
+  98% { scale: 1.34; }
 }
 @media (prefers-reduced-motion: reduce) { .wheel-btn.is-bounce svg { animation: none; } }
 

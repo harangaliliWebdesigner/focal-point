@@ -104,28 +104,17 @@ export default function FocalPointApp() {
   const leave = (after: () => void) => {
     if (leaving) return;
     setLeaving(true);
-    const wide = window.matchMedia('(min-width: 700px)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (wide) {
-      // the layer fades and the colour dims back first, then the planet fades to paper
-      setTimeout(() => setRegrow('out'), 400);
-      setTimeout(() => {
-        after();
-        setLeaving(false);
-        setRegrow('seed');
-        setSettling(true);
-        // the small point appears, rests a moment, then grows; texts and icons wait until it is full size
-        requestAnimationFrame(() => requestAnimationFrame(() => setRegrow('point')));
-        setTimeout(() => setRegrow(null), 900);
-        setTimeout(() => setSettling(false), 900 + 1800);
-      }, 400 + 520);
-      return;
-    }
+    // the layer fades and the colour dims back first, then the big colour fades to paper;
+    // the planet then simply dissolves in at its normal size (no shrinking, on every screen)
+    setTimeout(() => setRegrow('out'), 400);
     setTimeout(() => {
       after();
       setLeaving(false);
+      setRegrow('point');
       setSettling(true);
-      setTimeout(() => setSettling(false), 1300);
-    }, 420);
+      setTimeout(() => setRegrow(null), 1150);
+      setTimeout(() => setSettling(false), 1000);
+    }, 400 + 520);
   };
   const [installed, setInstalled] = useState(false);
   const installPrompt = useRef<any>(null);
