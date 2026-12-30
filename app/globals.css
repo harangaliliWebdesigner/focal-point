@@ -1095,3 +1095,10 @@ input, textarea, select { font-size: max(16px, 1em); }
   96% { translate: 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .wheel-btn.is-bounce svg { animation: none; } }
+
+/* step screen: the four icons rest almost transparent, like the idle ring line (.ring-arc.is-dim), and a little smaller;
+   they come back softly when the pointer is on the planet or the screen is touched */
+.wheel-btn { transform: scale(1); transition: scale 0.18s ease, opacity 0.6s ease, color 1.4s ease, transform 0.6s ease; }
+.app.is-wheel-asleep .wheel-btn { opacity: 0.35; transform: scale(0.86); transition: scale 0.18s ease, opacity 1.6s ease, color 1.4s ease, transform 1.6s ease; }
+.app.is-wheel-asleep .wheel-btn svg { animation-play-state: paused; }
+.step.is-skipped .step-title { text-decoration: line-through; text-decoration-thickness: 1px; }

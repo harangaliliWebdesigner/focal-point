@@ -113,8 +113,8 @@ export default function StepsLayer({ t, sequence, laterCount, onReorder, onEdit,
 
       <ol className="steps-list">
         {done.map((a) => (
-          <li key={a.id} className="step is-done">
-            <span className="step-mark"><IconCheck size={20} stroke={2.4} /></span>
+          <li key={a.id} className={`step is-done${a.skipped ? ' is-skipped' : ''}`}>
+            <span className="step-mark">{a.skipped ? <IconClose size={20} /> : <IconCheck size={20} stroke={2.4} />}</span>
             <span className="step-title" dir="auto">{a.title}</span>
           </li>
         ))}

@@ -68,6 +68,10 @@ export const WIconSplit = ({ size = 30, stroke = 2.4 }: W) => (
 export const WIconDone = ({ size = 34, stroke = 2.3 }: W) => (
   <svg {...wheel(size, stroke, '0 0.3 26 26')}><path d="M5.5 13.8L10.6 18.8L20.5 7.8" /></svg>
 );
+/** "I didn't do it": a plain ×, drawn to match the other wheel icons. */
+export const WIconSkip = ({ size = 28, stroke = 2.4 }: W) => (
+  <svg {...wheel(size, stroke)}><path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" /></svg>
+);
 export const WIconPause = ({ size = 34, stroke = 2.3 }: W) => (
   <svg {...wheel(size, stroke, '0 0 26 26')}><path d="M9.5 6.5V19.5M16.5 6.5V19.5" /></svg>
 );

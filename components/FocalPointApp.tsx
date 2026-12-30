@@ -22,7 +22,7 @@ import CaptureField from './CaptureField';
 import { DEG_PER_MINUTE, MINUTE_STEPS } from '@/lib/dial';
 import LaterLayer from './LaterLayer';
 import {
-  WIconBack, WIconDone, WIconFocus, WIconGo, WIconLater, WIconMenu, WIconNext, WIconPause, WIconPlay, WIconSplit, WIconTasks, WIconVoice,
+  WIconBack, WIconDone, WIconFocus, WIconGo, WIconLater, WIconMenu, WIconNext, WIconPause, WIconPlay, WIconSkip, WIconTasks, WIconVoice,
   BIconAccount, BIconAdd, BIconClear, BIconComing, BIconFocus, BIconGallery, BIconInstall, BIconLang, BIconLater, BIconPace, BIconSplit, BIconSteps,
 } from './Icons';
 import ComingUpLayer from './ComingUpLayer';
@@ -394,6 +394,13 @@ export default function FocalPointApp() {
     }, 1300);
   };
 
+  // "I didn't do it": move on without the "Done." moment; the step won't count toward the reveal
+  const skip = () => {
+    if (phase === 'done') return;
+    dispatch({ type: 'complete', skipped: true });
+    say(t.skippedNote);
+  };
+
   const stuck = async () => {
     if (!current) return;
     setBusy('stuck');
@@ -659,7 +666,7 @@ export default function FocalPointApp() {
       const min = data.prefs.minutes;
       wheel = {
         n: { label: t.todaysSteps, icon: WIconTasks, onClick: () => setStepsOpen(true) },
-        w: { label: t.stuck, icon: WIconSplit, onClick: stuck },
+        w: { label: t.didntDo, icon: WIconSkip, onClick: skip },
         e: { label: st === 'idle' ? t.alreadyDone : st === 'finished' ? t.finished : t.doneIt, icon: WIconDone, onClick: markDone, size: 34, quiet: true },
         s:
           st === 'running'
@@ -715,6 +722,44 @@ export default function FocalPointApp() {
   // the × beside the progress dots asks once, then ends the streak; it forgets the question after a few seconds
   const [endAsk, setEndAsk] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  // On the step screen the four wheel icons rest almost transparent (like the idle ring line) and wake up softly:
+  // with a mouse, while the pointer is over the planet; on touch, for 10 seconds after each touch.
+  const taskWheel = !!(wheel && panel === 'main' && current && phase === 'idle');
+  const [asleep, setAsleep] = useState(false);
+  useEffect(() => {
+    if (!taskWheel) { setAsleep(false); return; }
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const overPlanet = (x: number, y: number) => {
+      const el = document.querySelector('.planet');
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= r.width * 0.42;
+    };
+    const wake = () => {
+      setAsleep(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setAsleep(true), 10_000);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') setAsleep(!overPlanet(e.clientX, e.clientY));
+      else wake();
+    };
+    const onLeave = () => setAsleep(true);
+    const onKey = () => (mouse ? setAsleep(false) : wake());
+    if (mouse) setAsleep(true); else wake();
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerdown', onMove);
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [taskWheel]);
   useEffect(() => {
     if (!endAsk) return;
     const id = setTimeout(() => setEndAsk(false), 3500);
@@ -727,7 +772,7 @@ export default function FocalPointApp() {
 
   return (
     <div
-      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}${regrow === 'out' ? ' is-fading' : ''}${leaving ? ' is-leaving' : ''}${welcomeOpen ? ' is-welcome' : ''}`}
+      className={`app${ready ? ' is-ready' : ''}${planetStage === 'fill' ? ' is-filled' : ''}${settling ? ' is-settling' : ''}${regrow === 'out' ? ' is-fading' : ''}${leaving ? ' is-leaving' : ''}${welcomeOpen ? ' is-welcome' : ''}${asleep && taskWheel ? ' is-wheel-asleep' : ''}`}
       style={{ '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as React.CSSProperties}
     >
       <svg className="grain" aria-hidden>

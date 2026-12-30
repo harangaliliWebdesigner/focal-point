@@ -135,7 +135,7 @@ export type Act =
   | { type: 'timerExtend' }
   | { type: 'timerSet'; minutes: number }
   | { type: 'later' }
-  | { type: 'complete' }
+  | { type: 'complete'; skipped?: boolean }
   | { type: 'stuck'; actions: Action[] }
   | { type: 'clearReveal' }
   | { type: 'setMinutes'; minutes: number }
@@ -213,15 +213,23 @@ export function reducer(s: AppData, a: Act): AppData {
     case 'complete': {
       const seq = s.sequence;
       if (!seq) return s;
-      const actions = seq.actions.map((x, i) => (i === seq.index ? { ...x, done: true } : x));
+      const actions = seq.actions.map((x, i) => (i === seq.index ? { ...x, done: true, ...(a.skipped ? { skipped: true } : {}) } : x));
       const index = seq.index + 1;
       if (index < actions.length) {
         // the next step starts right away: no second decision between steps of one streak
         const ms = s.prefs.minutes * 60_000;
         return { ...s, sequence: { ...seq, actions, index }, timer: { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } };
       }
-      // Sequence complete -> reveal a meaningful part of the artwork.
-      const count = Math.min(8, Math.max(3, Math.round(actions.length * 1.2)));
+      // Sequence complete -> reveal a meaningful part of the artwork, sized by the steps really done.
+      // Steps marked "I didn't do it" don't count; a streak with none done reveals nothing.
+      const doneCount = actions.filter((x) => !x.skipped).length;
+      if (!doneCount) {
+        const [nextSeq, rest] = takeSequence(s.backlog);
+        const ms = s.prefs.minutes * 60_000;
+        const timer: TimerState = nextSeq ? { status: 'running', durationMs: ms, endsAt: now + ms, remainingMs: ms } : idleTimer(s.prefs.minutes);
+        return { ...s, sequence: nextSeq, backlog: rest, timer };
+      }
+      const count = Math.min(8, Math.max(doneCount === actions.length ? 3 : 1, Math.round(doneCount * 1.2)));
       const newTiles = growRegion(s.artwork.revealed, count);
       const revealed = [...s.artwork.revealed, ...newTiles];
       const completed = revealed.length >= TILE_COUNT;

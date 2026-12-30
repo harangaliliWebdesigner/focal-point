@@ -3,6 +3,8 @@ export type Action = {
   title: string;
   minutes: number;
   done: boolean;
+  /** "I didn't do it": the step is passed over and does not count toward the reveal. */
+  skipped?: boolean;
 };
 
 export type Sequence = {
