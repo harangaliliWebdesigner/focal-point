@@ -4,10 +4,6 @@
 @property --p1 { syntax: '<color>'; inherits: true; initial-value: #B4BDEB; }
 @property --p2 { syntax: '<color>'; inherits: true; initial-value: #6D7DD0; }
 @property --p3 { syntax: '<color>'; inherits: true; initial-value: #6979CD; }
-@property --s1 { syntax: '<percentage>'; inherits: false; initial-value: 56%; }
-@property --s2 { syntax: '<percentage>'; inherits: false; initial-value: 74%; }
-@property --hx { syntax: '<percentage>'; inherits: false; initial-value: 44%; }
-@property --hy { syntax: '<percentage>'; inherits: false; initial-value: 40%; }
 
 :root {
   /* Wheel: warm paper, a periwinkle planet, pale round icon controls, IBM Plex */
@@ -72,13 +68,6 @@ button:disabled { cursor: default; }
 /* ───────── grain ───────── */
 .grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.45; z-index: 0; }
 /* the planet carries its own grain, under its words, so text always sits on top, crisp */
-.planet-grain {
-  position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0.45; mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
-  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%); mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
-}
-.planet.is-fill .planet-grain { background-size: calc(220px / var(--fill-k, 3.4)) calc(220px / var(--fill-k, 3.4)); }
 .planet-content { z-index: 4; pointer-events: none; }
 .planet-content > * { pointer-events: auto; }
 
@@ -172,9 +161,7 @@ button:disabled { cursor: default; }
   transition: --p1 1.4s ease, --p2 1.4s ease, --p3 1.4s ease, transform 1.25s var(--ease-soft) 0.3s, opacity 0.8s ease;
 }
 .planet.is-fill .planet-content,
-.planet.is-fill .planet-ring,
-.planet.is-fill .planet-flare,
-.planet.is-fill .planet-swell { opacity: 0 !important; transition: opacity 0.25s ease; }
+.planet.is-fill .planet-ring { opacity: 0 !important; transition: opacity 0.25s ease; }
 .app.is-filled .top, .app.is-filled .caption, .app.is-filled .dots, .app.is-filled .bottom-link, .app.is-filled .wheel, .app.is-filled .lang-pick { opacity: 0 !important; pointer-events: none; transition: opacity 0.25s ease; }
 /* wider screens, coming back: the colour fades to paper, then a small point grows into the planet */
 .app.is-fading .planet { opacity: 0; transition: opacity 0.5s ease; }
@@ -186,242 +173,16 @@ button:disabled { cursor: default; }
 .app.is-settling .top, .app.is-settling .caption, .app.is-settling .dots, .app.is-settling .bottom-link,
 .app.is-settling .planet-content { opacity: 0 !important; pointer-events: none; transition: none; }
 
-.planet-halo,
-.planet-body,
-.planet-shimmer,
-.planet-light { position: absolute; border-radius: 50%; pointer-events: none; }
-
-/* the light it gives off: a wide, faint corona that breathes */
-.planet-halo {
-  inset: 0;
-  /* the warm under-glow: two soft paper-toned shadows that peek out from behind the rim */
-  background:
-    radial-gradient(circle at 78% 72%, rgba(206, 178, 132, 0.55) 0%, rgba(206, 178, 132, 0) 26%),
-    radial-gradient(circle at 50% 8%, rgba(176, 164, 148, 0.6) 0%, rgba(176, 164, 148, 0) 28%);
-  filter: blur(22px);
-  animation: corona 13s ease-in-out infinite alternate;
-}
-@keyframes corona {
-  0% { opacity: 0.35; transform: scale(0.97); }
-  100% { opacity: 0.75; transform: scale(1.04); }
-}
-
-/* the body: light centre (behind the text, dark ink ≥ 4.5:1) → body (behind the pale wheel icons)
-   → deep rim, feathering softly into the paper. Stops drift a little. */
+/* the body is drawn by PlanetCanvas (one WebGL canvas: colour, hills, rays, grain).
+   .planet-body is only the still fallback when WebGL is not available. */
+.planet-canvas, .planet-body { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
 .planet-body {
-  inset: 0;
-  background:
-    radial-gradient(circle closest-side,
-      var(--p1) 0%,
-      color-mix(in srgb, var(--p1) 72%, var(--p2)) calc(var(--s1) * 0.43),
-      var(--p2) calc(var(--s1) * 0.82),
-      var(--p3) calc(var(--s2) * 0.94),
-      color-mix(in srgb, var(--p3) 86%, transparent) 75%,
-      color-mix(in srgb, var(--p3) 50%, transparent) 83%,
-      color-mix(in srgb, var(--p3) 17%, transparent) 91%,
-      color-mix(in srgb, var(--p3) 4%, transparent) 96%,
-      transparent 100%);
-  /* it breathes by scale, not by moving the gradient stops: moving the stops repainted this big gradient on
-     every frame, and on large screens Chrome could not keep up and dropped parts of it (the flicker) */
-  --s1: 56.5%; --s2: 75%;
-  animation: bodyBreath 9.5s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes bodyBreath {
-  0% { transform: scale(0.985); }
-  45% { transform: scale(1.01) translate(0.3%, -0.2%); }
-  100% { transform: scale(1.0) translate(-0.2%, 0.3%); }
-}
-
-
-/* the core's own unevenness: deep-toned swells that push the dark core outward here and there,
-   so its edge breathes irregularly. They only ever darken, so contrast behind text only improves. */
-.planet-swell { position: absolute; inset: 0; pointer-events: none; opacity: 0.7; animation: spin 110s linear infinite; }
-.planet-swell span {
-  position: absolute; left: 50%; top: 50%;
-  border-radius: 50%;
-  filter: blur(30px);
-  will-change: transform, opacity;
-}
-.planet-swell span:nth-child(1) {
-  width: calc(var(--D) * 0.3); height: calc(var(--D) * 0.22);
-  margin: calc(var(--D) * -0.110) 0 0 calc(var(--D) * -0.150);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p1)) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: swell1 17.6s ease-in-out -7.9s infinite alternate;
-}
-@keyframes swell1 {
-  0% { transform: rotate(42deg) translateY(calc(var(--D) * -0.325)) scale(0.99); opacity: 0.68; }
-  30% { transform: rotate(43deg) translateY(calc(var(--D) * -0.281)) scale(1.00); opacity: 0.75; }
-  64% { transform: rotate(49deg) translateY(calc(var(--D) * -0.276)) scale(0.92); opacity: 0.45; }
-  100% { transform: rotate(50deg) translateY(calc(var(--D) * -0.312)) scale(0.82); opacity: 0.94; }
-}
-.planet-swell span:nth-child(2) {
-  width: calc(var(--D) * 0.26); height: calc(var(--D) * 0.2);
-  margin: calc(var(--D) * -0.100) 0 0 calc(var(--D) * -0.130);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p1)) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: swell2 22.1s ease-in-out -21.3s infinite alternate;
-}
-@keyframes swell2 {
-  0% { transform: rotate(155deg) translateY(calc(var(--D) * -0.307)) scale(0.86); opacity: 0.41; }
-  30% { transform: rotate(151deg) translateY(calc(var(--D) * -0.274)) scale(0.88); opacity: 0.53; }
-  64% { transform: rotate(135deg) translateY(calc(var(--D) * -0.298)) scale(0.98); opacity: 0.86; }
-  100% { transform: rotate(151deg) translateY(calc(var(--D) * -0.308)) scale(1.00); opacity: 0.76; }
-}
-.planet-swell span:nth-child(3) {
-  width: calc(var(--D) * 0.32); height: calc(var(--D) * 0.21);
-  margin: calc(var(--D) * -0.105) 0 0 calc(var(--D) * -0.160);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p1)) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: swell3 14.3s ease-in-out -6.6s infinite alternate;
-}
-@keyframes swell3 {
-  0% { transform: rotate(218deg) translateY(calc(var(--D) * -0.330)) scale(1.20); opacity: 0.86; }
-  30% { transform: rotate(232deg) translateY(calc(var(--D) * -0.289)) scale(0.89); opacity: 0.56; }
-  64% { transform: rotate(211deg) translateY(calc(var(--D) * -0.316)) scale(0.96); opacity: 0.87; }
-  100% { transform: rotate(221deg) translateY(calc(var(--D) * -0.327)) scale(1.14); opacity: 0.40; }
-}
-.planet-swell span:nth-child(4) {
-  width: calc(var(--D) * 0.24); height: calc(var(--D) * 0.19);
-  margin: calc(var(--D) * -0.095) 0 0 calc(var(--D) * -0.120);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 70%, var(--p1)) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: swell4 26.7s ease-in-out -5.6s infinite alternate;
-}
-@keyframes swell4 {
-  0% { transform: rotate(323deg) translateY(calc(var(--D) * -0.298)) scale(1.19); opacity: 0.62; }
-  30% { transform: rotate(296deg) translateY(calc(var(--D) * -0.308)) scale(1.11); opacity: 0.55; }
-  64% { transform: rotate(297deg) translateY(calc(var(--D) * -0.290)) scale(1.19); opacity: 0.82; }
-  100% { transform: rotate(298deg) translateY(calc(var(--D) * -0.285)) scale(0.84); opacity: 0.43; }
-}
-
-/* the uneven edge: soft lobes of light around the rim, like a star seen through air.
-   Each swells, fades and drifts on its own slow period, and the whole ring turns very slowly,
-   so the outline never settles into a perfect circle or a visible loop.
-   A radial mask keeps every lobe outside 58% of the radius, clear of the text (WCAG AA holds). */
-.planet-flare {
-  position: absolute; inset: -12%; pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
-  mask-image: radial-gradient(circle closest-side, transparent 46%, #000 66%, #000 78%, transparent 100%);
-  opacity: 0.72; /* deeper tones drifting round the rim: the edge never settles into a perfect circle */
-  animation: spin 140s linear infinite reverse;
-}
-.planet-flare span {
-  position: absolute; left: 50%; top: 50%;
-  border-radius: 50%;
-  filter: blur(calc(var(--D) * 0.06));
-  will-change: transform, opacity;
-}
-.planet-flare span:nth-child(1) {
-  width: calc(var(--D) * 0.44); height: calc(var(--D) * 0.3);
-  margin: calc(var(--D) * -0.150) 0 0 calc(var(--D) * -0.220);
-  background: radial-gradient(closest-side, var(--p3) 0%, color-mix(in srgb, var(--p3) 45%, transparent) 55%, transparent 100%);
-  animation: lobe1 15.0s ease-in-out -4.8s infinite alternate;
-}
-@keyframes lobe1 {
-  0% { transform: rotate(0deg) translateY(calc(var(--D) * -0.399)) scale(0.83); opacity: 0.64; }
-  22% { transform: rotate(6deg) translateY(calc(var(--D) * -0.363)) scale(0.99); opacity: 0.37; }
-  47% { transform: rotate(8deg) translateY(calc(var(--D) * -0.364)) scale(0.83); opacity: 0.58; }
-  71% { transform: rotate(19deg) translateY(calc(var(--D) * -0.367)) scale(0.88); opacity: 0.70; }
-  100% { transform: rotate(23deg) translateY(calc(var(--D) * -0.395)) scale(0.95); opacity: 0.89; }
-}
-.planet-flare span:nth-child(2) {
-  width: calc(var(--D) * 0.38); height: calc(var(--D) * 0.26);
-  margin: calc(var(--D) * -0.130) 0 0 calc(var(--D) * -0.190);
-  background: radial-gradient(closest-side, var(--p2) 0%, color-mix(in srgb, var(--p2) 45%, transparent) 55%, transparent 100%);
-  animation: lobe2 18.9s ease-in-out -0.9s infinite alternate;
-}
-@keyframes lobe2 {
-  0% { transform: rotate(78deg) translateY(calc(var(--D) * -0.377)) scale(0.85); opacity: 0.41; }
-  22% { transform: rotate(63deg) translateY(calc(var(--D) * -0.409)) scale(0.87); opacity: 0.67; }
-  47% { transform: rotate(72deg) translateY(calc(var(--D) * -0.382)) scale(1.01); opacity: 0.38; }
-  71% { transform: rotate(56deg) translateY(calc(var(--D) * -0.372)) scale(1.06); opacity: 0.59; }
-  100% { transform: rotate(63deg) translateY(calc(var(--D) * -0.395)) scale(0.97); opacity: 0.51; }
-}
-.planet-flare span:nth-child(3) {
-  width: calc(var(--D) * 0.48); height: calc(var(--D) * 0.3);
-  margin: calc(var(--D) * -0.150) 0 0 calc(var(--D) * -0.240);
-  background: radial-gradient(closest-side, var(--p3) 0%, color-mix(in srgb, var(--p3) 45%, transparent) 55%, transparent 100%);
-  animation: lobe3 12.3s ease-in-out -9.8s infinite alternate;
-}
-@keyframes lobe3 {
-  0% { transform: rotate(136deg) translateY(calc(var(--D) * -0.375)) scale(1.02); opacity: 0.64; }
-  22% { transform: rotate(141deg) translateY(calc(var(--D) * -0.404)) scale(0.91); opacity: 0.89; }
-  47% { transform: rotate(119deg) translateY(calc(var(--D) * -0.385)) scale(1.09); opacity: 0.43; }
-  71% { transform: rotate(130deg) translateY(calc(var(--D) * -0.362)) scale(1.05); opacity: 0.77; }
-  100% { transform: rotate(132deg) translateY(calc(var(--D) * -0.413)) scale(0.92); opacity: 0.73; }
-}
-.planet-flare span:nth-child(4) {
-  width: calc(var(--D) * 0.4); height: calc(var(--D) * 0.28);
-  margin: calc(var(--D) * -0.140) 0 0 calc(var(--D) * -0.200);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--p3) 60%, var(--p2)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p3) 60%, var(--p2)) 45%, transparent) 55%, transparent 100%);
-  animation: lobe4 20.2s ease-in-out -12.0s infinite alternate;
-}
-@keyframes lobe4 {
-  0% { transform: rotate(194deg) translateY(calc(var(--D) * -0.387)) scale(1.12); opacity: 0.87; }
-  22% { transform: rotate(191deg) translateY(calc(var(--D) * -0.400)) scale(0.82); opacity: 0.74; }
-  47% { transform: rotate(196deg) translateY(calc(var(--D) * -0.420)) scale(1.11); opacity: 0.51; }
-  71% { transform: rotate(189deg) translateY(calc(var(--D) * -0.400)) scale(0.81); opacity: 0.60; }
-  100% { transform: rotate(183deg) translateY(calc(var(--D) * -0.367)) scale(0.82); opacity: 0.77; }
-}
-.planet-flare span:nth-child(5) {
-  width: calc(var(--D) * 0.46); height: calc(var(--D) * 0.27);
-  margin: calc(var(--D) * -0.135) 0 0 calc(var(--D) * -0.230);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--p2) 50%, var(--p3)) 0%, color-mix(in srgb, color-mix(in srgb, var(--p2) 50%, var(--p3)) 45%, transparent) 55%, transparent 100%);
-  animation: lobe5 16.9s ease-in-out -2.2s infinite alternate;
-}
-@keyframes lobe5 {
-  0% { transform: rotate(241deg) translateY(calc(var(--D) * -0.383)) scale(1.13); opacity: 0.39; }
-  22% { transform: rotate(247deg) translateY(calc(var(--D) * -0.393)) scale(1.14); opacity: 0.80; }
-  47% { transform: rotate(258deg) translateY(calc(var(--D) * -0.377)) scale(0.96); opacity: 0.55; }
-  71% { transform: rotate(259deg) translateY(calc(var(--D) * -0.417)) scale(0.86); opacity: 0.45; }
-  100% { transform: rotate(240deg) translateY(calc(var(--D) * -0.374)) scale(0.98); opacity: 0.67; }
-}
-.planet-flare span:nth-child(6) {
-  width: calc(var(--D) * 0.36); height: calc(var(--D) * 0.25);
-  margin: calc(var(--D) * -0.125) 0 0 calc(var(--D) * -0.180);
-  background: radial-gradient(closest-side, var(--p3) 0%, color-mix(in srgb, var(--p3) 45%, transparent) 55%, transparent 100%);
-  animation: lobe6 24.1s ease-in-out -6.3s infinite alternate;
-}
-@keyframes lobe6 {
-  0% { transform: rotate(292deg) translateY(calc(var(--D) * -0.385)) scale(0.94); opacity: 0.66; }
-  22% { transform: rotate(319deg) translateY(calc(var(--D) * -0.401)) scale(1.00); opacity: 0.69; }
-  47% { transform: rotate(311deg) translateY(calc(var(--D) * -0.363)) scale(1.14); opacity: 0.78; }
-  71% { transform: rotate(316deg) translateY(calc(var(--D) * -0.408)) scale(0.95); opacity: 0.57; }
-  100% { transform: rotate(295deg) translateY(calc(var(--D) * -0.398)) scale(0.82); opacity: 0.39; }
-}
-
-/* a slow turning shimmer inside the core: colour that never quite settles */
-.planet-shimmer {
-  inset: 8%;
-  background: conic-gradient(from 0deg,
-    transparent 0deg,
-    color-mix(in srgb, var(--p2) 70%, transparent) 70deg,
-    transparent 140deg,
-    color-mix(in srgb, var(--p1) 60%, transparent) 220deg,
-    transparent 290deg,
-    color-mix(in srgb, var(--p1) 50%, transparent) 330deg,
-    transparent 360deg);
-  filter: blur(30px);
-  opacity: 0.22;
-  mix-blend-mode: soft-light;
-  -webkit-mask-image: radial-gradient(circle closest-side, #000 35%, transparent 78%);
-  mask-image: radial-gradient(circle closest-side, #000 35%, transparent 78%);
-  animation: spin 52s linear infinite;
+  background: radial-gradient(circle closest-side,
+    var(--p1) 0%, color-mix(in srgb, var(--p1) 72%, var(--p2)) 24%, var(--p2) 46%, var(--p3) 70%,
+    color-mix(in srgb, var(--p3) 86%, transparent) 75%, color-mix(in srgb, var(--p3) 50%, transparent) 83%,
+    color-mix(in srgb, var(--p3) 17%, transparent) 91%, transparent 100%);
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-/* a soft highlight that wanders, like light moving across a surface */
-.planet-light {
-  inset: 0;
-  background: radial-gradient(circle at 43% 41%, rgba(255, 250, 240, 0.16) 0%, rgba(255, 250, 240, 0) 32%);
-  /* wanders by transform (compositor only), not by repainting the gradient */
-  animation: wander 19s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes wander {
-  0% { transform: translate(-1%, -3%); }
-  33% { transform: translate(4%, 0%); }
-  66% { transform: translate(1%, 4%); }
-  100% { transform: translate(-4%, 1%); }
-}
 
 .planet-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--ink); }
 .planet-ring circle { transition: stroke-dashoffset 0.3s linear; }
@@ -759,8 +520,6 @@ button:disabled { cursor: default; }
 button.dots { border: 0; background: none; cursor: pointer; padding: 10px 14px; margin-top: -10px; left: 50%; right: auto; transform: translateX(-50%); border-radius: 999px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .planet-halo, .planet-body, .planet-shimmer, .planet-light, .planet-flare, .planet-flare span, .planet-swell, .planet-swell span { animation: none; }
-  .planet-flare, .planet-swell { display: none; }
   .planet, .swap, .layer, .caption { transition-duration: 0.01ms; animation-duration: 0.01ms; }
   .boot-name { display: none; }
 }
@@ -965,17 +724,7 @@ input, textarea, select { font-size: max(16px, 1em); }
 @media (prefers-reduced-motion: reduce) { .done-big { animation: doneFadeStill 1.3s ease-out both; } }
 @keyframes doneFadeStill { 0% { opacity: 0.85; } 100% { opacity: 0; } }
 
-/* the planet breathes: it grows and shrinks a little, slowly and unevenly, like something alive */
-.planet-breath { position: absolute; inset: 0; pointer-events: none; animation: breathe 11s ease-in-out infinite; will-change: transform; }
-@keyframes breathe {
-  0%, 100% { scale: 1; }
-  23% { scale: 1.028; }
-  41% { scale: 1.012; }
-  64% { scale: 1.04; }
-  82% { scale: 0.992; }
-}
-.planet.is-fill .planet-breath { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .planet-breath { animation: none; } }
+.planet-breath { position: absolute; inset: 0; pointer-events: none; }
 
 .intro-title { display: flex; flex-direction: column; align-items: center; }
 .intro-name { font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-bottom: 6px; }

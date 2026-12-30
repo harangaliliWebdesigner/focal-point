@@ -3,6 +3,7 @@ import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { DEG_PER_STEP, DIAL_STEPS, nearestStep } from '@/lib/dial';
 import { Palette } from '@/lib/palette';
 import Wheel, { WheelButton } from './Wheel';
+import PlanetCanvas from './PlanetCanvas';
 
 export type PlanetStage = 'dot' | 'seed' | 'point' | 'full' | 'away' | 'fill';
 
@@ -35,10 +36,8 @@ type Props = {
 };
 
 /**
- * The focal point. A soft planet that emanates light: its gradient stops, glow halo,
- * highlight and a slow conic shimmer all drift on different, non-repeating periods.
- * Like a real star its edge is uneven: soft lobes of light swell and fade around the rim,
- * each on its own slow rhythm, kept outside the text area so contrast holds.
+ * The focal point. A soft planet that gives off light. Its body, hills, rays and grain are drawn
+ * by PlanetCanvas (one WebGL canvas); the ring, wheel, dial and text sit on top.
  */
 export default function Planet({ palette, ring = null, ringDim = false, stage, children, dial = null, wheel = null }: Props) {
   const style = { '--p1': palette[0], '--p2': palette[1], '--p3': palette[2] } as CSSProperties;
@@ -66,6 +65,8 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
     return () => window.removeEventListener('resize', measure);
   }, []);
 
+  // drawn by one WebGL canvas; a plain static gradient if WebGL is not available
+  const [gl, setGl] = useState(true);
   const [dialing, setDialing] = useState<null | { step: number; angle: number }>(null);
   const drag = useRef<{ last: number; acc: number; base: number; step: number } | null>(null);
 
@@ -153,18 +154,8 @@ export default function Planet({ palette, ring = null, ringDim = false, stage, c
       }}
     >
       <div className="planet-breath" aria-hidden>
-      <div className="planet-halo" aria-hidden />
-      <div className="planet-body" aria-hidden />
-      <div className="planet-swell" aria-hidden>
-        <span /><span /><span /><span />
-      </div>
-      <div className="planet-flare" aria-hidden>
-        <span /><span /><span /><span /><span /><span />
-      </div>
-      <div className="planet-shimmer" aria-hidden />
-      <div className="planet-light" aria-hidden />
-      <div className="planet-grain" aria-hidden />
-      <div className="planet-bright" aria-hidden />
+        {gl ? <PlanetCanvas palette={palette} onFail={() => setGl(false)} /> : <div className="planet-body" />}
+        <div className="planet-bright" />
       </div>
       <svg className="planet-ring" viewBox="0 0 520 520" aria-hidden>
         {ring !== null && <circle cx="260" cy="260" r={R} fill="none" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1.5" />}
