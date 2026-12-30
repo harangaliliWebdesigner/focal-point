@@ -13,9 +13,9 @@ import { Palette } from '@/lib/palette';
  * - the light centre behind the text, then the body behind the wheel icons, then the deep rim.
  *   Inside ~60% of the radius the colour depends only on the distance from the centre, so the
  *   text contrast is the same as before (≥ 4.5:1) at every moment;
- * - small soft hills that travel slowly around the edge;
- * - fine rays of light that stream out past the edge and drift;
- * - a highlight that wanders a little, a slow breath, and a fine grain.
+ * - many soft hills of blue inside it, each slowly darkening and lightening at random, like
+ *   light moving naturally (behind the text they only lighten, so contrast holds);
+ * - a round edge that feathers into the paper, a wandering highlight, a slow breath, fine grain.
  * Colours glide to a new palette over ~1.4 s, like the CSS transition did.
  */
 
@@ -26,35 +26,32 @@ varying vec2 uv;
 uniform float t;
 uniform vec3 c1; uniform vec3 c2; uniform vec3 c3;
 uniform float px;
-const float PI = 3.14159265;
 
 float hash(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+// smooth value noise
+float noise(vec2 q){
+  vec2 i = floor(q), f = fract(q);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+// soft hills: a few octaves, each drifting its own way, so the pattern never repeats
+float hills(vec2 q, float t){
+  float v = 0.0;
+  v += 0.55 * noise(q * 2.2 + vec2(t * 0.031, -t * 0.022));
+  v += 0.30 * noise(q * 3.7 + vec2(-t * 0.027, t * 0.035) + 7.3);
+  v += 0.15 * noise(q * 6.1 + vec2(t * 0.019, t * 0.041) + 3.1);
+  return v; // ~0..1
+}
 
 void main(){
   vec2 q = vec2(uv.x, -uv.y);
   float r = length(q);
-  float a = atan(q.y, q.x);
 
   // a slow, uneven breath of the whole body
   float breath = 1.0 + 0.012 * sin(t * 0.57) + 0.008 * sin(t * 0.23 + 1.7);
   r /= breath;
 
-  // small soft hills that travel round the edge, each at its own speed
-  float hills = 0.008 * sin(9.0 * a - t * 0.21 + 0.6)
-              + 0.007 * sin(13.0 * a + t * 0.16 + 2.1)
-              + 0.005 * sin(17.0 * a - t * 0.27 + 4.0)
-              + 0.006 * sin(4.0 * a + t * 0.09);
-
-  // fine rays of light: thin streaks of different widths that drift and swell slowly
-  float rays = 0.0;
-  rays += 0.45 * pow(0.5 + 0.5 * sin(19.0 * a + t * 0.06 + 1.5 * sin(t * 0.04)), 2.0);
-  rays += 0.35 * pow(0.5 + 0.5 * sin(31.0 * a - t * 0.08 + 1.3), 2.0);
-  rays += 0.30 * pow(0.5 + 0.5 * sin(47.0 * a + t * 0.05 + 2.0 * sin(a * 2.0 + t * 0.03)), 3.0);
-  rays += 0.20 * (0.5 + 0.5 * sin(7.0 * a - t * 0.12));
-  rays = clamp(rays / 0.85, 0.0, 1.0);
-  rays *= 0.7 + 0.3 * sin(3.0 * a + t * 0.27);        // groups of rays brighten and fade
-
-  // body colour by distance only (keeps the text area steady)
+  // body colour by distance (as before)
   vec3 col;
   float s1 = 0.60, s2 = 0.75;
   vec3 c12 = mix(c1, c2, 0.28);
@@ -62,23 +59,35 @@ void main(){
   else if (r < s1 * 0.82) col = mix(c12, c2, (r - s1 * 0.43) / (s1 * 0.82 - s1 * 0.43));
   else col = mix(c2, c3, clamp((r - s1 * 0.82) / (s2 * 0.94 - s1 * 0.82), 0.0, 1.0));
 
+  // many soft hills of blue inside the planet, each slowly growing darker or lighter at random,
+  // like light moving naturally. The pattern itself is warped by a second, slower one.
+  vec2 w = q + 0.35 * vec2(noise(q * 1.3 + t * 0.017), noise(q * 1.3 - t * 0.013 + 5.0)) - 0.17;
+  float h = hills(w, t);
+  float pulse = noise(q * 1.6 + vec2(t * 0.08, -t * 0.065) + 11.0);   // where hills brighten or fade, over time
+  float m = (h - 0.5) * (0.6 + 0.8 * pulse);                          // about -0.5..0.5
+  vec3 deep = c3 * 0.78;                                              // a deeper shade of the same blue
+  vec3 light = mix(c1, vec3(1.0), 0.25);
+  // behind the text the hills may only lighten (contrast holds); further out they also darken
+  float darkOK = smoothstep(0.44, 0.62, r);
+  float lightK = 0.55 * smoothstep(0.0, 0.5, m) * (0.5 + 0.5 * smoothstep(0.15, 0.45, r));
+  float darkK = 0.72 * smoothstep(0.0, 0.5, -m) * darkOK;
+  col = mix(col, light, lightK * 0.7);
+  col = mix(col, deep, darkK);
+
   // the wandering highlight, behind the text: only ever lighter
   vec2 hc = vec2(-0.12 + 0.05 * sin(t * 0.13), 0.16 + 0.04 * sin(t * 0.17 + 1.0));
   float hl = 1.0 - smoothstep(0.0, 0.62, length(q - hc));
   col = mix(col, vec3(1.0, 0.98, 0.94), 0.16 * hl * hl);
 
-  // edge: the body feathers out from ~0.68 of the radius; hills move the edge;
-  // rays stretch the feathering in thin streaks, more the further out
-  float edge = 0.68 + hills;
-  float k = clamp((r - edge) / 0.30, 0.0, 1.0);
-  k = clamp(k - 0.32 * (rays - 0.35) * k, 0.0, 1.0);
+  // a round, soft edge that feathers into the paper, its rim breathing a little with the hills
+  float edge = 0.70 + 0.025 * (h - 0.5);
+  float k = clamp((r - edge) / 0.28, 0.0, 1.0);
   float alpha = pow(1.0 - smoothstep(0.0, 1.0, k), 1.6);
-  // never reach the canvas edge
   alpha *= 1.0 - smoothstep(0.94, 0.998, r);
 
-  // fine grain, like paper
+  // fine grain, like paper (none behind the text)
   float g = hash(floor(gl_FragCoord.xy / px)) - 0.5;
-  col += g * 0.022 * smoothstep(0.25, 0.5, r);   // none behind the text
+  col += g * 0.022 * smoothstep(0.25, 0.5, r);
 
   gl_FragColor = vec4(col * alpha, alpha);
 }`;
