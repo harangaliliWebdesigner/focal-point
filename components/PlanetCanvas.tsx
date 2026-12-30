@@ -13,8 +13,9 @@ import { Palette } from '@/lib/palette';
  * - the light centre behind the text, then the body behind the wheel icons, then the deep rim.
  *   Inside ~60% of the radius the colour depends only on the distance from the centre, so the
  *   text contrast is the same as before (≥ 4.5:1) at every moment;
- * - many soft hills of blue inside it, each slowly darkening and lightening at random, like
- *   light moving naturally (behind the text they only lighten, so contrast holds);
+ * - soft rays of blue light inside it, running out from the centre, each slowly lightening
+ *   (mostly) or darkening at random, like light moving naturally (behind the text they only
+ *   lighten, so contrast holds);
  * - a round edge that feathers into the paper, a wandering highlight, a slow breath, fine grain.
  * Colours glide to a new palette over ~1.4 s, like the CSS transition did.
  */
@@ -59,19 +60,26 @@ void main(){
   else if (r < s1 * 0.82) col = mix(c12, c2, (r - s1 * 0.43) / (s1 * 0.82 - s1 * 0.43));
   else col = mix(c2, c3, clamp((r - s1 * 0.82) / (s2 * 0.94 - s1 * 0.82), 0.0, 1.0));
 
-  // many soft hills of blue inside the planet, each slowly growing darker or lighter at random,
-  // like light moving naturally. The pattern itself is warped by a second, slower one.
-  vec2 w = q + 0.35 * vec2(noise(q * 1.3 + t * 0.017), noise(q * 1.3 - t * 0.013 + 5.0)) - 0.17;
-  float h = hills(w, t);
-  float pulse = noise(q * 1.6 + vec2(t * 0.08, -t * 0.065) + 11.0);   // where hills brighten or fade, over time
-  float m = (h - 0.5) * (0.6 + 0.8 * pulse);                          // about -0.5..0.5
-  vec3 deep = c3 * 0.78;                                              // a deeper shade of the same blue
-  vec3 light = mix(c1, vec3(1.0), 0.25);
-  // behind the text the hills may only lighten (contrast holds); further out they also darken
+  // soft rays of blue light inside the planet: streaks that run out from the centre, each slowly
+  // growing lighter (mostly) or darker at random, like light moving naturally. A little of the
+  // rounder hill pattern stays underneath so it never looks mechanical.
+  vec2 w = q + 0.35 * vec2(noise(q * 1.3 + t * 0.028), noise(q * 1.3 - t * 0.022 + 5.0)) - 0.17;
+  float h = hills(w, t * 1.6);
+  vec2 d = q / max(r, 0.001);
+  float ray = 0.6 * noise(d * 3.4 + vec2(r * 0.9, -r * 0.6) + vec2(t * 0.075, -t * 0.06))
+            + 0.4 * noise(d * 7.0 + vec2(-r * 0.7, r * 1.1) + vec2(-t * 0.10, t * 0.085) + 3.0);
+  float v = mix(h, ray, 0.75);
+  float pulse = noise(q * 1.6 + vec2(t * 0.13, -t * 0.105) + 11.0);  // where it brightens or fades, over time
+  float m = (v - 0.45) * (0.6 + 0.8 * pulse);                        // leans to the light side
+  vec3 deep = c3 * 0.85;
+  vec3 light = mix(c1, vec3(1.0), 0.35);
+  float centre = smoothstep(0.04, 0.22, r);                          // no pinwheel at the very centre
+  // behind the text it may only lighten (contrast holds); further out it also darkens, a little
   float darkOK = smoothstep(0.44, 0.62, r);
-  float lightK = 0.55 * smoothstep(0.0, 0.5, m) * (0.5 + 0.5 * smoothstep(0.15, 0.45, r));
-  float darkK = 0.72 * smoothstep(0.0, 0.5, -m) * darkOK;
-  col = mix(col, light, lightK * 0.7);
+  // a little less light where the pale wheel icons sit, so they stay clear
+  float lightK = 0.95 * smoothstep(0.0, 0.45, m) * centre * (1.0 - 0.45 * smoothstep(0.5, 0.64, r));
+  float darkK = 0.32 * smoothstep(0.0, 0.5, -m) * darkOK;
+  col = mix(col, light, lightK * 0.6);
   col = mix(col, deep, darkK);
 
   // the wandering highlight, behind the text: only ever lighter
@@ -80,7 +88,7 @@ void main(){
   col = mix(col, vec3(1.0, 0.98, 0.94), 0.16 * hl * hl);
 
   // a round, soft edge that feathers into the paper, its rim breathing a little with the hills
-  float edge = 0.70 + 0.025 * (h - 0.5);
+  float edge = 0.70 + 0.02 * (v - 0.5);
   float k = clamp((r - edge) / 0.28, 0.0, 1.0);
   float alpha = pow(1.0 - smoothstep(0.0, 1.0, k), 1.6);
   alpha *= 1.0 - smoothstep(0.94, 0.998, r);
