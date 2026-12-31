@@ -176,6 +176,8 @@ button:disabled { cursor: default; }
 /* the body is drawn by PlanetCanvas (one WebGL canvas: colour, hills, rays, grain).
    .planet-body is only the still fallback when WebGL is not available. */
 .planet-canvas, .planet-body { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; }
+/* the canvas is 1.36x the planet, so the soft outer rays have room */
+.planet-canvas { inset: -18%; width: 136%; height: 136%; border-radius: 0; }
 .planet-body {
   background: radial-gradient(circle closest-side,
     var(--p1) 0%, color-mix(in srgb, var(--p1) 72%, var(--p2)) 24%, var(--p2) 46%, var(--p3) 70%,
