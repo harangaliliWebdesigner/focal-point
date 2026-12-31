@@ -64,22 +64,25 @@ void main(){
   // growing lighter (mostly) or darker at random, like light moving naturally. A little of the
   // rounder hill pattern stays underneath so it never looks mechanical.
   vec2 w = q + 0.35 * vec2(noise(q * 1.3 + t * 0.028), noise(q * 1.3 - t * 0.022 + 5.0)) - 0.17;
-  float h = hills(w, t * 1.6);
+  float h = hills(w, t * 2.6);
   vec2 d = q / max(r, 0.001);
-  float ray = 0.6 * noise(d * 3.4 + vec2(r * 0.9, -r * 0.6) + vec2(t * 0.075, -t * 0.06))
-            + 0.4 * noise(d * 7.0 + vec2(-r * 0.7, r * 1.1) + vec2(-t * 0.10, t * 0.085) + 3.0);
+  float ray = 0.6 * noise(d * 3.4 + vec2(r * 0.9, -r * 0.6) + vec2(t * 0.12, -t * 0.095))
+            + 0.4 * noise(d * 7.0 + vec2(-r * 0.7, r * 1.1) + vec2(-t * 0.16, t * 0.135) + 3.0);
   float v = mix(h, ray, 0.75);
-  float pulse = noise(q * 1.6 + vec2(t * 0.13, -t * 0.105) + 11.0);  // where it brightens or fades, over time
+  float pulse = noise(q * 1.6 + vec2(t * 0.21, -t * 0.17) + 11.0);  // where it brightens or fades, over time
   float m = (v - 0.45) * (0.6 + 0.8 * pulse);                        // leans to the light side
   vec3 deep = c3 * 0.85;
-  vec3 light = mix(c1, vec3(1.0), 0.35);
-  float centre = smoothstep(0.04, 0.22, r);                          // no pinwheel at the very centre
+  // the rays are the centre's own colour, so they grow out of it and melt into it
+  vec3 light = c1;
+  float centre = smoothstep(0.0, 0.1, r);
+  // shorter rays: they fade out before the rim
+  float reachR = 1.0 - smoothstep(0.38, 0.6, r);
   // behind the text it may only lighten (contrast holds); further out it also darkens, a little
   float darkOK = smoothstep(0.44, 0.62, r);
   // a little less light where the pale wheel icons sit, so they stay clear
-  float lightK = 0.95 * smoothstep(0.0, 0.45, m) * centre * (1.0 - 0.45 * smoothstep(0.5, 0.64, r));
+  float lightK = 0.8 * smoothstep(0.0, 0.45, m) * centre * reachR;
   float darkK = 0.32 * smoothstep(0.0, 0.5, -m) * darkOK;
-  col = mix(col, light, lightK * 0.6);
+  col = mix(col, light, lightK * 0.55);
   col = mix(col, deep, darkK);
 
   // the wandering highlight, behind the text: only ever lighter
