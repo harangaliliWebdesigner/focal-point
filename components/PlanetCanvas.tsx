@@ -45,7 +45,7 @@ float hills(vec2 q, float t){
 }
 
 void main(){
-  vec2 q = vec2(uv.x, -uv.y) * 1.36;   // the canvas reaches past the planet for the outer rays
+  vec2 q = vec2(uv.x, -uv.y);
   float r = length(q);
 
   // a slow, uneven breath of the whole body
@@ -92,20 +92,9 @@ void main(){
 
   // a round, soft edge that feathers into the paper, its rim breathing a little with the hills
   float edge = 0.70 + 0.02 * (v - 0.5);
-  float k = clamp((r - edge) / 0.26, 0.0, 1.0);
+  float k = clamp((r - edge) / 0.28, 0.0, 1.0);
   float alpha = pow(1.0 - smoothstep(0.0, 1.0, k), 1.6);
-  // soft rays of light that come out of the edge into the paper: thin smooth beams that taper
-  // and fade with distance, each slowly growing and fading (the canvas is larger than the planet
-  // so they have room)
-  float beam = 0.5 * noise(d * 11.0 + vec2(t * 0.10, -t * 0.08) + 21.0)
-             + 0.3 * noise(d * 19.0 + vec2(-t * 0.14, t * 0.11) + 33.0)
-             + 0.2 * noise(d * 5.0 + vec2(t * 0.06, t * 0.05) + 47.0);
-  beam = smoothstep(0.45, 0.8, beam);
-  float out1 = smoothstep(edge + 0.02, edge + 0.12, r) * (1.0 - smoothstep(edge + 0.08, edge + 0.48 * (0.6 + 0.4 * beam), r));
-  float beamA = 0.3 * beam * out1;
-  col = mix(col, mix(c2, c1, 0.25), clamp(beamA / max(alpha + beamA, 0.001), 0.0, 1.0));
-  alpha = clamp(alpha + beamA * (1.0 - alpha), 0.0, 1.0);
-  alpha *= 1.0 - smoothstep(1.30, 1.355, r);
+  alpha *= 1.0 - smoothstep(0.94, 0.998, r);
 
   // fine grain, like paper (none behind the text)
   float g = hash(floor(gl_FragCoord.xy / px)) - 0.5;
@@ -156,13 +145,13 @@ export default function PlanetCanvas({ palette, onFail }: { palette: Palette; on
     const resize = () => {
       const w = cv.clientWidth || 520;
       // soft colour needs few pixels: cap the buffer so big screens stay cheap
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, 1400 / w);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, 1100 / w);
       const s = Math.max(64, Math.round(w * dpr));
       if (s !== size) {
         size = s;
         cv.width = cv.height = s;
         gl.viewport(0, 0, s, s);
-        gl.uniform1f(upx, Math.max(1, s / 707));
+        gl.uniform1f(upx, Math.max(1, s / 520));
       }
     };
     resize();
